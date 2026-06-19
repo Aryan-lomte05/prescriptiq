@@ -7,10 +7,12 @@ export const Card = ({
   className = '', 
   onClick,
   variant,
+  shadow = true,
   ...props 
 }) => {
   const classes = [
     'card',
+    shadow ? 'card-shadow' : 'card-no-shadow',
     `card-pad-${padding}`,
     onClick ? 'card-clickable' : '',
     variant ? `card-${variant}` : '',

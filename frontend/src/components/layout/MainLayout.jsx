@@ -1,23 +1,163 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './MainLayout.css';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Home, Clock, Plus, Calendar, User } from 'lucide-react';
+import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, Laptop, ChevronDown } from 'lucide-react';
+import * as idb from 'idb-keyval';
+import Lenis from 'lenis';
+import { useTranslation } from '../../lib/i18n';
 
 const NAV_ITEMS = [
   { id: 'home', icon: Home, label: 'Home', path: '/home' },
   { id: 'history', icon: Clock, label: 'History', path: '/history' },
-  { id: 'scan', icon: Plus, label: 'Scan', path: '/intake', isPrimary: true },
+  { id: 'scan', icon: ScanLine, label: 'Scan', path: '/intake', isPrimary: true },
   { id: 'schedule', icon: Calendar, label: 'Schedule', path: '/schedule' },
   { id: 'profile', icon: User, label: 'Profile', path: '/profile' }
+];
+
+const LANGUAGES = [
+  { code: 'en', label: 'EN', nativeName: 'English' },
+  { code: 'hi', label: 'हिं', nativeName: 'हिन्दी / Hindi' },
+  { code: 'mr', label: 'मरा', nativeName: 'मराठी / Marathi' },
+  { code: 'pa', label: 'ਪੰ', nativeName: 'ਪੰਜਾਬੀ / Punjabi' },
+  { code: 'gu', label: 'ગુ', nativeName: 'ગુજરાતી / Gujarati' },
+  { code: 'bn', label: 'বা', nativeName: 'বাংলা / Bengali' },
+  { code: 'ta', label: 'த', nativeName: 'தமிழ் / Tamil' },
+  { code: 'te', label: 'తె', nativeName: 'తెలుగు / Telugu' }
 ];
 
 export const MainLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { lang, setLang } = useTranslation();
+  const [theme, setTheme] = useState('system');
+  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setLangDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const getInitialTheme = async () => {
+      const savedTheme = await idb.get('prescriptiq_theme_override');
+      if (savedTheme) {
+        setTheme(savedTheme);
+      }
+    };
+    getInitialTheme();
+  }, []);
+
+  const cycleTheme = async () => {
+    let nextTheme = 'system';
+    if (theme === 'system') nextTheme = 'light';
+    else if (theme === 'light') nextTheme = 'dark';
+    else if (theme === 'dark') nextTheme = 'system';
+
+    setTheme(nextTheme);
+    await idb.set('prescriptiq_theme_override', nextTheme);
+
+    if (nextTheme === 'system') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', nextTheme);
+    }
+  };
+
+  const contentRef = useRef(null);
+
+  useEffect(() => {
+    if (!contentRef.current) return;
+    const lenis = new Lenis({
+      wrapper: contentRef.current,
+      content: contentRef.current,
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+
+    let animationFrameId;
+    function raf(time) {
+      lenis.raf(time);
+      animationFrameId = requestAnimationFrame(raf);
+    }
+
+    animationFrameId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      lenis.destroy();
+    };
+  }, [location.pathname]);
+
+  const getThemeIcon = () => {
+    switch (theme) {
+      case 'light': return <Sun size={14} />;
+      case 'dark': return <Moon size={14} />;
+      default: return <Laptop size={14} />;
+    }
+  };
 
   return (
     <div className="main-layout">
-      <main className="layout-content">
+      <header className="layout-header">
+        {/* Subtle decorative botanical line-art — wrapped to scope clipping to this element only */}
+        <div className="header-decor-wrap">
+          <svg className="header-decor-left" width="80" height="44" viewBox="0 0 80 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M-10 10 C15 12, 35 25, 45 42 M12 18 C18 10, 28 12, 22 20 M26 22 C32 15, 38 20, 32 26"
+                  stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.12" />
+          </svg>
+        </div>
+
+        <div className="lang-dropdown-container" ref={dropdownRef}>
+          <button 
+            className="lang-dropdown-trigger" 
+            onClick={() => setLangDropdownOpen(!langDropdownOpen)}
+            aria-haspopup="listbox"
+            aria-expanded={langDropdownOpen}
+            aria-label="Select language"
+          >
+            <span>{LANGUAGES.find(l => l.code === lang)?.label || lang.toUpperCase()}</span>
+            <ChevronDown size={12} className={`dropdown-arrow ${langDropdownOpen ? 'open' : ''}`} />
+          </button>
+
+          {langDropdownOpen && (
+            <div className="lang-dropdown-menu" role="listbox">
+              {LANGUAGES.map(item => (
+                <button
+                  key={item.code}
+                  role="option"
+                  aria-selected={lang === item.code}
+                  className={`lang-dropdown-item${lang === item.code ? ' lang-dropdown-item--active' : ''}`}
+                  onClick={() => {
+                    setLang(item.code);
+                    setLangDropdownOpen(false);
+                  }}
+                >
+                  <span className="lang-item-name">{item.nativeName}</span>
+                  {lang === item.code && <span className="lang-item-check">✓</span>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <button 
+          className="header-theme-toggle" 
+          onClick={cycleTheme} 
+          aria-label={`Cycle theme: current ${theme}`}
+          title={`Theme: ${theme}`}
+        >
+          {getThemeIcon()}
+        </button>
+      </header>
+      <main className="layout-content" ref={contentRef}>
         <Outlet />
       </main>
       <nav className="bottom-nav" role="navigation" aria-label="Main navigation">

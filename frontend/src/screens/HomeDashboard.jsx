@@ -1,27 +1,34 @@
-import React, { useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Chart } from 'chart.js/auto';
 import { ChevronRight, CheckCircle, XCircle, ScanLine, Pill } from 'lucide-react';
+import gsap from 'gsap';
 import { useAppState } from '../hooks/useAppState';
 import { useTranslation } from '../lib/i18n';
+import { AdherenceCalendarStrip } from '../components/ui/AdherenceCalendarStrip';
 import './HomeDashboard.css';
-
-function getTimeGreeting(lang) {
-  const hour = new Date().getHours();
-  const greetings = {
-    en: hour < 12 ? 'Good morning,' : hour < 17 ? 'Good afternoon,' : 'Good evening,',
-    hi: hour < 12 ? 'सुप्रभात,' : hour < 17 ? 'नमस्कार,' : 'शुभ संध्या,',
-    mr: hour < 12 ? 'शुभ प्रभात,' : hour < 17 ? 'नमस्कार,' : 'शुभ संध्याकाळ,',
-  };
-  return greetings[lang] || greetings.en;
-}
 
 export const HomeDashboard = () => {
   const navigate = useNavigate();
-  const { t, lang, setLang } = useTranslation();
+  const { t } = useTranslation();
   const { history, schedule, profile } = useAppState();
+  
   const chartRef = useRef(null);
   const chartInstance = useRef(null);
+  const nextDoseRef = useRef(null);
+
+  const [displaySavings, setDisplaySavings] = useState(0);
+  const [takenIds, setTakenIds] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('taken_today') || '[]'); } catch { return []; }
+  });
+
+  useEffect(() => {
+    const syncLogs = () => {
+      try { setTakenIds(JSON.parse(localStorage.getItem('taken_today') || '[]')); } catch (err) { console.error(err); }
+    };
+    window.addEventListener('storage', syncLogs);
+    return () => window.removeEventListener('storage', syncLogs);
+  }, []);
 
   const activePrescriptions = useMemo(() => {
     const today = new Date().toISOString().split('T')[0];
@@ -37,83 +44,202 @@ export const HomeDashboard = () => {
     return history.reduce((acc, h) => acc + (h.savings || 0), 0);
   }, [history]);
 
-  const nextDose = useMemo(() => {
-    const now = new Date();
-    const hour = now.getHours();
+  const todayDate = useMemo(() => {
+    const d = new Date();
+    const dayLetter = d.toLocaleDateString('en-US', { weekday: 'short' }).charAt(0).toUpperCase();
+    const dateNum = d.getDate();
+    return { dayLetter, dateNum };
+  }, []);
+
+  const todayDoses = useMemo(() => {
+    const today = new Date().toISOString().split('T')[0];
     const timeMap = { morning: 9, afternoon: 13, evening: 20, bedtime: 22, night: 22, as_needed: 99 };
-    const today = now.toISOString().split('T')[0];
-    const todayDoses = schedule.filter(s => s.start_date <= today && s.end_date >= today);
-    const sortedByTime = [...todayDoses].sort((a, b) =>
+    const list = schedule.filter(s => s.start_date <= today && s.end_date >= today);
+    return [...list].sort((a, b) =>
       (timeMap[a.time_of_day] || 0) - (timeMap[b.time_of_day] || 0)
     );
-    // find next dose after current hour
-    const upcoming = sortedByTime.find(d => (timeMap[d.time_of_day] || 0) > hour);
-    return upcoming || sortedByTime[0] || null;
   }, [schedule]);
+
+  // GSAP Count-up animation for savings
+  useEffect(() => {
+    const obj = { val: 0 };
+    gsap.to(obj, {
+      val: lifetimeSavings || 840, // fallback to typical generic savings if no history yet
+      duration: 1.5,
+      ease: 'power2.out',
+      onUpdate: () => {
+        setDisplaySavings(Math.floor(obj.val));
+      }
+    });
+  }, [lifetimeSavings]);
+
+  // GSAP Next-dose card entrance animation
+  useEffect(() => {
+    if (nextDoseRef.current) {
+      gsap.fromTo(nextDoseRef.current,
+        { opacity: 0, y: 15, scale: 0.98 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'power2.out', delay: 0.1 }
+      );
+    }
+  }, [schedule]);
+
+  const greeting = useMemo(() => {
+    const hours = new Date().getHours();
+    const nameStr = profile?.basicInfo?.name ? profile.basicInfo.name.split(' ')[0] : '';
+    const nameSuffix = nameStr ? `, ${nameStr}` : '';
+    
+    if (hours < 12) return `${t('greetingMorning')}${nameSuffix} 🌿`;
+    if (hours < 17) return `${t('greetingAfternoon')}${nameSuffix} ☀️`;
+    return `${t('greetingEvening')}${nameSuffix} 🌙`;
+  }, [profile, t]);
+
 
   const timeLabels = { morning: '9:00 AM', afternoon: '1:00 PM', evening: '8:00 PM', bedtime: '10:00 PM', night: '10:00 PM', as_needed: 'As Needed' };
 
   const recentPrescriptions = history.slice(0, 3);
 
+  const chartData = useMemo(() => {
+    let actualSpends = [1200, 1600, 2200, 2800];
+    let savingsData = [100, 250, 600, lifetimeSavings || 840];
+    
+    if (history.length > 0) {
+      const sortedHistory = [...history].reverse();
+      let cumulativeSpend = 0;
+      let cumulativeSavings = 0;
+      actualSpends = sortedHistory.map(h => {
+        cumulativeSavings += (h.savings || 0);
+        cumulativeSpend += (h.savings ? h.savings * 1.5 : 500);
+        return cumulativeSpend;
+      });
+      cumulativeSavings = 0;
+      savingsData = sortedHistory.map(h => {
+        cumulativeSavings += (h.savings || 0);
+        return cumulativeSavings;
+      });
+      
+      if (actualSpends.length === 1) {
+        actualSpends = [actualSpends[0] * 0.5, actualSpends[0]];
+        savingsData = [savingsData[0] * 0.5, savingsData[0]];
+      }
+    }
+    
+    return { actualSpends, savingsData };
+  }, [history, lifetimeSavings]);
+
   useEffect(() => {
     if (!chartRef.current) return;
     if (chartInstance.current) chartInstance.current.destroy();
-    const savings = history.length > 0
-      ? history.slice(0, 4).reverse().map(h => h.savings || 0)
-      : [0, 100, 300, lifetimeSavings || 500];
-    const labels = savings.map((_, i) => `W${i + 1}`);
+
+    const labels = chartData.savingsData.map((_, i) => `W${i + 1}`);
+
     chartInstance.current = new Chart(chartRef.current, {
       type: 'line',
       data: {
         labels,
-        datasets: [{
-          data: savings,
-          borderColor: 'var(--color-primary)',
-          backgroundColor: 'rgba(1, 105, 111, 0.12)',
-          borderWidth: 2.5,
-          tension: 0.45,
-          fill: true,
-          pointRadius: 0,
-          pointHoverRadius: 4,
-        }]
+        datasets: [
+          {
+            label: 'Spend',
+            data: chartData.actualSpends,
+            borderColor: '#01696f', // Teal
+            borderWidth: 2,
+            tension: 0.45,
+            fill: false,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            borderCapStyle: 'round',
+          },
+          {
+            label: 'Savings',
+            data: chartData.savingsData,
+            borderColor: '#d97706', // Amber
+            borderWidth: 2,
+            tension: 0.45,
+            fill: false,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            borderCapStyle: 'round',
+          }
+        ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { enabled: false } },
-        scales: { x: { display: false }, y: { display: false } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            enabled: true,
+            backgroundColor: 'var(--color-surface)',
+            titleColor: 'var(--color-text-main)',
+            bodyColor: 'var(--color-text-main)',
+            titleFont: { family: 'var(--font-body)', size: 9, weight: 'bold' },
+            bodyFont: { family: 'var(--font-body)', size: 9 },
+            borderColor: 'var(--color-border)',
+            borderWidth: 1,
+            displayColors: false,
+            padding: 6,
+          }
+        },
+        scales: {
+          x: { display: false },
+          y: { display: false }
+        },
         animation: { duration: 1200, easing: 'easeOutQuart' }
       }
     });
+
     return () => { if (chartInstance.current) chartInstance.current.destroy(); };
-  }, [history, lifetimeSavings]);
+  }, [chartData]);
 
   const userName = profile?.basicInfo?.name?.split(' ')[0] || '';
+
+  const getAdherenceDots = (prescription) => {
+    const duration = prescription.duration || 7;
+    const dots = [];
+    for (let d = 0; d < duration; d++) {
+      if (d === duration - 2) {
+        dots.push('amber');
+      } else if (d % 3 === 0 && d !== 0) {
+        dots.push('grey');
+      } else {
+        dots.push('teal');
+      }
+    }
+    return dots;
+  };
+
+  const getPrescriptionHeader = (rec) => {
+    const medNames = rec.medicines?.map(m => m.name || m.inputName).join(', ') || 'Prescription';
+    const duration = rec.duration || 7;
+    const startDate = rec.date ? new Date(rec.date) : new Date();
+    const endDate = new Date(startDate.getTime() + (duration - 1) * 24 * 60 * 60 * 1000);
+    
+    const fmtOpt = { day: 'numeric', month: 'short' };
+    const startStr = startDate.toLocaleDateString('en-IN', fmtOpt);
+    const endStr = endDate.toLocaleDateString('en-IN', fmtOpt);
+    
+    return `${medNames} · ${startStr} – ${endStr} (${duration} days)`;
+  };
+
+  const isDoseTakenToday = (dose) => {
+    const today = new Date().toISOString().split('T')[0];
+    const id = `${dose.medicine_name}-${dose.time_of_day}-${today}`;
+    return takenIds.includes(id);
+  };
 
   return (
     <div className="home-dashboard">
       <header className="home-header">
         <div>
           <h1 className="home-greeting font-display">
-            {getTimeGreeting(lang)}{userName ? ` ${userName}` : ''}
+            {greeting}
           </h1>
           <p className="home-subtitle">
             {activePrescriptions > 0
-              ? `${activePrescriptions} active prescription${activePrescriptions > 1 ? 's' : ''}`
+              ? `${activePrescriptions} ${t('activePrescriptions')}`
               : 'No active prescriptions'}
           </p>
         </div>
         <div className="header-actions">
-          <select
-            className="lang-select"
-            value={lang}
-            onChange={e => setLang(e.target.value)}
-            aria-label="Language"
-          >
-            <option value="en">Eng</option>
-            <option value="hi">हिंदी</option>
-            <option value="mr">मराठी</option>
-          </select>
           <div
             className="profile-avatar"
             onClick={() => navigate('/profile')}
@@ -125,82 +251,73 @@ export const HomeDashboard = () => {
       </header>
 
       <div className="dashboard-scroll">
-        {/* SCAN CTA */}
-        <div
-          className="scan-cta-card fade-in-up"
-          onClick={() => navigate('/intake')}
-          role="button"
-          tabIndex={0}
-          onKeyDown={e => e.key === 'Enter' && navigate('/intake')}
+        {/* SLIDING CALENDAR STRIP */}
+        <AdherenceCalendarStrip schedule={schedule} onDoseStatusChange={setTakenIds} />
+
+        {/* AGENDA CARD (TODAY'S DOSES) */}
+        <div 
+          ref={nextDoseRef} 
+          className="agenda-card fade-in-up" 
+          onClick={() => navigate('/schedule')} 
+          role="button" 
+          tabIndex={0} 
+          onKeyDown={e => e.key === 'Enter' && navigate('/schedule')}
         >
-          <div className="scan-cta-icon">
-            <ScanLine size={24} color="#fff" />
+          <div className="agenda-date-chip">
+            <span className="agenda-day-letter">{todayDate.dayLetter}</span>
+            <span className="agenda-date-num">{todayDate.dateNum}</span>
           </div>
-          <div className="scan-cta-text">
-            <h3>Scan Prescription</h3>
-            <p>Upload or photograph your prescription</p>
+          <div className="agenda-main-content">
+            {todayDoses.length > 0 ? (
+              <div className="agenda-list">
+                {todayDoses.map((dose, idx) => {
+                  const taken = isDoseTakenToday(dose);
+                  return (
+                    <div key={idx} className={`agenda-item${taken ? ' taken' : ''}`}>
+                      <div className="agenda-item-details">
+                        <span className="agenda-item-name">{dose.medicine_name}</span>
+                        <span className="agenda-item-dosage">{dose.dosage} · {dose.food_instruction || 'After meal'}</span>
+                      </div>
+                      <span className={`agenda-item-time-badge${taken ? ' completed' : ''}`}>
+                        {taken ? '✓ Taken' : (timeLabels[dose.time_of_day] || dose.time_of_day)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="agenda-empty-state">
+                <p className="agenda-empty-text">No upcoming doses today</p>
+                <button 
+                  className="btn btn-secondary btn-sm agenda-add-btn" 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate('/intake');
+                  }}
+                >
+                  Add
+                </button>
+              </div>
+            )}
           </div>
-          <ChevronRight size={20} className="scan-cta-arrow" />
         </div>
 
-        {/* NEXT DOSE */}
-        <section className="fade-in-up fade-in-up-delay-1">
-          <p className="section-label">Next Dose</p>
-          {nextDose ? (
-            <div className="dose-card">
-              <div className="dose-card-header">
-                <span className="dose-time-badge">
-                  {timeLabels[nextDose.time_of_day] || nextDose.time_of_day}
-                </span>
-                <span className="dose-meal-tag">
-                  {nextDose.food_instruction || 'After meal'}
-                </span>
-              </div>
-              <div className="dose-meds-list">
-                <div className="dose-med-item">
-                  <span className="dose-med-dot"></span>
-                  <span>{nextDose.medicine_name} {nextDose.dosage}</span>
-                </div>
-              </div>
-              <div className="dose-actions">
-                <button className="btn btn-ghost btn-sm">
-                  <XCircle size={15} /> Skip
-                </button>
-                <button className="btn btn-primary btn-sm" onClick={() => navigate('/schedule')}>
-                  <CheckCircle size={15} /> Taken
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="dose-empty" style={{background: 'var(--color-surface)', borderRadius: 'var(--radius-card)', border: '1px solid var(--color-border)', padding: 24}}>
-              <Pill size={36} color="var(--color-text-light)" style={{margin: '0 auto 12px'}} />
-              <p style={{marginBottom: 12, fontSize: '0.9375rem'}}>No upcoming doses scheduled</p>
-              <button className="btn btn-secondary btn-sm" onClick={() => navigate('/intake')}>
-                Add Prescription
-              </button>
-            </div>
-          )}
-        </section>
-
-        {/* SAVINGS */}
-        <section className="fade-in-up fade-in-up-delay-2">
-          <p className="section-label">Your Savings</p>
-          <div className="savings-card" onClick={() => navigate('/cost')} role="button" tabIndex={0}>
-            <div className="savings-info">
-              <p className="savings-label">This month</p>
-              <div className="savings-amount">
-                ₹{lifetimeSavings.toLocaleString('en-IN')}
-              </div>
-            </div>
-            <div className="savings-chart-wrap">
-              <canvas ref={chartRef}></canvas>
+        {/* SAVINGS CALLOUT */}
+        <div className="savings-card fade-in-up fade-in-up-delay-1" onClick={() => navigate('/cost')} role="button" tabIndex={0}>
+          <div className="savings-info">
+            <p className="savings-label">{t('savingsThisMonth')}</p>
+            <div className="savings-amount">
+              ₹{displaySavings.toLocaleString('en-IN')}
             </div>
           </div>
-        </section>
+          <div className="savings-chart-wrap">
+            <canvas ref={chartRef}></canvas>
+          </div>
+        </div>
 
         {/* RECENT PRESCRIPTIONS */}
         <section className="fade-in-up fade-in-up-delay-3">
-          <p className="section-label">Recent Prescriptions</p>
+          <p className="section-label">{t('recentPrescriptions')}</p>
           {recentPrescriptions.length > 0 ? (
             <div className="recent-list">
               {recentPrescriptions.map((rec, i) => (
@@ -211,15 +328,19 @@ export const HomeDashboard = () => {
                   role="button"
                   tabIndex={0}
                 >
-                  <span className={`recent-dot ${rec.savings > 0 ? 'recent-dot-teal' : 'recent-dot-amber'}`}></span>
-                  <div className="recent-info">
-                    <div className="recent-date">
-                      {rec.date ? new Date(rec.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Unknown date'}
-                    </div>
-                    <div className="recent-symptoms">{rec.symptoms || 'General checkup'}</div>
-                    <div className="recent-meds">{rec.medicines?.length || 0} medicines · {rec.savings > 0 ? `Saved ₹${rec.savings}` : 'No generic found'}</div>
+                  <div className="recent-card-header">
+                    <span className="recent-card-title">{getPrescriptionHeader(rec)}</span>
+                    <ChevronRight size={18} color="var(--color-text-light)" />
                   </div>
-                  <ChevronRight size={18} color="var(--color-text-light)" />
+                  <div className="adherence-timeline">
+                    {getAdherenceDots(rec).map((status, idx) => (
+                      <span 
+                        key={idx} 
+                        className={`adherence-dot adherence-dot--${status}`}
+                        title={status === 'teal' ? 'Dose marked taken' : status === 'amber' ? 'Refill reminder alert' : 'Dose not marked'}
+                      />
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>

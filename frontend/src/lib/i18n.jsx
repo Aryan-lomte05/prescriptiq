@@ -1,9 +1,15 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
+// TODO: pa, gu, bn, ta, te currently fall back to English strings. 
+// Full translations needed before these are demo-ready in their own language.
+
 // Basic translations dictionary
 const translations = {
   en: {
     greeting: "Good morning,",
+    greetingMorning: "Good morning",
+    greetingAfternoon: "Good afternoon",
+    greetingEvening: "Good evening",
     activePrescriptions: "active prescriptions",
     nextDose: "Next Dose",
     taken: "Taken",
@@ -26,6 +32,9 @@ const translations = {
   },
   hi: {
     greeting: "सुप्रभात,",
+    greetingMorning: "सुप्रभात",
+    greetingAfternoon: "नमस्कार",
+    greetingEvening: "शुभ संध्या",
     activePrescriptions: "सक्रिय पर्चे",
     nextDose: "अगली खुराक",
     taken: "लिया",
@@ -48,6 +57,9 @@ const translations = {
   },
   mr: {
     greeting: "शुभ प्रभात,",
+    greetingMorning: "शुभ प्रभात",
+    greetingAfternoon: "नमस्कार",
+    greetingEvening: "शुभ संध्या",
     activePrescriptions: "सक्रिय प्रिस्क्रिप्शन",
     nextDose: "पुढील डोस",
     taken: "घेतले",

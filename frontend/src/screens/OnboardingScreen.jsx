@@ -7,38 +7,49 @@ import './OnboardingScreen.css';
 
 const slides = [
   {
-    title: 'Your prescription, explained.',
-    content: 'Understand what you are taking. We map your medicines to public databases so you know exactly what is in them.',
+    title: 'Your prescription, explained',
+    content: 'Scan your prescription after your consultation. We\'ll tell you what\'s in it, what it costs, and where to find affordable alternatives.',
     svg: (
       <svg viewBox="0 0 200 200" className="onboarding-svg">
         <circle cx="100" cy="100" r="80" fill="var(--color-primary-light)" />
-        <rect x="70" y="60" width="60" height="80" rx="4" fill="var(--color-surface)" stroke="var(--color-primary)" strokeWidth="4"/>
-        <line x1="85" y1="80" x2="115" y2="80" stroke="var(--color-primary)" strokeWidth="4" strokeLinecap="round"/>
-        <line x1="85" y1="100" x2="115" y2="100" stroke="var(--color-primary)" strokeWidth="4" strokeLinecap="round"/>
-        <circle cx="100" cy="120" r="15" fill="var(--color-amber)"/>
+        <rect x="65" y="45" width="70" height="95" rx="6" fill="var(--color-surface)" stroke="var(--color-primary)" strokeWidth="4"/>
+        <line x1="80" y1="65" x2="120" y2="65" stroke="var(--color-primary)" strokeWidth="3" strokeLinecap="round"/>
+        <line x1="80" y1="80" x2="110" y2="80" stroke="var(--color-primary)" strokeWidth="3" strokeLinecap="round"/>
+        <line x1="80" y1="95" x2="120" y2="95" stroke="var(--color-primary)" strokeWidth="3" strokeLinecap="round"/>
+        <line x1="80" y1="110" x2="100" y2="110" stroke="var(--color-primary)" strokeWidth="3" strokeLinecap="round"/>
+        <circle cx="120" cy="120" r="22" fill="var(--color-surface)" stroke="var(--color-amber)" strokeWidth="4" />
+        <line x1="135" y1="135" x2="155" y2="155" stroke="var(--color-amber)" strokeWidth="5" strokeLinecap="round" />
       </svg>
     )
   },
   {
-    title: 'Save thousands a year.',
-    content: 'Discover equivalent Jan Aushadhi generic medicines and compare them instantly against NPPA ceiling prices.',
+    title: 'Save thousands a year',
+    content: 'Government-listed generic equivalents exist for most branded medicines. We\'ll show you the difference.',
     svg: (
       <svg viewBox="0 0 200 200" className="onboarding-svg">
         <circle cx="100" cy="100" r="80" fill="var(--color-amber-light)" />
-        <path d="M60 140 L100 60 L140 140 Z" fill="var(--color-surface)" stroke="var(--color-amber)" strokeWidth="4" strokeLinejoin="round"/>
-        <circle cx="100" cy="110" r="12" fill="var(--color-amber)"/>
+        <g transform="rotate(-15 100 100) translate(-25, -10)">
+          <rect x="40" y="60" width="55" height="90" rx="8" fill="var(--color-surface)" stroke="var(--color-text-muted)" strokeWidth="3"/>
+          <circle cx="67" cy="72" r="4" fill="var(--color-text-muted)"/>
+          <text x="67" y="115" fontSize="24" fontWeight="bold" fontFamily="var(--font-body)" fill="var(--color-text-muted)" textAnchor="middle">₹₹</text>
+        </g>
+        <g transform="rotate(15 100 100) translate(15, -10)">
+          <rect x="75" y="55" width="55" height="90" rx="8" fill="var(--color-surface)" stroke="var(--color-primary)" strokeWidth="4"/>
+          <circle cx="102" cy="67" r="4" fill="var(--color-primary)"/>
+          <text x="102" y="110" fontSize="26" fontWeight="bold" fontFamily="var(--font-body)" fill="var(--color-amber)" textAnchor="middle">₹</text>
+        </g>
       </svg>
     )
   },
   {
-    title: 'Your data, your device.',
-    content: 'We only surface public information. PrescriptIQ is not a diagnostic tool and does not provide clinical recommendations.',
+    title: 'Your data, your device',
+    content: 'Your health profile never leaves your phone unless you choose to share it.',
     svg: (
       <svg viewBox="0 0 200 200" className="onboarding-svg">
         <circle cx="100" cy="100" r="80" fill="var(--color-primary-light)" />
-        <rect x="60" y="80" width="80" height="60" rx="8" fill="var(--color-surface)" stroke="var(--color-primary)" strokeWidth="4"/>
-        <path d="M70 80 V60 A30 30 0 0 1 130 60 V80" fill="none" stroke="var(--color-primary)" strokeWidth="4" strokeLinecap="round"/>
-        <circle cx="100" cy="110" r="8" fill="var(--color-primary)"/>
+        <path d="M60 50 C60 50 100 40 100 40 C100 40 140 50 140 50 C140 85 130 135 100 155 C70 135 60 85 60 50 Z" fill="var(--color-surface)" stroke="var(--color-primary)" strokeWidth="4" strokeLinejoin="round"/>
+        <circle cx="100" cy="85" r="16" fill="var(--color-amber)"/>
+        <path d="M76 125 C76 110 88 105 100 105 C112 105 124 110 124 125 Z" fill="var(--color-amber)"/>
       </svg>
     )
   }
@@ -52,8 +63,8 @@ export const OnboardingScreen = () => {
 
   useEffect(() => {
     gsap.fromTo(slideRef.current, 
-      { opacity: 0, x: 20 }, 
-      { opacity: 1, x: 0, duration: 0.4, ease: 'power2.out' }
+      { opacity: 0, x: 40 }, 
+      { opacity: 1, x: 0, duration: 0.45, ease: 'power3.out' }
     );
   }, [currentSlide]);
 
@@ -62,13 +73,17 @@ export const OnboardingScreen = () => {
       setCurrentSlide(s => s + 1);
     } else {
       await completeOnboarding();
-      navigate('/home');
+      navigate('/profile'); // Route to health profile setup on completion per spec
     }
   };
 
   const handleSkip = async () => {
     await completeOnboarding();
-    navigate('/home');
+    navigate('/home'); // Skip routes to home dashboard per spec
+  };
+
+  const handleDotClick = (idx) => {
+    setCurrentSlide(idx);
   };
 
   return (
@@ -88,18 +103,25 @@ export const OnboardingScreen = () => {
       <div className="onboarding-footer">
         <div className="pagination-dots">
           {slides.map((_, i) => (
-            <div key={i} className={`dot ${i === currentSlide ? 'active' : ''}`} />
+            <div 
+              key={i} 
+              className={`dot ${i === currentSlide ? 'active' : ''}`}
+              onClick={() => handleDotClick(i)}
+              style={{ cursor: 'pointer' }}
+              role="button"
+              aria-label={`Go to slide ${i + 1}`}
+            />
           ))}
         </div>
         
         {currentSlide === slides.length - 1 && (
           <div className="disclaimer-beat">
-            <strong>What we don't do:</strong> Diagnose, prescribe, or substitute. Always consult your doctor.
+            <strong>What we don\'t do:</strong> Diagnose, prescribe, or substitute. Always consult your doctor.
           </div>
         )}
 
         <Button fullWidth size="lg" onClick={handleNext}>
-          {currentSlide === slides.length - 1 ? 'Get Started' : 'Continue'}
+          {currentSlide === slides.length - 1 ? "Let's start" : 'Continue'}
         </Button>
       </div>
     </div>

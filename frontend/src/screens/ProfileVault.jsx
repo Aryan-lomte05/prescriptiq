@@ -395,6 +395,32 @@ export const ProfileVault = () => {
             </div>
           </div>
         </Section>
+
+        {/* Caretaker Access Navigation Card */}
+        <div 
+          className="vault-section caretaker-nav-card"
+          onClick={() => navigate('/profile/caretaker')}
+          role="button"
+          style={{
+            cursor: 'pointer',
+            padding: '16px 20px',
+            background: 'var(--color-surface)',
+            border: '1px solid var(--color-border)',
+            borderRadius: 'var(--radius-card)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginTop: 16,
+            transition: 'all var(--transition-base)',
+            boxShadow: 'var(--shadow-sm)'
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--color-text-main)' }}>Caretaker Access</span>
+            <span style={{ fontSize: '0.8125rem', color: 'var(--color-text-muted)' }}>Share schedule and dose reminder alerts</span>
+          </div>
+          <span style={{ fontSize: '1rem', color: 'var(--color-primary)', fontWeight: 'bold' }}>➔</span>
+        </div>
       </div>
 
       <div className="vault-footer">

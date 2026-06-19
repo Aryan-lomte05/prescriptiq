@@ -54,7 +54,7 @@
 }
 
 .nav-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   font-family: var(--font-body);
   line-height: 1;
@@ -93,9 +93,160 @@
   transform: translateY(-2px);
 }
 
+/* Persistent top header styling */
+.layout-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 16px;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  z-index: 30;
+  flex-shrink: 0;
+  position: relative;
+  /* overflow: visible (default) — dropdown menu must be allowed to break out */
+}
+
+/* Scoped wrapper for the decorative SVG — clips only the SVG, not the header */
+.header-decor-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 80px;
+  height: 44px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Decorative Accent Graphics — sized to match wrapper, no bleed */
+.header-decor-left {
+  display: block;
+  width: 80px;
+  height: 44px;
+  color: var(--color-primary);
+}
+
+/* Language Dropdown */
+.lang-dropdown-container {
+  position: relative;
+  z-index: 40;
+}
+
+.lang-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-main);
+  cursor: pointer;
+  min-height: 32px;
+  transition: all var(--transition-base);
+}
+
+.lang-dropdown-trigger:hover {
+  background: var(--color-border);
+}
+
+.dropdown-arrow {
+  transition: transform var(--transition-base);
+  color: var(--color-text-muted);
+}
+
+.dropdown-arrow.open {
+  transform: rotate(180deg);
+}
+
+.lang-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 180px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  gap: 2px;
+  max-height: 280px;
+  overflow-y: auto;
+  z-index: 50;
+  animation: dropdownFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.lang-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  color: var(--color-text-main);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  min-height: 44px; /* Touch target standard */
+  transition: all var(--transition-base);
+}
+
+.lang-dropdown-item:hover {
+  background: var(--color-surface-2);
+}
+
+.lang-dropdown-item--active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.lang-item-check {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.header-theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-2);
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.header-theme-toggle:hover {
+  background-color: var(--color-border);
+  color: var(--color-text-main);
+}
+
 @media (prefers-color-scheme: dark) {
   .bottom-nav {
     background: var(--color-surface);
     border-top-color: var(--color-border);
+  }
+  .lang-dropdown-trigger {
+    background-color: var(--color-surface-3);
+  }
+  .header-theme-toggle {
+    background-color: var(--color-surface-3);
   }
 }
