@@ -246,6 +246,7 @@ export const HomeDashboard = () => {
               ? `${activePrescriptions} ${t('home.activePrescriptions')}`
               : t('home.noActivePrescriptions')}
           </p>
+        </div>
       </header>
 
       <div className="dashboard-scroll">
