@@ -1,0 +1,159 @@
+import sqlite3
+import json
+import sys
+from pathlib import Path
+
+def seed_data():
+    db_path = Path("data/prescriptiq.db")
+    if not db_path.exists():
+        print("[seed_data] Error: data/prescriptiq.db does not exist. Please run setup_db.py first.", file=sys.stderr)
+        sys.exit(1)
+        
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    
+    # 1. Seed medicines
+    medicines_file = Path("data/medicines.json")
+    with open(medicines_file, "r") as f:
+        medicines_data = json.load(f)
+    
+    med_count = 0
+    for med in medicines_data.get("medicines", []):
+        cursor.execute("""
+        INSERT OR REPLACE INTO medicines (
+            id, brand_name, brand_name_normalized, composition_json, form, manufacturer, price_per_strip, units_per_strip, source
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            med["id"],
+            med["brand_name"],
+            med["brand_name_normalized"],
+            json.dumps(med["composition"]),
+            med.get("form"),
+            med.get("manufacturer"),
+            med.get("price_per_strip"),
+            med.get("units_per_strip", 10),
+            med.get("source", "Indian Medicine Dataset v2.1")
+        ))
+        med_count += 1
+        
+    # 2. Seed jan_aushadhi
+    ja_file = Path("data/jan_aushadhi.json")
+    with open(ja_file, "r") as f:
+        ja_data = json.load(f)
+        
+    ja_count = 0
+    for ja in ja_data.get("jan_aushadhi", []):
+        cursor.execute("""
+        INSERT OR REPLACE INTO jan_aushadhi (
+            drug_code, generic_name, salt_name, salt_normalized, strength, form, mrp_per_strip, units_per_strip, availability_status, source
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            ja["drug_code"],
+            ja["generic_name"],
+            ja["salt_name"],
+            ja["salt_normalized"],
+            ja.get("strength"),
+            ja.get("form"),
+            ja.get("mrp_per_strip"),
+            ja.get("units_per_strip", 10),
+            ja.get("availability_status", "available"),
+            ja.get("source", "PMBJP Catalog 2025")
+        ))
+        ja_count += 1
+        
+    # 3. Seed nppa_prices
+    nppa_file = Path("data/nppa_prices.json")
+    with open(nppa_file, "r") as f:
+        nppa_data = json.load(f)
+        
+    nppa_count = 0
+    for nppa in nppa_data.get("nppa_prices", []):
+        cursor.execute("""
+        INSERT OR REPLACE INTO nppa_prices (
+            formulation_name, salt_name, salt_normalized, strength, form, ceiling_price_per_unit, notification_number, effective_date, source
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            nppa.get("formulation_name"),
+            nppa.get("salt_name"),
+            nppa.get("salt_normalized"),
+            nppa.get("strength"),
+            nppa.get("form"),
+            nppa["ceiling_price_per_unit"],
+            nppa.get("notification_number"),
+            nppa.get("effective_date"),
+            nppa.get("source", "NPPA IPDMS Schedule-I March 2025")
+        ))
+        nppa_count += 1
+        
+    # 4. Seed kendra_locations
+    kendra_file = Path("data/kendra_locations.json")
+    with open(kendra_file, "r") as f:
+        kendra_data = json.load(f)
+        
+    kendra_count = 0
+    for ken in kendra_data.get("kendra_locations", []):
+        cursor.execute("""
+        INSERT OR REPLACE INTO kendra_locations (
+            kendra_id, name, address, pincode, district, state, lat, lng
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            ken["kendra_id"],
+            ken["name"],
+            ken.get("address"),
+            ken.get("pincode"),
+            ken.get("district"),
+            ken.get("state"),
+            ken.get("lat"),
+            ken.get("lng")
+        ))
+        kendra_count += 1
+        
+    # 5. Seed bodhi_symptom_drug
+    bodhi_file = Path("data/bodhi_symptom_drug.json")
+    with open(bodhi_file, "r") as f:
+        bodhi_data = json.load(f)
+        
+    bodhi_count = 0
+    for bodhi in bodhi_data.get("bodhi_symptom_drug", []):
+        # Determine a representative frequency score from the associated drugs list
+        assoc = bodhi.get("associated_drugs", [])
+        freq = assoc[0].get("frequency_score") if assoc else None
+        
+        cursor.execute("""
+        INSERT OR REPLACE INTO bodhi_symptom_drug (
+            symptom, condition_cluster, associated_drugs_json, frequency_score, source_studies, source
+        ) VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            bodhi["symptom"],
+            bodhi["condition_cluster"],
+            json.dumps(bodhi["associated_drugs"]),
+            freq,
+            bodhi.get("source_studies"),
+            bodhi.get("source", "BODHI Ontology 2026 (eka.care)")
+        ))
+        bodhi_count += 1
+        
+    conn.commit()
+    conn.close()
+    
+    print(f"[seed_data] medicines: {med_count} rows inserted")
+    print(f"[seed_data] jan_aushadhi: {ja_count} rows inserted")
+    print(f"[seed_data] nppa_prices: {nppa_count} rows inserted")
+    print(f"[seed_data] kendra_locations: {kendra_count} rows inserted")
+    print(f"[seed_data] bodhi_symptom_drug: {bodhi_count} rows inserted")
+    print("[seed_data] Done. Database is ready for demo.")
+    
+    # 7. Load and validate the three demo files
+    print("\n[seed_data] Validating demo prescription records...")
+    demo_dir = Path("data/demo")
+    for name in ["fever", "hypertension", "diabetes"]:
+        demo_path = demo_dir / f"demo_{name}.json"
+        if not demo_path.exists():
+            print(f"[seed_data] Warning: demo_{name}.json not found in data/demo/")
+            continue
+        with open(demo_path, "r") as df:
+            demo_record = json.load(df)
+            print(f" - Found demo_{name}.json: id={demo_record.get('prescription_id')}, label='{demo_record.get('demo_label')}', medicines_count={len(demo_record.get('medicines', []))}")
+
+if __name__ == "__main__":
+    seed_data()

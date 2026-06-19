@@ -1,0 +1,134 @@
+/**
+ * API Client for communicating with the PrescriptIQ backend.
+ * Uses relative URLs relying on Vite's proxy configuration in development.
+ */
+
+class ApiError extends Error {
+  constructor(status, data) {
+    super(data.message || 'API Error');
+    this.status = status;
+    this.data = data;
+    this.code = data.code || 'UNKNOWN_ERROR';
+    this.recoverable = data.recoverable !== false;
+    this.fallback_action = data.fallback_action || 'retry';
+  }
+}
+
+async function request(endpoint, options = {}) {
+  const url = `/api${endpoint}`;
+  
+  const defaultHeaders = {};
+  if (!(options.body instanceof FormData)) {
+    defaultHeaders['Content-Type'] = 'application/json';
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...defaultHeaders,
+      ...options.headers,
+    },
+  });
+
+  // Handle blob responses (e.g. PDF/Image generation)
+  if (response.headers.get('content-type')?.includes('application/pdf') || 
+      response.headers.get('content-type')?.includes('image/png')) {
+    if (!response.ok) {
+      throw new ApiError(response.status, { message: 'File download failed' });
+    }
+    return response.blob();
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new ApiError(response.status, data);
+  }
+
+  return data;
+}
+
+export const api = {
+  /**
+   * Process symptom voice input
+   * @param {string} audioBase64 
+   * @param {string} language ('auto', 'en', 'hi', 'mr')
+   */
+  processSymptomVoice: async (audioBase64, language = 'auto') => {
+    return request('/voice', {
+      method: 'POST',
+      body: JSON.stringify({ audio_base64: audioBase64, language }),
+    });
+  },
+
+  /**
+   * Process prescription image via OCR
+   * @param {string} imageBase64 
+   * @param {string} prescriptionType 
+   */
+  processPrescriptionOcr: async (imageBase64, prescriptionType = 'auto') => {
+    return request('/ocr', {
+      method: 'POST',
+      body: JSON.stringify({ image_base64: imageBase64, prescription_type: prescriptionType }),
+    });
+  },
+
+  /**
+   * Process prescription voice input
+   * @param {string} audioBase64 
+   * @param {string} language 
+   */
+  processPrescriptionVoice: async (audioBase64, language = 'auto') => {
+    return request('/voice/prescribe', {
+      method: 'POST',
+      body: JSON.stringify({ audio_base64: audioBase64, language }),
+    });
+  },
+
+  /**
+   * Resolve medicines pipeline
+   * @param {Array} medicines 
+   * @param {Array} symptoms 
+   * @param {string} pincode 
+   * @param {Array} allergyProfile 
+   */
+  resolveMedicines: async (medicines, symptoms = [], pincode = "", allergyProfile = []) => {
+    return request('/resolve', {
+      method: 'POST',
+      body: JSON.stringify({
+        medicines,
+        symptoms,
+        patient_pincode: pincode,
+        allergy_profile: allergyProfile
+      }),
+    });
+  },
+
+  /**
+   * Download Transparency Card as PDF
+   */
+  downloadCardPdf: async (prescriptionData, nearestKendras = [], prescriptionId = 'export') => {
+    return request('/card/generate', {
+      method: 'POST',
+      body: JSON.stringify({
+        prescription_id: prescriptionId,
+        prescription_data: prescriptionData,
+        nearest_kendras: nearestKendras
+      }),
+    });
+  },
+
+  /**
+   * Download Transparency Card as PNG Image
+   */
+  downloadCardImage: async (prescriptionData, nearestKendras = [], prescriptionId = 'export') => {
+    return request('/card/image', {
+      method: 'POST',
+      body: JSON.stringify({
+        prescription_id: prescriptionId,
+        prescription_data: prescriptionData,
+        nearest_kendras: nearestKendras
+      }),
+    });
+  }
+};

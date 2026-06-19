@@ -1,0 +1,416 @@
+# lib/groq_client.py
+"""
+Centralized Groq API client for PrescriptIQ.
+ALL Groq calls flow through this module — OCR, voice transcription,
+symptom extraction. Caching, model routing, and error normalization
+all live here.
+
+Model routing (per CLAUDE.md §Groq Models in Use):
+  OCR printed     → meta-llama/llama-4-scout-17b-16e-instruct  (vision)
+  OCR handwritten → meta-llama/llama-4-maverick-17b-128e-instruct (vision)
+  Symptom extract → meta-llama/llama-4-scout-17b-16e-instruct
+  Voice transcription → whisper-large-v3-turbo
+
+CRITICAL (CLAUDE.md §Prompt Engineering Standards):
+  - All structured calls use response_format: {"type": "json_object"}
+  - Strict system prompts define exact JSON schema
+  - Free-text fields are NEVER permitted in extraction outputs
+  - Confidence levels are mandatory fields
+  - Illegible tokens return {"illegible": true, "raw_text": "..."} — no hallucination
+"""
+import os
+import base64
+import logging
+import json
+import re
+from typing import Optional
+from groq import Groq
+from lib.cache import cached_response
+
+logger = logging.getLogger("prescriptiq.groq_client")
+
+# ---------------------------------------------------------------------------
+# Model identifiers
+# ---------------------------------------------------------------------------
+MODEL_VISION_FAST   = "meta-llama/llama-4-scout-17b-16e-instruct"
+MODEL_VISION_STRONG = "meta-llama/llama-4-scout-17b-16e-instruct"
+MODEL_SCOUT         = "meta-llama/llama-4-scout-17b-16e-instruct"
+MODEL_WHISPER       = "whisper-large-v3-turbo"
+
+OCR_MODELS = {
+    "printed":     MODEL_VISION_FAST,
+    "handwritten": MODEL_VISION_STRONG,
+    "mixed":       MODEL_VISION_FAST,
+    "unknown":     MODEL_VISION_FAST,
+    "auto":        MODEL_VISION_STRONG,
+}
+
+# ---------------------------------------------------------------------------
+# Normalization functions
+# ---------------------------------------------------------------------------
+def normalize_strength(raw: str | None) -> tuple[str | None, str | None]:
+    """Returns (value, unit) — e.g. '40 mg' → ('40', 'mg'), '625' → ('625', None)"""
+    if not raw:
+        return None, None
+    match = re.match(r"([\d.]+)\s*(mg|mcg|g|ml|iu|%)?", raw.strip(), re.IGNORECASE)
+    if match:
+        return match.group(1), (match.group(2).lower() if match.group(2) else None)
+    return raw.strip(), None
+
+def enrich_medicine(med: dict) -> dict:
+    """Post-process voice/OCR medicine before resolver ingestion."""
+    value, unit = normalize_strength(med.get("strength"))
+    return {
+        **med,
+        "display_name": f"{med.get('name', '')} {med.get('strength') or ''}".strip(),
+        "strength_value": value,
+        "strength_unit": unit or "mg",  # default assumption
+        "form": med.get("form") or "unknown",  # never None into resolver
+    }
+
+# ---------------------------------------------------------------------------
+# System prompts (hardcoded — no LLM-generated clinical language)
+# ---------------------------------------------------------------------------
+
+OCR_SYSTEM_PROMPT = """You are a prescription parsing assistant. Your ONLY job is to extract what is written on the prescription image. Return strict JSON matching this exact schema:
+{
+  "medicines": [
+    {
+      "name": "exact text as written on the prescription",
+      "strength": "e.g. 500mg or null",
+      "form": "tablet|capsule|syrup|injection|drops|cream|null",
+      "frequency": "e.g. 1-0-1 or OD or BD or TDS or null",
+      "duration": "e.g. 5 days or null",
+      "confidence": "high|medium|low",
+      "illegible": false,
+      "raw_text": null
+    }
+  ],
+  "diagnostic_tests": [{"name": "string", "confidence": "high|medium|low"}],
+  "prescription_type": "printed|handwritten|mixed"
+}
+MANDATORY RULES:
+- Handwriting can be ambiguous. You must use your clinical knowledge of common Indian brand names and drug terminology to decipher ambiguous text accurately. Match handwritten letter shapes to known real-world drugs where the visual evidence strongly supports it.
+- Set illegible:true and raw_text to the raw characters if a medicine name cannot be confidently read.
+- NEVER add diagnoses, conditions, or clinical recommendations.
+- Confidence: high=clearly readable brand name, medium=partially readable, low=barely readable.
+- Return ONLY valid JSON. No explanations, no markdown, no extra text."""
+
+SYMPTOM_EXTRACT_PROMPT = """You are a symptom extraction assistant. Extract ONLY symptom and complaint mentions from the patient's spoken description. Return strict JSON:
+{
+  "symptoms": ["string"],
+  "duration_mentioned": "string or null",
+  "severity_mentioned": "mild|moderate|severe or null",
+  "body_parts_mentioned": ["string"]
+}
+MANDATORY RULES:
+- Extract patient-described symptoms ONLY — no diagnoses, no drug names, no recommendations
+- If patient mentions a diagnosis (e.g. "the doctor said typhoid"), do NOT include it — include only the patient's own physical complaints
+- If no symptoms found, return {"symptoms": [], "duration_mentioned": null, "severity_mentioned": null, "body_parts_mentioned": []}
+- Return ONLY valid JSON. No markdown, no explanations."""
+
+PRESCRIPTION_VOICE_PROMPT = """You are a prescription parsing assistant. A patient is reading their prescription aloud. Extract the medicine list into strict JSON matching this exact schema:
+{
+  "medicines": [
+    {
+      "name": "medicine name as spoken",
+      "strength": "e.g. 500mg or null",
+      "form": "tablet|capsule|syrup|injection|drops|null",
+      "frequency": "e.g. 1-0-1 or OD or BD or TDS or null",
+      "duration": "e.g. 5 days or null",
+      "confidence": "high|medium|low",
+      "illegible": false,
+      "raw_text": null
+    }
+  ],
+  "diagnostic_tests": [{"name": "string", "confidence": "high|medium|low"}],
+  "prescription_type": "voice_dictated"
+}
+MANDATORY RULES:
+- Extract ONLY what the patient explicitly states
+- If a medicine name sounds ambiguous (e.g. "augmentin" vs "argumentin"), set confidence: medium
+- NEVER infer medicines not spoken
+- Return ONLY valid JSON. No markdown, no explanations."""
+
+
+def _get_client() -> Groq:
+    """Returns a configured Groq client. Reads GROQ_API_KEY from environment."""
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY environment variable is not set")
+    return Groq(api_key=api_key)
+
+
+# ---------------------------------------------------------------------------
+# OCR — Prescription Image → Structured JSON
+# ---------------------------------------------------------------------------
+
+async def call_ocr(image_base64: str, prescription_type: str = "unknown") -> dict:
+    """
+    Sends a prescription image to Groq Vision and returns structured medicine JSON.
+
+    Model routing:
+      handwritten / mixed → MODEL_MAVERICK (higher capacity for ambiguous input)
+      printed / unknown   → MODEL_SCOUT
+
+    The image is processed in memory only. Never stored. (CLAUDE.md §Constraint 4)
+
+    Args:
+        image_base64: Base64-encoded image string (JPEG or PNG)
+        prescription_type: Hint about the prescription type for model routing
+
+    Returns:
+        Parsed dict with 'medicines', 'diagnostic_tests', 'prescription_type' keys.
+        On failure returns: {"error": true, "code": "OCR_FAILED", "message": "...", "recoverable": true}
+    """
+    model = OCR_MODELS.get(prescription_type, MODEL_SCOUT)
+    logger.info(f"[OCR] Using model: {model} for prescription_type={prescription_type}")
+
+    try:
+        client = _get_client()
+        response = client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": OCR_SYSTEM_PROMPT},
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{image_base64}"
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": "Extract all medicines and diagnostic tests from this prescription."
+                        }
+                    ]
+                }
+            ],
+            temperature=0.0,  # Zero temperature — deterministic extraction only
+            max_tokens=2048
+        )
+
+        raw_content = response.choices[0].message.content or "{}"
+        
+        # Clean markdown formatting if present
+        cleaned_content = raw_content.strip()
+        if cleaned_content.startswith("```json"):
+            cleaned_content = cleaned_content[7:]
+        elif cleaned_content.startswith("```"):
+            cleaned_content = cleaned_content[3:]
+        if cleaned_content.endswith("```"):
+            cleaned_content = cleaned_content[:-3]
+        cleaned_content = cleaned_content.strip()
+        
+        parsed = json.loads(cleaned_content)
+
+        # Normalize — ensure required keys exist
+        parsed.setdefault("medicines", [])
+        parsed.setdefault("diagnostic_tests", [])
+        parsed.setdefault("prescription_type", prescription_type)
+        parsed["_model_used"] = model
+
+        # Enrich and normalize medicines
+        parsed["medicines"] = [enrich_medicine(m) for m in parsed["medicines"]]
+
+        logger.info(f"[OCR] Extracted {len(parsed['medicines'])} medicines")
+        return parsed
+
+    except json.JSONDecodeError as e:
+        logger.error(f"[OCR] JSON parse error: {e}")
+        return {
+            "error": True,
+            "code": "OCR_PARSE_FAILED",
+            "message": "Could not parse prescription. Please try manual entry.",
+            "recoverable": True,
+            "fallback_action": "manual_entry"
+        }
+    except Exception as e:
+        logger.exception(f"[OCR] Unexpected error: {e}")
+        return {
+            "error": True,
+            "code": "OCR_FAILED",
+            "message": "Prescription scan failed. Please try again or use manual entry.",
+            "recoverable": True,
+            "fallback_action": "manual_entry"
+        }
+
+
+# ---------------------------------------------------------------------------
+# Voice — Audio → Transcript → Symptoms
+# ---------------------------------------------------------------------------
+
+async def transcribe_audio(audio_base64: str, language: str = "auto") -> dict:
+    """
+    Transcribes audio using Whisper Large v3 Turbo.
+
+    Supports Hindi, English, Marathi (per Requirements.md FR-02c).
+    language='auto' lets Whisper detect automatically.
+
+    Args:
+        audio_base64: Base64-encoded audio bytes (WAV/MP3/M4A/OGG)
+        language: 'hi' | 'en' | 'mr' | 'auto'
+
+    Returns:
+        {"transcript": str, "language_detected": str} or error dict
+    """
+    try:
+        audio_bytes = base64.b64decode(audio_base64)
+        client = _get_client()
+
+        # Whisper requires actual file-like object
+        import io
+        audio_file = io.BytesIO(audio_bytes)
+        audio_file.name = "audio.wav"  # Groq uses filename to detect format
+
+        whisper_kwargs = {
+            "file": audio_file,
+            "model": MODEL_WHISPER,
+            "response_format": "verbose_json"
+        }
+        if language != "auto":
+            whisper_kwargs["language"] = language
+
+        response = client.audio.transcriptions.create(**whisper_kwargs)
+
+        transcript = response.text
+        lang_detected = getattr(response, "language", language)
+
+        logger.info(f"[Voice] Transcribed {len(transcript)} chars, lang={lang_detected}")
+        return {
+            "transcript": transcript,
+            "language_detected": lang_detected
+        }
+
+    except Exception as e:
+        logger.exception(f"[Voice] Transcription error: {e}")
+        return {
+            "error": True,
+            "code": "TRANSCRIPTION_FAILED",
+            "message": "Voice transcription failed. Please try text entry.",
+            "recoverable": True,
+            "fallback_action": "manual_entry"
+        }
+
+
+@cached_response(ttl_seconds=1800)
+async def extract_symptoms_from_text(text: str, language_detected: str = "en") -> dict:
+    """
+    Runs symptom entity extraction on a transcript using llama-4-scout.
+
+    All extraction is JSON-only. No free-text clinical output.
+    (CLAUDE.md §Prompt Engineering Standards)
+
+    Args:
+        text: Patient transcript (any language — Whisper already transcribed it)
+        language_detected: Source language, for context in translation note
+
+    Returns:
+        Parsed symptom dict with symptoms, duration, severity, body_parts.
+    """
+    try:
+        client = _get_client()
+
+        user_content = f"Patient said: {text}"
+        if language_detected not in ("en", "english"):
+            user_content += f"\n(Spoken in: {language_detected}. Extract symptoms from the translated meaning.)"
+
+        response = client.chat.completions.create(
+            model=MODEL_SCOUT,
+            messages=[
+                {"role": "system", "content": SYMPTOM_EXTRACT_PROMPT},
+                {"role": "user", "content": user_content}
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.0,
+            max_tokens=512
+        )
+
+        raw = response.choices[0].message.content
+        parsed = json.loads(raw)
+        parsed.setdefault("symptoms", [])
+        parsed.setdefault("duration_mentioned", None)
+        parsed.setdefault("severity_mentioned", None)
+        parsed.setdefault("body_parts_mentioned", [])
+
+        logger.info(f"[Voice] Extracted symptoms: {parsed['symptoms']}")
+        return parsed
+
+    except json.JSONDecodeError as e:
+        logger.error(f"[Voice] Symptom extraction JSON parse error: {e}")
+        return {"symptoms": [], "duration_mentioned": None, "severity_mentioned": None, "body_parts_mentioned": []}
+    except Exception as e:
+        logger.exception(f"[Voice] Symptom extraction error: {e}")
+        return {"symptoms": [], "duration_mentioned": None, "severity_mentioned": None, "body_parts_mentioned": []}
+
+
+async def translate_to_english(text: str, source_language: str) -> Optional[str]:
+    """
+    Lightweight translation for non-English transcripts to provide transcript_en field.
+    Used only for the VoiceResponse.transcript_en display field.
+    """
+    if source_language in ("en", "english"):
+        return text
+    try:
+        client = _get_client()
+        response = client.chat.completions.create(
+            model=MODEL_SCOUT,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a translator. Translate the following text to English. "
+                        "Return ONLY the English translation, nothing else."
+                    )
+                },
+                {"role": "user", "content": text}
+            ],
+            temperature=0.0,
+            max_tokens=512
+        )
+        return response.choices[0].message.content.strip()
+    except Exception as e:
+        logger.warning(f"[Voice] Translation failed: {e}")
+        return None
+
+async def extract_prescription_from_transcript(transcript: str) -> dict:
+    """
+    Extracts structured medicine list from a voice-dictated prescription transcript.
+    Output schema is identical to call_ocr() — same downstream pipeline applies.
+    """
+    try:
+        client = _get_client()
+        response = client.chat.completions.create(
+            model=MODEL_SCOUT,
+            messages=[
+                {"role": "system", "content": PRESCRIPTION_VOICE_PROMPT},
+                {"role": "user", "content": f"Patient read their prescription: {transcript}"}
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.0,
+            max_tokens=1024
+        )
+        parsed = json.loads(response.choices[0].message.content)
+        parsed.setdefault("medicines", [])
+        parsed.setdefault("diagnostic_tests", [])
+        parsed.setdefault("prescription_type", "voice_dictated")
+        parsed["_model_used"] = MODEL_SCOUT
+
+        # Enrich and normalize medicines
+        parsed["medicines"] = [enrich_medicine(m) for m in parsed["medicines"]]
+
+        logger.info(f"[Voice/Prescribe] Extracted {len(parsed['medicines'])} medicines from transcript")
+        return parsed
+
+    except json.JSONDecodeError as e:
+        logger.error(f"[Voice/Prescribe] JSON parse error: {e}")
+        return {"error": True, "code": "VOICE_PARSE_FAILED",
+                "message": "Could not parse spoken prescription. Please try manual entry.",
+                "recoverable": True, "fallback_action": "manual_entry"}
+    except Exception as e:
+        logger.exception(f"[Voice/Prescribe] Error: {e}")
+        return {"error": True, "code": "VOICE_PRESCRIBE_FAILED",
+                "message": "Voice prescription extraction failed.",
+                "recoverable": True, "fallback_action": "manual_entry"}

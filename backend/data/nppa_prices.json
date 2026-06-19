@@ -1,0 +1,285 @@
+{
+  "_metadata": {
+    "source": "NPPA IPDMS Schedule-I March 2025",
+    "version": "March 2025",
+    "total_entries": 25,
+    "last_updated": "2025-03-25"
+  },
+  "nppa_prices": [
+    {
+      "formulation_name": "Paracetamol Tablets IP 500mg",
+      "salt_name": "Paracetamol",
+      "salt_normalized": "paracetamol",
+      "strength": "500mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 0.94,
+      "notification_number": "S.O. 1711(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Paracetamol Tablets IP 650mg",
+      "salt_name": "Paracetamol",
+      "salt_normalized": "paracetamol",
+      "strength": "650mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 1.12,
+      "notification_number": "S.O. 1711(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Amoxicillin + Clavulanic Acid Tablets 500mg+125mg",
+      "salt_name": "Amoxicillin + Clavulanic Acid",
+      "salt_normalized": "amoxicillin + clavulanic acid",
+      "strength": "500mg+125mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 18.40,
+      "notification_number": "S.O. 1542(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Domperidone Tablets IP 10mg",
+      "salt_name": "Domperidone",
+      "salt_normalized": "domperidone",
+      "strength": "10mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 1.20,
+      "notification_number": "S.O. 1380(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Amlodipine Tablets IP 5mg",
+      "salt_name": "Amlodipine",
+      "salt_normalized": "amlodipine",
+      "strength": "5mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 1.80,
+      "notification_number": "S.O. 1210(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Atorvastatin Tablets IP 20mg",
+      "salt_name": "Atorvastatin",
+      "salt_normalized": "atorvastatin",
+      "strength": "20mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 5.50,
+      "notification_number": "S.O. 1421(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Metoprolol Tablets IP 50mg",
+      "salt_name": "Metoprolol",
+      "salt_normalized": "metoprolol",
+      "strength": "50mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 4.20,
+      "notification_number": "S.O. 1118(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Metformin Tablets IP 500mg",
+      "salt_name": "Metformin",
+      "salt_normalized": "metformin",
+      "strength": "500mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 3.50,
+      "notification_number": "S.O. 1025(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Glimepiride Tablets IP 2mg",
+      "salt_name": "Glimepiride",
+      "salt_normalized": "glimepiride",
+      "strength": "2mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 6.20,
+      "notification_number": "S.O. 1290(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Pantoprazole Tablets IP 40mg",
+      "salt_name": "Pantoprazole",
+      "salt_normalized": "pantoprazole",
+      "strength": "40mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 5.80,
+      "notification_number": "S.O. 1324(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Ibuprofen + Paracetamol Tablets 400mg+325mg",
+      "salt_name": "Ibuprofen + Paracetamol",
+      "salt_normalized": "ibuprofen + paracetamol",
+      "strength": "400mg+325mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 2.10,
+      "notification_number": "S.O. 1450(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Azithromycin Tablets IP 500mg",
+      "salt_name": "Azithromycin",
+      "salt_normalized": "azithromycin",
+      "strength": "500mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 18.20,
+      "notification_number": "S.O. 1621(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Ciprofloxacin Tablets IP 500mg",
+      "salt_name": "Ciprofloxacin",
+      "salt_normalized": "ciprofloxacin",
+      "strength": "500mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 3.80,
+      "notification_number": "S.O. 1192(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Metformin Tablets IP 850mg",
+      "salt_name": "Metformin",
+      "salt_normalized": "metformin",
+      "strength": "850mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 4.80,
+      "notification_number": "S.O. 1026(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Telmisartan Tablets IP 50mg",
+      "salt_name": "Telmisartan",
+      "salt_normalized": "telmisartan",
+      "strength": "50mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 6.80,
+      "notification_number": "S.O. 1211(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Omeprazole Capsules IP 20mg",
+      "salt_name": "Omeprazole",
+      "salt_normalized": "omeprazole",
+      "strength": "20mg",
+      "form": "capsule",
+      "ceiling_price_per_unit": 2.90,
+      "notification_number": "S.O. 1321(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Esomeprazole Tablets IP 40mg",
+      "salt_name": "Esomeprazole",
+      "salt_normalized": "esomeprazole",
+      "strength": "40mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 7.50,
+      "notification_number": "S.O. 1322(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Montelukast + Levocetirizine Tablets 10mg+5mg",
+      "salt_name": "Montelukast + Levocetirizine",
+      "salt_normalized": "montelukast + levocetirizine",
+      "strength": "10mg+5mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 10.50,
+      "notification_number": "S.O. 1490(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Calcium + Vitamin D3 Tablets 500mg+250IU",
+      "salt_name": "Calcium + Vitamin D3",
+      "salt_normalized": "calcium + vitamin d3",
+      "strength": "500mg+250IU",
+      "form": "tablet",
+      "ceiling_price_per_unit": 5.20,
+      "notification_number": "S.O. 1561(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Cefixime Tablets IP 200mg",
+      "salt_name": "Cefixime",
+      "salt_normalized": "cefixime",
+      "strength": "200mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 8.10,
+      "notification_number": "S.O. 1599(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Cefpodoxime Proxetil Tablets IP 200mg",
+      "salt_name": "Cefpodoxime Proxetil",
+      "salt_normalized": "cefpodoxime proxetil",
+      "strength": "200mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 12.50,
+      "notification_number": "S.O. 1601(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Vildagliptin + Metformin Tablets 50mg+500mg",
+      "salt_name": "Vildagliptin + Metformin",
+      "salt_normalized": "vildagliptin + metformin",
+      "strength": "50mg+500mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 16.50,
+      "notification_number": "S.O. 1650(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Sitagliptin + Metformin Tablets 50mg+500mg",
+      "salt_name": "Sitagliptin + Metformin",
+      "salt_normalized": "sitagliptin + metformin",
+      "strength": "50mg+500mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 18.00,
+      "notification_number": "S.O. 1655(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Atorvastatin Tablets IP 10mg",
+      "salt_name": "Atorvastatin",
+      "salt_normalized": "atorvastatin",
+      "strength": "10mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 3.80,
+      "notification_number": "S.O. 1420(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    },
+    {
+      "formulation_name": "Telmisartan Tablets IP 40mg",
+      "salt_name": "Telmisartan",
+      "salt_normalized": "telmisartan",
+      "strength": "40mg",
+      "form": "tablet",
+      "ceiling_price_per_unit": 5.20,
+      "notification_number": "S.O. 1209(E)",
+      "effective_date": "2025-03-01",
+      "source": "NPPA IPDMS Schedule-I March 2025"
+    }
+  ]
+}

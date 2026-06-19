@@ -1,0 +1,50 @@
+.medicine-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.medicine-row:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.medicine-row:active {
+  transform: scale(0.99);
+}
+
+.medicine-row-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.medicine-name {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--color-text-main);
+  margin: 0;
+}
+
+.medicine-composition {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.medicine-tags {
+  margin-top: 6px;
+}
+
+.medicine-row-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

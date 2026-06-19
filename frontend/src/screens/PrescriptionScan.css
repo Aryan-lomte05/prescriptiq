@@ -1,0 +1,376 @@
+/* PrescriptionScan */
+.scan-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-bg);
+}
+
+.scan-tabs {
+  display: flex;
+  background: var(--color-surface-2);
+  margin: 12px 20px;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.scan-tab {
+  flex: 1;
+  padding: 10px 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all var(--transition-base);
+}
+.scan-tab.active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.scan-content {
+  flex: 1;
+  padding: 0 20px 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Camera Tab */
+.camera-container {
+  position: relative;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 3/4;
+  border: 2px solid var(--color-border);
+}
+
+.camera-feed {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.camera-guide {
+  width: 85%;
+  height: 85%;
+  border: 2px solid rgba(1, 105, 111, 0.7);
+  border-radius: 12px;
+  position: relative;
+}
+
+.camera-guide::before, .camera-guide::after,
+.camera-guide .corner-br, .camera-guide .corner-bl {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--color-primary);
+  border-style: solid;
+}
+.camera-guide::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+.camera-guide::after { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+.camera-guide .corner-br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+.camera-guide .corner-bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+
+.camera-processing {
+  position: absolute;
+  inset: 0;
+  background: rgba(1, 105, 111, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #fff;
+  backdrop-filter: blur(2px);
+}
+
+.camera-processing p {
+  color: rgba(255,255,255,0.9);
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.scan-pulse {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: scan-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes scan-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.3); }
+  50% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(255,255,255,0); }
+}
+
+.camera-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.capture-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 4px solid white;
+  box-shadow: 0 4px 20px rgba(1, 105, 111, 0.4);
+  cursor: pointer;
+  transition: all var(--transition-spring);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.capture-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 30px rgba(1, 105, 111, 0.5);
+}
+.capture-btn:active { transform: scale(0.95); }
+
+.upload-btn-small {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  align-self: center;
+}
+.upload-btn-small:hover { border-color: var(--color-primary); background: var(--color-primary-light); }
+
+.hidden-file-input { display: none; }
+
+/* Scan info hint */
+.scan-hint {
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  padding: 4px;
+}
+
+/* Upload Preview */
+.upload-preview-area {
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  background: var(--color-surface);
+}
+.upload-preview-area:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+.upload-preview-area.has-image {
+  border-style: solid;
+  border-color: var(--color-primary);
+  padding: 0;
+  overflow: hidden;
+}
+
+.preview-img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Voice scan */
+.voice-scan-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 32px 24px;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+}
+
+/* Manual Entry */
+.manual-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.manual-medicine-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.manual-medicine-row input {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 0.9375rem;
+}
+.manual-medicine-row input:focus {
+  box-shadow: none;
+}
+
+.remove-med-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-alert-light);
+  color: var(--color-alert);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+.remove-med-btn:hover { background: var(--color-alert); color: #fff; }
+
+.add-medicine-btn {
+  background: var(--color-surface);
+  border: 1.5px dashed var(--color-border);
+  border-radius: 14px;
+  padding: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all var(--transition-base);
+}
+.add-medicine-btn:hover { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-light); }
+
+.scan-footer {
+  position: sticky;
+  bottom: 0;
+  padding: 16px 20px;
+  background: linear-gradient(to top, var(--color-bg) 75%, transparent);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+/* Custom Scanner Beam */
+.scanner-beam {
+  position: absolute;
+  left: 7.5%;
+  width: 85%;
+  height: 4px;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary);
+  z-index: 5;
+  border-radius: 99px;
+  pointer-events: none;
+}
+
+/* Mic Recording Buttons & Pulse Animations */
+.mic-recording-button {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  border: 3px solid var(--color-primary);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  transition: all var(--transition-base);
+}
+
+.mic-recording-button.is-recording {
+  background: var(--color-alert);
+  color: #fff;
+  border-color: var(--color-alert-light);
+}
+
+.mic-pulse-ring {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid var(--color-primary);
+  background: transparent;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.mic-recording-button.is-recording + .mic-pulse-ring {
+  border-color: var(--color-alert);
+}
+
+/* Autocomplete suggestions dropdown menu */
+.autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-md);
+  max-height: 150px;
+  overflow-y: auto;
+  z-index: 50;
+  list-style: none;
+  padding: 4px 0;
+  margin: 4px 0 0;
+}
+
+.autocomplete-item {
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: var(--color-text-main);
+  cursor: pointer;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.autocomplete-item:hover {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
