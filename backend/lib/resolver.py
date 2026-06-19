@@ -354,14 +354,23 @@ def _build_medicine_name_index() -> tuple[list[str], list[dict]]:
       - normalized_names: lowercase stripped brand names for fuzzy matching
       - medicines: corresponding medicine dicts
 
-    Cached after first call for O(1) lookups.
+    Prefers the pre-computed `brand_normalized` field written by the ingest
+    script (more accurate). Falls back to runtime normalize_brand_name() for
+    any entries that don't have it.
+
+    Cached after first call.
     """
     medicines = _load_medicine_db()
     normalized_names = []
     for m in medicines:
-        raw = m.get("brand_name", m.get("name", ""))
-        normalized_names.append(normalize_brand_name(raw))
+        # Use pre-computed normalized key if available (from ingest script)
+        if m.get("brand_normalized"):
+            normalized_names.append(m["brand_normalized"].lower().strip())
+        else:
+            raw = m.get("brand_name", m.get("name", ""))
+            normalized_names.append(normalize_brand_name(raw))
     return normalized_names, medicines
+
 
 
 # ---------------------------------------------------------------------------
