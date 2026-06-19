@@ -123,10 +123,11 @@ def _bridge_token_plausible(input_str: str, db_brand_name: str) -> bool:
         for db_tok in db_tokens:
             if inp_tok in db_tok or db_tok in inp_tok:
                 return True
-            if len(inp_tok) >= 5 and len(db_tok) >= 5:
+            tok_max = max(len(inp_tok), len(db_tok))
+            if tok_max >= 4:
                 try:
                     from rapidfuzz.distance import Levenshtein
-                    max_dist = 2 if max(len(inp_tok), len(db_tok)) >= 6 else 1
+                    max_dist = 2 if tok_max >= 6 else 1
                     if Levenshtein.distance(inp_tok, db_tok) <= max_dist:
                         return True
                 except ImportError:
@@ -167,6 +168,13 @@ def _phonetic_bridge(name_a: str, name_b: str) -> str | None:
         scored.append((combined, idx))
     scored.sort(key=lambda x: -x[0])
 
+    # How similar are the two raw OCR reads to each other?
+    # If they're very different (e.g. "Zovia gold" vs "Zocvin Cold Syrup"),
+    # the bridge could be pulling a hallucination through. In that case,
+    # require the bridge target to be plausible against BOTH reads, not just one.
+    raw_similarity = fuzz.ratio(name_a.lower(), name_b.lower())
+    high_divergence = raw_similarity < 50  # models saw very different things
+
     # Iterate candidates in rank order — return first that passes token plausibility
     for combined_score, idx in scored:
         if combined_score < CONSENSUS_THRESHOLD:
@@ -178,14 +186,31 @@ def _phonetic_bridge(name_a: str, name_b: str) -> str | None:
 
         # Gate: at least one input name must be token-plausible against bridge target.
         # Blocks Vizylac→Vilact. Allows Andil→Andial (shared 'andi' prefix).
-        if _bridge_token_plausible(name_a, bridge_brand) or _bridge_token_plausible(name_b, bridge_brand):
-            logger.debug(f"[Bridge] Token plausibility PASSED: '{name_a}'/'{name_b}' → '{bridge_brand}'")
-            return bridge_brand
+        plaus_a = _bridge_token_plausible(name_a, bridge_brand)
+        plaus_b = _bridge_token_plausible(name_b, bridge_brand)
+
+        # When the two models read very different things (high divergence),
+        # BOTH reads must be plausible against the bridge target.
+        # This blocks "Zovia gold"/"Zocvin Cold Syrup" → "Zocvin Cold Syrup"
+        # because "Zovia gold" is not token-plausible against "Zocvin Cold Syrup".
+        if high_divergence:
+            if plaus_a and plaus_b:
+                logger.debug(f"[Bridge] Both-plausible (high-divergence case): '{name_a}'/'{name_b}' → '{bridge_brand}'")
+                return bridge_brand
+            else:
+                logger.info(
+                    f"[Bridge] HIGH DIVERGENCE GUARD blocked: '{name_a}'/'{name_b}' → '{bridge_brand}' "
+                    f"(raw_sim={raw_similarity:.0f}, plaus_a={plaus_a}, plaus_b={plaus_b})"
+                )
         else:
-            logger.info(
-                f"[Bridge] Token plausibility FAILED: '{name_a}'/'{name_b}' → '{bridge_brand}' "
-                f"— bridge blocked (score={combined_score:.1f})"
-            )
+            if plaus_a or plaus_b:
+                logger.debug(f"[Bridge] Token plausibility PASSED: '{name_a}'/'{name_b}' → '{bridge_brand}'")
+                return bridge_brand
+            else:
+                logger.info(
+                    f"[Bridge] Token plausibility FAILED: '{name_a}'/'{name_b}' → '{bridge_brand}' "
+                    f"— bridge blocked (score={combined_score:.1f})"
+                )
 
     return None
 

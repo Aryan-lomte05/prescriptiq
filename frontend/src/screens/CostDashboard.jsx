@@ -69,9 +69,7 @@ export const CostDashboard = () => {
         if (m.genericPrice) generic += m.genericPrice * (m.duration_days || 5);
       });
     });
-    if (branded === 0) branded = 1250.50;
-    if (generic === 0) generic = 250.10;
-    return { branded, generic, savings: branded - generic };
+    return { branded, generic, savings: Math.max(0, branded - generic) };
   }, [history]);
 
   const multipliers = { course: 1, '30d': 6, '3mo': 18, '6mo': 36 };
@@ -221,6 +219,27 @@ export const CostDashboard = () => {
         <Skeleton height="52px" style={{ marginBottom: 20 }} />
         <Skeleton height="160px" style={{ marginBottom: 16 }} />
         <Skeleton height="240px" />
+      </div>
+    );
+  }
+
+  if (historyTotals.branded === 0 && historyTotals.generic === 0) {
+    return (
+      <div className="cost-screen">
+        <div className="screen-header">
+          <button className="back-btn" onClick={() => navigate(-1)} aria-label="Go back">
+            <ChevronLeft size={22} />
+          </button>
+          <h2 className="font-display cost-title">Cost Projection</h2>
+          <div style={{ width: 40 }} />
+        </div>
+        <div className="cost-empty-state" style={{ padding: '40px 20px', textAlign: 'center', marginTop: '20vh' }}>
+          <TrendingDown size={48} color="var(--color-text-muted)" style={{ margin: '0 auto 16px' }} />
+          <h3 className="font-display" style={{ fontSize: '1.5rem', marginBottom: 8 }}>No Cost Data</h3>
+          <p className="text-muted" style={{ fontSize: '0.95rem', lineHeight: 1.5 }}>
+            None of the medicines in your history have matched NPPA ceiling limits or Jan Aushadhi generic pricing.
+          </p>
+        </div>
       </div>
     );
   }

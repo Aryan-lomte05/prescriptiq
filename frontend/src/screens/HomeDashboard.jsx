@@ -189,6 +189,18 @@ export const HomeDashboard = () => {
           </h1>
           {renderDayStatus()}
         </div>
+        <button 
+          onClick={async () => { 
+            const idb = await import('idb-keyval');
+            await idb.clear();
+            localStorage.clear();
+            window.location.reload();
+          }} 
+          className="btn btn-sm"
+          style={{ backgroundColor: 'var(--color-surface-hover)', color: 'var(--color-danger)' }}
+        >
+          Clear Data
+        </button>
       </header>
 
       <div className="dashboard-scroll">

@@ -533,7 +533,7 @@ def normalize_salt(salt: str) -> str:
 # NEVER lower FUZZY_CONFIRM below 0.95 — anything below that has a
 # significant false-positive rate with short prescription strings.
 FUZZY_CONFIRM_THRESHOLD = 0.95   # was 0.92
-FUZZY_REVIEW_THRESHOLD  = 0.88   # was 0.90 — lowered to catch near-miss legitimate drugs (e.g. Panzof 0.89)
+FUZZY_REVIEW_THRESHOLD  = 0.84   # was 0.88 — lowered to catch near-miss drugs (Trec plus=0.86, C-Axet=0.87)
 MIN_FUZZY_INPUT_LEN     = 4      # inputs shorter than this skip fuzzy entirely
 
 
@@ -685,9 +685,12 @@ def _token_plausible(input_str: str, db_brand_name: str) -> bool:
         for db_tok in db_word_tokens:
             if inp_tok in db_tok or db_tok in inp_tok:
                 return True
-            if len(inp_tok) >= 5 and len(db_tok) >= 5:
+            # 4-char tokens: allow 1-edit distance (e.g. trec/tryc, axet/acet)
+            # 6+ char tokens: allow up to 2-edit distance (e.g. levohn/levolin)
+            tok_max = max(len(inp_tok), len(db_tok))
+            if tok_max >= 4:
                 from rapidfuzz.distance import Levenshtein
-                max_dist = 2 if max(len(inp_tok), len(db_tok)) >= 6 else 1
+                max_dist = 2 if tok_max >= 6 else 1
                 if Levenshtein.distance(inp_tok, db_tok) <= max_dist:
                     return True
     return False
