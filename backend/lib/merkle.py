@@ -248,6 +248,7 @@ def compute_and_store_all_anchors() -> dict[str, dict]:
         "nppa_prices": ("nppa_prices.json", "NPPA IPDMS Schedule-I March 2025"),
         "jan_aushadhi": ("jan_aushadhi.json", "PMBJP Catalog 2025"),
         "medicines": ("medicines.json", "Indian Medicine Dataset v2.1"),
+        "cghs_diagnostics": ("cghs_diagnostics.json", "CGHS Rate List 2023-24 (MoHFW)"),
     }
 
     anchors = {}
@@ -294,7 +295,8 @@ def get_proof_for_entry(dataset_name: str, identifier_key: str, identifier_value
     datasets = {
         "nppa_prices": "nppa_prices.json",
         "jan_aushadhi": "jan_aushadhi.json",
-        "medicines": "medicines.json"
+        "medicines": "medicines.json",
+        "cghs_diagnostics": "cghs_diagnostics.json",
     }
     filename = datasets.get(dataset_name)
     if not filename:

@@ -3,7 +3,7 @@
     "dataset_name": "nppa_prices",
     "root_hash": "efe75377f3eeb2f3a44e400ff6c56f9b1c9260874d12dbfce3dd74b3c0921bfd",
     "entry_count": 25,
-    "computed_at": "2026-06-19T08:21:47.821332+00:00",
+    "computed_at": "2026-06-19T11:22:32.236829+00:00",
     "source_version": "NPPA IPDMS Schedule-I March 2025",
     "sample_leaf_hash": "b0aebf1a307553415a3a34b5935e7288f8759e43196917d16915c0badad43ef2",
     "sample_entry_index": 0,
@@ -35,7 +35,7 @@
     "dataset_name": "jan_aushadhi",
     "root_hash": "97cfdb1d86294c60eda99441d1830c765d92f0b9650f58d5fe519a31d3bdb0a3",
     "entry_count": 2089,
-    "computed_at": "2026-06-19T08:21:47.871734+00:00",
+    "computed_at": "2026-06-19T11:22:32.287167+00:00",
     "source_version": "PMBJP Catalog 2025",
     "sample_leaf_hash": "f9064ace861b725a71c8f2c05a0f010e618dc236cc2be64251f1f83db6717f67",
     "sample_entry_index": 0,
@@ -95,7 +95,7 @@
     "dataset_name": "medicines",
     "root_hash": "652aa9d99ed4ad70b5cf5c50115fb68520d448a5c8931ebf0a65b1ec73a44fb1",
     "entry_count": 42,
-    "computed_at": "2026-06-19T08:21:47.873652+00:00",
+    "computed_at": "2026-06-19T11:22:32.288791+00:00",
     "source_version": "Indian Medicine Dataset v2.1",
     "sample_leaf_hash": "c259407a0b4f572f9d36d272a57c08fba0529e7cadd9a02a030ba7c584124962",
     "sample_entry_index": 0,
@@ -126,5 +126,45 @@
       }
     ],
     "verification_note": "To verify entry[0]: hash it with SHA-256(json.dumps(entry, sort_keys=True)), apply the proof path, and confirm the result equals root_hash '652aa9d99ed4ad70...'"
+  },
+  "cghs_diagnostics": {
+    "dataset_name": "cghs_diagnostics",
+    "root_hash": "b81c53f4726685f70ccc10d72c0777c42ca044f95fc9b273b55668f39f37a292",
+    "entry_count": 85,
+    "computed_at": "2026-06-19T11:22:32.290269+00:00",
+    "source_version": "CGHS Rate List 2023-24 (MoHFW)",
+    "sample_leaf_hash": "16ccaee06d1d17f48d2fff57709931ea19d839f430ae990ac08d2c494328ae99",
+    "sample_entry_index": 0,
+    "sample_proof": [
+      {
+        "hash": "da2f1e1be49a07f0d0a4be885518a8b480cc624d57ec5ab9f9826ea21cbec8dc",
+        "direction": "right"
+      },
+      {
+        "hash": "b563863c21b37e1e56815f30d8560bdc45cb8e99c3e51f0e705e8fce509b5f7a",
+        "direction": "right"
+      },
+      {
+        "hash": "22c608acbf0435f866d8f823d4390cec6bb27b61e73ae307bd03d6cc54c5efea",
+        "direction": "right"
+      },
+      {
+        "hash": "88ade1b198decf25472cb697b1649633d7104ca84f5d99ef1f81f64c62812278",
+        "direction": "right"
+      },
+      {
+        "hash": "acdf7b86646226d319183c955125a56cda821904299748dc896efe3923b38311",
+        "direction": "right"
+      },
+      {
+        "hash": "775fa37c1fc80b9aedac1eae1f17f41fd4a8d50f3a7cfd1b95627351b6cfa2f4",
+        "direction": "right"
+      },
+      {
+        "hash": "01f5e9a6633476319a91f1e4664e77718b3a125e5a9807429d8b281c690db173",
+        "direction": "right"
+      }
+    ],
+    "verification_note": "To verify entry[0]: hash it with SHA-256(json.dumps(entry, sort_keys=True)), apply the proof path, and confirm the result equals root_hash 'b81c53f4726685f7...'"
   }
 }

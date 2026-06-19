@@ -282,7 +282,7 @@ def get_merkle_anchor(dataset_name: str):
     "This price figure is cryptographically verifiable against the dataset
     whose Merkle root was computed from NPPA IPDMS March 2025 data."
     """
-    valid_datasets = ["nppa_prices", "jan_aushadhi", "medicines"]
+    valid_datasets = ["nppa_prices", "jan_aushadhi", "medicines", "cghs_diagnostics"]
     if dataset_name not in valid_datasets:
         raise HTTPException(
             status_code=404,
@@ -321,7 +321,7 @@ def get_dataset_entry_proof(dataset_name: str, key: str, value: str):
     """
     from lib.merkle import get_proof_for_entry
     
-    valid_datasets = ["nppa_prices", "jan_aushadhi", "medicines"]
+    valid_datasets = ["nppa_prices", "jan_aushadhi", "medicines", "cghs_diagnostics"]
     if dataset_name not in valid_datasets:
         raise HTTPException(
             status_code=404,
@@ -362,7 +362,7 @@ def index():
             "POST /api/history/save": "Save anonymized prescription record",
             "POST /api/webhook/whatsapp": "WhatsApp prescription bot (Twilio)",
             "GET /api/demo/{name}": "Demo prescription data (fever|hypertension|diabetes)",
-            "GET /api/merkle/{dataset}": "Data integrity Merkle root",
+            "GET /api/merkle/{dataset}": "Data integrity Merkle root (nppa_prices|jan_aushadhi|medicines|cghs_diagnostics)",
             "GET /health": "Health check + system status",
             "GET /docs": "OpenAPI documentation",
         }
