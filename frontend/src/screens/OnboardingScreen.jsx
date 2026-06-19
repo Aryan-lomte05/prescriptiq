@@ -3,12 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { Button } from '../components/ui/Button';
 import { useAppState } from '../hooks/useAppState';
+import { useTranslation } from '../lib/i18n';
 import './OnboardingScreen.css';
 
 const slides = [
   {
-    title: 'Your prescription, explained',
-    content: 'Scan your prescription after your consultation. We\'ll tell you what\'s in it, what it costs, and where to find affordable alternatives.',
+    titleKey: 'onboarding.slide1Title',
+    contentKey: 'onboarding.slide1Content',
     svg: (
       <svg viewBox="0 0 200 200" className="onboarding-svg">
         <circle cx="100" cy="100" r="80" fill="var(--color-primary-light)" />
@@ -23,8 +24,8 @@ const slides = [
     )
   },
   {
-    title: 'Save thousands a year',
-    content: 'Government-listed generic equivalents exist for most branded medicines. We\'ll show you the difference.',
+    titleKey: 'onboarding.slide2Title',
+    contentKey: 'onboarding.slide2Content',
     svg: (
       <svg viewBox="0 0 200 200" className="onboarding-svg">
         <circle cx="100" cy="100" r="80" fill="var(--color-amber-light)" />
@@ -42,8 +43,8 @@ const slides = [
     )
   },
   {
-    title: 'Your data, your device',
-    content: 'Your health profile never leaves your phone unless you choose to share it.',
+    titleKey: 'onboarding.slide3Title',
+    contentKey: 'onboarding.slide3Content',
     svg: (
       <svg viewBox="0 0 200 200" className="onboarding-svg">
         <circle cx="100" cy="100" r="80" fill="var(--color-primary-light)" />
@@ -60,6 +61,7 @@ export const OnboardingScreen = () => {
   const slideRef = useRef(null);
   const navigate = useNavigate();
   const { completeOnboarding } = useAppState();
+  const { t } = useTranslation();
 
   useEffect(() => {
     gsap.fromTo(slideRef.current, 
@@ -89,15 +91,15 @@ export const OnboardingScreen = () => {
   return (
     <div className="onboarding-screen">
       <div className="onboarding-header">
-        <button className="skip-btn" onClick={handleSkip}>Skip</button>
+        <button className="skip-btn" onClick={handleSkip}>{t('onboarding.skip')}</button>
       </div>
       
       <div className="onboarding-content" ref={slideRef}>
         <div className="onboarding-illustration">
           {slides[currentSlide].svg}
         </div>
-        <h1 className="font-display onboarding-title">{slides[currentSlide].title}</h1>
-        <p className="onboarding-text">{slides[currentSlide].content}</p>
+        <h1 className="font-display onboarding-title">{t(slides[currentSlide].titleKey)}</h1>
+        <p className="onboarding-text">{t(slides[currentSlide].contentKey)}</p>
       </div>
 
       <div className="onboarding-footer">
@@ -109,19 +111,19 @@ export const OnboardingScreen = () => {
               onClick={() => handleDotClick(i)}
               style={{ cursor: 'pointer' }}
               role="button"
-              aria-label={`Go to slide ${i + 1}`}
+              aria-label={t('onboarding.goToSlide', { number: i + 1 })}
             />
           ))}
         </div>
         
         {currentSlide === slides.length - 1 && (
           <div className="disclaimer-beat">
-            <strong>What we don\'t do:</strong> Diagnose, prescribe, or substitute. Always consult your doctor.
+            <strong>{t('onboarding.disclaimerTitle')}</strong>{t('onboarding.disclaimerText')}
           </div>
         )}
 
         <Button fullWidth size="lg" onClick={handleNext}>
-          {currentSlide === slides.length - 1 ? "Let's start" : 'Continue'}
+          {currentSlide === slides.length - 1 ? t('onboarding.letsStart') : t('onboarding.continue')}
         </Button>
       </div>
     </div>

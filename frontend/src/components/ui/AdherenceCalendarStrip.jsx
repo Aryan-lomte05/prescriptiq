@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ChevronDown, Check, Flame, Calendar as CalendarIcon } from 'lucide-react';
 import * as idb from 'idb-keyval';
 import { calculateAdherenceState, calculateStreak } from '../../lib/adherence';
+import { useTranslation } from '../../lib/i18n';
 import './AdherenceCalendarStrip.css';
 
 export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedDay: selectedDayProp, onDayChange }) => {
@@ -17,6 +18,7 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const todayRef = useRef(null);
   const scrollContainerRef = useRef(null);
+  const { t } = useTranslation();
 
   // Load taken logs from localStorage/idb on mount
   useEffect(() => {
@@ -104,14 +106,14 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
   // Status subtitle copy mapping (strictly calm, non-alarmist, non-clinical)
   const statusSubtitle = useMemo(() => {
     const state = dayStates[selectedDay];
-    if (state === 'adherent') return 'All doses completed for this day';
-    if (state === 'overdue') return 'Doses not marked as taken';
+    if (state === 'adherent') return t('calendar.allCompleted');
+    if (state === 'overdue') return t('calendar.dosesPending');
     if (state === 'pending') {
       const dayDoses = schedule.filter(s => s.start_date <= selectedDay && s.end_date >= selectedDay);
-      return dayDoses.length > 0 ? 'Dose details pending' : 'No doses scheduled';
+      return dayDoses.length > 0 ? t('calendar.detailsPending') : t('calendar.noScheduled');
     }
-    return 'No doses scheduled';
-  }, [selectedDay, dayStates, schedule]);
+    return t('calendar.noScheduled');
+  }, [selectedDay, dayStates, schedule, t]);
 
   // Mark all doses for selected day as taken (tactile tap-to-complete loop)
   const handleMarkDayAsTaken = () => {
@@ -172,7 +174,7 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
         
         <div className="adherence-streak-badge">
           <Flame size={14} className="streak-icon" />
-          <span>{currentStreak}-day streak</span>
+          <span>{t('calendar.streak', { count: currentStreak })}</span>
         </div>
       </div>
 
@@ -183,17 +185,17 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
           const isSelected = selectedDay === day.isoDate;
           
           let stateClass = 'state-pending'; // State 3
-          let titleText = 'Doses pending';
+          let titleText = t('calendar.dosesPendingLabel');
           
           if (state === 'adherent') {
             stateClass = 'state-adherent'; // State 1: Solid teal
-            titleText = 'All doses completed';
+            titleText = t('calendar.allCompletedLabel');
           } else if (state === 'overdue') {
             stateClass = 'state-overdue'; // State 2: Hollow amber outline (Correction #1)
-            titleText = 'Not marked as taken'; // Correction #2: Neutral copy
+            titleText = t('calendar.notMarkedLabel'); // Correction #2: Neutral copy
           } else if (state === 'empty') {
             stateClass = 'state-empty'; // State 3 variant: Hollow grey, no doses
-            titleText = 'No doses scheduled';
+            titleText = t('calendar.noScheduledLabel');
           }
 
           return (
@@ -227,24 +229,24 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
             <div className="selected-day-detail">
               <div className="selected-day-info">
                 <span className="detail-med-count">
-                  {dayDoses.length} {dayDoses.length === 1 ? 'dose' : 'doses'} scheduled
+                  {t(dayDoses.length === 1 ? 'calendar.doseScheduled' : 'calendar.dosesScheduled', { count: dayDoses.length })}
                 </span>
               </div>
               {!allTaken && !isFuture && (
                 <button className="btn btn-primary btn-sm mark-taken-btn" onClick={handleMarkDayAsTaken}>
-                  <Check size={14} /> Mark all taken
+                  <Check size={14} /> {t('calendar.markAllTaken')}
                 </button>
               )}
               {allTaken && (
                 <div className="all-completed-success">
                   <Check size={14} className="success-icon" />
-                  <span>Doses logged</span>
+                  <span>{t('calendar.dosesLogged')}</span>
                 </div>
               )}
               {isFuture && (
                 <div className="future-schedule-locked">
                   <CalendarIcon size={14} />
-                  <span>Schedule preview</span>
+                  <span>{t('calendar.schedulePreview')}</span>
                 </div>
               )}
             </div>
