@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { db } from '../lib/db';
 import { ConfidenceTag } from '../components/ui/ConfidenceTag';
 import { SourceTag } from '../components/ui/SourceTag';
+import { useTranslation } from '../lib/i18n';
 import './CorrectionScreen.css';
 
 export const CorrectionScreen = () => {
@@ -13,11 +14,23 @@ export const CorrectionScreen = () => {
   const location = useLocation();
   const symptoms = location.state?.symptoms || [];
   const rawMedicines = location.state?.rawMedicines || [];
+  const { t } = useTranslation();
 
   const [medicines, setMedicines] = useState(rawMedicines.map((m, i) => ({ ...m, id: i })));
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [userCoords, setUserCoords] = useState(null);
+
+  // Request GPS on mount so kendra lookup works
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => setUserCoords({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        () => {} // silently ignore if denied
+      );
+    }
+  }, []);
 
   const cardRef = useRef(null);
 
@@ -49,7 +62,7 @@ export const CorrectionScreen = () => {
   const handleVerify = async () => {
     const validMeds = medicines.filter(m => m.name.trim() !== '');
     if (validMeds.length === 0) {
-      setError('Please provide at least one medicine name.');
+      setError(t('correction.noMedError'));
       return;
     }
 
@@ -61,6 +74,20 @@ export const CorrectionScreen = () => {
       const allergyProfile = profile.sensitivities || [];
       const pincode = profile.basicInfo?.pincode || '';
 
+      // Try to get fresh location if we don't have it
+      let coords = userCoords;
+      if (!coords && navigator.geolocation) {
+        try {
+          coords = await new Promise((res, rej) => 
+            navigator.geolocation.getCurrentPosition(
+              p => res({ lat: p.coords.latitude, lon: p.coords.longitude }),
+              rej,
+              { timeout: 3000 }
+            )
+          );
+        } catch { /* use pincode fallback */ }
+      }
+
       const resolvePayload = validMeds.map(m => ({
         name: m.name,
         strength: m.strength,
@@ -70,7 +97,7 @@ export const CorrectionScreen = () => {
         name_for_matching: m.name_for_matching
       }));
       
-      const response = await api.resolveMedicines(resolvePayload, symptoms, pincode, allergyProfile);
+      const response = await api.resolveMedicines(resolvePayload, symptoms, pincode, allergyProfile, coords?.lat, coords?.lon);
       
       setLoading(false);
       navigate('/card', { 
@@ -81,7 +108,7 @@ export const CorrectionScreen = () => {
         } 
       });
     } catch (err) {
-      setError('Failed to analyze medicines. Please check your connection and try again.');
+      setError(t('correction.analyzeError'));
       setLoading(false);
     }
   };
@@ -140,10 +167,10 @@ export const CorrectionScreen = () => {
   return (
     <div className="correction-screen">
       <div className="screen-header">
-        <button className="back-btn" onClick={() => navigate(-1)} aria-label="Go back">
+        <button className="back-btn" onClick={() => navigate(-1)} aria-label={t('common.goBack')}>
           <ChevronLeft size={22} />
         </button>
-        <h2 className="font-display" style={{ fontSize: '1.5rem' }}>Verify Compositions</h2>
+        <h2 className="font-display" style={{ fontSize: '1.5rem' }}>{t('correction.pageTitle')}</h2>
         <div style={{ width: 40 }} />
       </div>
 
@@ -158,15 +185,15 @@ export const CorrectionScreen = () => {
         {!needsCorrection ? (
           <div className="success-panel fade-in-up" style={{ textAlign: 'center', background: 'var(--color-surface)', padding: 32, borderRadius: 'var(--radius-card)', border: '1px solid var(--color-border)', margin: '20px 0' }}>
             <CheckCircle2 size={56} className="text-success" style={{ margin: '0 auto 16px', display: 'block' }} />
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: 8 }}>All Compositions Verified</h3>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: 8 }}>{t('correction.allVerifiedTitle')}</h3>
             <p style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', lineHeight: 1.5, marginBottom: 24 }}>
-              Every medicine on your prescription was read with high confidence. No manual corrections are needed.
+              {t('correction.allVerifiedBody')}
             </p>
             <button className="btn btn-primary btn-full" onClick={handleVerify} disabled={loading} style={{ padding: '16px' }}>
               {loading ? (
-                <><Loader2 size={16} className="spinner" /> Analyzing...</>
+                <><Loader2 size={16} className="spinner" /> {t('correction.analyzing')}</>
               ) : (
-                <>View Transparency Card <ArrowRight size={18} /></>
+                <>{t('correction.viewCardBtn')} <ArrowRight size={18} /></>
               )}
             </button>
           </div>
@@ -175,7 +202,7 @@ export const CorrectionScreen = () => {
           <div>
             <div className="wizard-progress-bar" style={{ display: 'flex', justifyBetween: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--color-text-muted)' }}>
-                Medicine {currentIndex + 1} of {medicines.length}
+                {t('correction.progress', { index: currentIndex + 1, total: medicines.length })}
               </span>
               <div style={{ display: 'flex', gap: 4 }}>
                 {medicines.map((_, i) => (
@@ -188,46 +215,46 @@ export const CorrectionScreen = () => {
               <div ref={cardRef} className="correction-card">
                 {/* Mock image crop of prescription snippet */}
                 <div className="crop-preview-box" style={{ background: 'var(--color-surface-2)', border: '1.5px dashed var(--color-border)', borderRadius: 12, padding: '16px', marginBottom: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-text-light)', marginBottom: 8 }}>Scanned Image Snippet</span>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-text-light)', marginBottom: 8 }}>{t('correction.scannedSnippet')}</span>
                   <div style={{ fontFamily: '"Instrument Serif", Georgia, serif', fontSize: '1.5rem', fontStyle: 'italic', letterSpacing: '0.05em', color: 'var(--color-text-muted)', textDecoration: currentMed.illegible ? 'line-through' : 'none' }}>
-                    {currentMed.illegible ? "??? [Illegible]" : currentMed.name || "Augmentin 625 Duo"}
+                    {currentMed.illegible ? t('correction.illegible') : currentMed.name || "Augmentin 625 Duo"}
                   </div>
                 </div>
 
                 <div className="correction-card-header" style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <ConfidenceTag level={currentMed.confidence || 'HIGH'} />
-                  <SourceTag source="Prescription OCR" date="June 2026" />
+                  <SourceTag source={t('correction.sourceOcr')} date={t('correction.sourceDate')} />
                 </div>
 
                 <div className="correction-card-body">
                   <div className="med-input-row" style={{ marginBottom: 12 }}>
-                    <label className="med-input-label">Medicine Name</label>
+                    <label className="med-input-label">{t('correction.labelMedicineName')}</label>
                     <input 
                       className={`med-input ${currentMed.confidence === 'LOW' ? 'needs-review' : ''}`}
                       value={currentMed.name || ''} 
                       onChange={e => updateMed(currentMed.id, 'name', e.target.value)}
-                      placeholder="Type correct medicine name"
+                      placeholder={t('correction.placeholderName')}
                     />
                   </div>
 
                   <div className="med-details-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
                     <div className="med-input-row">
-                      <label className="med-input-label">Strength</label>
+                      <label className="med-input-label">{t('correction.labelStrength')}</label>
                       <input 
                         className="med-input"
                         value={currentMed.strength || ''} 
                         onChange={e => updateMed(currentMed.id, 'strength', e.target.value)}
-                        placeholder="e.g. 500mg"
+                        placeholder={t('correction.placeholderStrength')}
                       />
                     </div>
                     <div className="med-input-row">
-                      <label className="med-input-label">Duration (Days)</label>
+                      <label className="med-input-label">{t('correction.labelDuration')}</label>
                       <input 
                         className="med-input"
                         type="number"
                         value={currentMed.duration || ''} 
                         onChange={e => updateMed(currentMed.id, 'duration', e.target.value)}
-                        placeholder="e.g. 5"
+                        placeholder={t('correction.placeholderDuration')}
                       />
                     </div>
                   </div>
@@ -239,14 +266,14 @@ export const CorrectionScreen = () => {
                       disabled={currentIndex === 0} 
                       style={{ flex: 1 }}
                     >
-                      <ArrowLeft size={16} /> Back
+                      <ArrowLeft size={16} /> {t('correction.back')}
                     </button>
                     <button 
                       className="btn btn-primary btn-sm" 
                       onClick={handleNext} 
                       style={{ flex: 1.5 }}
                     >
-                      {currentIndex === medicines.length - 1 ? 'Finish' : 'Confirm'} <ArrowRight size={16} />
+                      {currentIndex === medicines.length - 1 ? t('correction.finish') : t('correction.confirm')} <ArrowRight size={16} />
                     </button>
                   </div>
 
@@ -255,14 +282,14 @@ export const CorrectionScreen = () => {
                     onClick={() => removeMed(currentMed.id)}
                     style={{ width: '100%', borderRadius: 10, padding: 8, marginTop: 12, fontSize: '0.8rem', height: 'auto', background: 'transparent', color: 'var(--color-alert)' }}
                   >
-                    Delete Medicine from list
+                    {t('correction.deleteBtn')}
                   </button>
                 </div>
               </div>
             )}
 
             <button className="add-med-btn fade-in-up" onClick={addMed} style={{ marginTop: 16, width: '100%' }}>
-              <Plus size={16} /> Add Missing Medicine
+              <Plus size={16} /> {t('correction.addMissingBtn')}
             </button>
           </div>
         )}

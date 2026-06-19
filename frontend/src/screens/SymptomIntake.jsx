@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Mic, MicOff, Type, X, ArrowRight, Loader2 } from 'lucide-react';
 import gsap from 'gsap';
 import { api } from '../lib/api';
+import { useTranslation } from '../lib/i18n';
 import './SymptomIntake.css';
 
 export const SymptomIntake = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [mode, setMode] = useState('text'); // 'voice' | 'text'
   const [textInput, setTextInput] = useState('');
   const [symptoms, setSymptoms] = useState([]);
@@ -59,7 +61,7 @@ export const SymptomIntake = () => {
             setTranscript(result.transcript_en || result.transcript || '');
             if (result.symptoms?.length) setSymptoms(prev => [...new Set([...prev, ...result.symptoms])]);
           } catch (e) {
-            setError('Voice processing failed. Try typing your symptoms instead.');
+            setError(t('intake.voiceError'));
           } finally {
             setLoading(false);
           }
@@ -70,7 +72,7 @@ export const SymptomIntake = () => {
       mediaRecorderRef.current = mr;
       setRecording(true);
     } catch {
-      setError('Microphone access denied. Please type your symptoms.');
+      setError(t('intake.micDeniedError'));
       setMode('text');
     }
   };
@@ -103,23 +105,23 @@ export const SymptomIntake = () => {
         <button className="back-btn" onClick={() => navigate('/home')}>
           <ChevronLeft size={22} />
         </button>
-        <h2 className="font-display" style={{ fontSize: '1.5rem' }}>Symptoms</h2>
+        <h2 className="font-display" style={{ fontSize: '1.5rem' }}>{t('intake.pageTitle')}</h2>
         <div style={{ width: 40 }} />
       </div>
 
       <div className="intake-content">
         <div className="intake-hero fade-in-up">
-          <h1 className="font-display">What brought you to the doctor today?</h1>
-          <p>Tell us in your own words — voice or text.</p>
+          <h1 className="font-display">{t('intake.heroHeading')}</h1>
+          <p>{t('intake.heroSubtext')}</p>
         </div>
 
         {/* Mode Toggle */}
         <div className="mode-toggle fade-in-up fade-in-up-delay-1">
           <button className={`mode-btn${mode === 'voice' ? ' active' : ''}`} onClick={() => setMode('voice')}>
-            <Mic size={16} /> Voice
+            <Mic size={16} /> {t('intake.modeVoice')}
           </button>
           <button className={`mode-btn${mode === 'text' ? ' active' : ''}`} onClick={() => setMode('text')}>
-            <Type size={16} /> Text
+            <Type size={16} /> {t('intake.modeText')}
           </button>
         </div>
 
@@ -132,7 +134,7 @@ export const SymptomIntake = () => {
                 ref={micButtonRef}
                 className={`mic-recording-button ${recording ? 'is-recording' : ''}`}
                 onClick={recording ? stopRecording : startRecording}
-                aria-label={recording ? 'Stop recording' : 'Start recording'}
+                aria-label={recording ? t('intake.stopRecording') : t('intake.startRecording')}
               >
                 {loading
                   ? <Loader2 size={32} className="spinner" />
@@ -143,7 +145,7 @@ export const SymptomIntake = () => {
               </button>
             </div>
             <p className={`mic-status${recording ? ' active' : ''}`} style={{ fontWeight: 600, color: recording ? 'var(--color-alert)' : 'var(--color-primary)' }}>
-              {recording ? 'Listening... Tap to stop' : loading ? 'Processing voice…' : 'Tap to start speaking'}
+              {recording ? t('intake.listening') : loading ? t('intake.processingVoice') : t('intake.tapToSpeak')}
             </p>
             {transcript && (
               <div className="transcript-box">{transcript}</div>
@@ -154,10 +156,10 @@ export const SymptomIntake = () => {
         {/* Text Mode */}
         {mode === 'text' && (
           <div className="text-area-group fade-in-up">
-            <label className="text-area-label">Describe your symptoms</label>
+            <label className="text-area-label">{t('intake.textareaLabel')}</label>
             <textarea
               className="symptom-textarea"
-              placeholder="e.g. Fever, body ache, sore throat since 2 days…"
+              placeholder={t('intake.textareaPlaceholder')}
               value={textInput}
               onChange={e => setTextInput(e.target.value)}
             />
@@ -174,12 +176,12 @@ export const SymptomIntake = () => {
         {/* Extracted Symptom Chips */}
         {symptoms.length > 0 && (
           <div>
-            <p className="text-area-label" style={{ marginBottom: 8 }}>Extracted symptoms</p>
+            <p className="text-area-label" style={{ marginBottom: 8 }}>{t('intake.extractedSymptoms')}</p>
             <div className="chip-area">
               {symptoms.map((s, i) => (
                 <span key={i} className="chip">
                   {s}
-                  <button className="chip-remove" onClick={() => removeSymptom(i)} aria-label={`Remove ${s}`}>
+                  <button className="chip-remove" onClick={() => removeSymptom(i)} aria-label={t('intake.removeSymptom', { symptom: s })}>
                     <X size={10} strokeWidth={3} />
                   </button>
                 </span>
@@ -195,7 +197,7 @@ export const SymptomIntake = () => {
           onClick={handleContinue}
           style={{ fontSize: '1rem', padding: '16px' }}
         >
-          Continue to Scan <ArrowRight size={18} />
+          {t('intake.continueBtn')} <ArrowRight size={18} />
         </button>
       </div>
     </div>

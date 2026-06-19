@@ -2,7 +2,8 @@
 .transparency-card-screen {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
   background: var(--color-bg);
 }
 
@@ -29,6 +30,8 @@
 
 .card-document {
   flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 16px 20px 40px;
 }
 
@@ -283,11 +286,13 @@
 .card-sticky-actions {
   position: sticky;
   bottom: 0;
+  flex-shrink: 0;
   padding: 16px 20px;
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
   display: flex;
   gap: 12px;
+  z-index: 10;
 }
 
 /* Bento summary stats grid */

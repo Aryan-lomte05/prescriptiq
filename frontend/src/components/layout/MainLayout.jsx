@@ -31,7 +31,7 @@ const LANGUAGES = [
 export const MainLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { lang, setLang } = useTranslation();
+  const { lang, setLang, t } = useTranslation();
   const { profile } = useAppState();
   const userName = profile?.basicInfo?.name?.split(' ')[0] || '';
   const [theme, setTheme] = useState('dark');
@@ -111,7 +111,7 @@ export const MainLayout = () => {
             onClick={() => setLangDropdownOpen(!langDropdownOpen)}
             aria-haspopup="listbox"
             aria-expanded={langDropdownOpen}
-            aria-label="Select language"
+            aria-label={t('nav.langSelectAriaLabel')}
           >
             <span>{LANGUAGES.find(l => l.code === lang)?.label || lang.toUpperCase()}</span>
             <ChevronDown size={12} className={`dropdown-arrow ${langDropdownOpen ? 'open' : ''}`} />
@@ -142,15 +142,15 @@ export const MainLayout = () => {
           <button 
             className="header-theme-toggle" 
             onClick={cycleTheme} 
-            aria-label={`Cycle theme: current ${theme}`}
-            title={`Theme: ${theme}`}
+            aria-label={t('nav.themeToggleAriaLabel', { theme })}
+            title={t('nav.themeToggleTitle', { theme })}
           >
             {getThemeIcon()}
           </button>
           <div
             className="profile-avatar"
             onClick={() => navigate('/profile')}
-            title="Health Profile"
+            title={t('nav.profile')}
           >
             {userName ? userName[0].toUpperCase() : 'P'}
           </div>
@@ -168,14 +168,14 @@ export const MainLayout = () => {
               key={item.id}
               className={`nav-item${isActive ? ' nav-item--active' : ''}`}
               onClick={() => navigate(item.path)}
-              aria-label={item.label}
+              aria-label={t(`nav.${item.id}`)}
             >
               <Icon 
                 size={22} 
                 strokeWidth={isActive ? 2.5 : 1.75} 
                 fill={item.id === 'kendras' ? 'currentColor' : 'none'} 
               />
-              <span className="nav-label">{item.label}</span>
+              <span className="nav-label">{t(`nav.${item.id}`)}</span>
             </button>
           );
         })}
@@ -186,7 +186,7 @@ export const MainLayout = () => {
               key={item.id}
               className="nav-fab"
               onClick={() => navigate(item.path)}
-              aria-label="Scan prescription"
+              aria-label={t('nav.scanAriaLabel')}
             >
               <span className="nav-fab-inner">
                 <Icon size={26} color="#fff" strokeWidth={2.5} />

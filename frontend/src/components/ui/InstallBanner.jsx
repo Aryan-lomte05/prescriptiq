@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { X, Download } from 'lucide-react';
 import { Button } from './Button';
 import { pwa, onInstallBannerReady } from '../../lib/pwa';
+import { useTranslation } from '../../lib/i18n';
 
 export const InstallBanner = () => {
   const [show, setShow] = useState(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
     // Register: show banner only when notifyFirstScanComplete() fires
@@ -60,17 +62,17 @@ export const InstallBanner = () => {
       </div>
       <div style={{ flex: 1 }}>
         <h4 style={{ margin: 0, fontWeight: 700, fontSize: '0.9375rem', color: 'var(--color-text-main)' }}>
-          Install PrescriptIQ
+          {t('ui.installTitle')}
         </h4>
         <p
           className="text-muted text-sm"
           style={{ margin: '2px 0 0', fontSize: '0.8125rem' }}
         >
-          Add to home screen for dose reminders
+          {t('ui.installSub')}
         </p>
       </div>
       <Button size="sm" onClick={handleInstall} id="install-banner-btn">
-        Install
+        {t('ui.installBtn')}
       </Button>
       <button
         aria-label="Dismiss install banner"
