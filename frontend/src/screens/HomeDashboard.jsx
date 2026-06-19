@@ -138,6 +138,17 @@ export const HomeDashboard = () => {
     if (!chartRef.current) return;
     if (chartInstance.current) chartInstance.current.destroy();
 
+    const ctx = chartRef.current.getContext('2d');
+    
+    // Create gradient backgrounds matching the app's color scheme
+    const gradSpend = ctx.createLinearGradient(0, 0, 0, 70);
+    gradSpend.addColorStop(0, 'rgba(1, 105, 111, 0.15)'); // Teal
+    gradSpend.addColorStop(1, 'rgba(1, 105, 111, 0.00)');
+
+    const gradSavings = ctx.createLinearGradient(0, 0, 0, 70);
+    gradSavings.addColorStop(0, 'rgba(217, 119, 6, 0.15)'); // Amber
+    gradSavings.addColorStop(1, 'rgba(217, 119, 6, 0.00)');
+
     const labels = chartData.savingsData.map((_, i) => t('home.chartWeekPrefix', { number: i + 1 }));
 
     chartInstance.current = new Chart(chartRef.current, {
@@ -149,9 +160,10 @@ export const HomeDashboard = () => {
             label: t('home.chartSpend'),
             data: chartData.actualSpends,
             borderColor: '#01696f', // Teal
+            backgroundColor: gradSpend,
             borderWidth: 2,
             tension: 0.45,
-            fill: false,
+            fill: true,
             pointRadius: 0,
             pointHoverRadius: 4,
             borderCapStyle: 'round',
@@ -160,9 +172,10 @@ export const HomeDashboard = () => {
             label: t('home.chartSavings'),
             data: chartData.savingsData,
             borderColor: '#d97706', // Amber
+            backgroundColor: gradSavings,
             borderWidth: 2,
             tension: 0.45,
-            fill: false,
+            fill: true,
             pointRadius: 0,
             pointHoverRadius: 4,
             borderCapStyle: 'round',
@@ -312,10 +325,16 @@ export const HomeDashboard = () => {
 
         {/* SAVINGS CALLOUT */}
         <div className="savings-card fade-in-up fade-in-up-delay-1" onClick={() => navigate('/cost')} role="button" tabIndex={0}>
-          <div className="savings-info">
-            <p className="savings-label">{t('home.savingsThisMonth')}</p>
-            <div className="savings-amount">
-              ₹{displaySavings.toLocaleString('en-IN')}
+          <div className="savings-header-row">
+            <div className="savings-info">
+              <p className="savings-label">{t('home.savingsThisMonth')}</p>
+              <div className="savings-amount">
+                ₹{displaySavings.toLocaleString('en-IN')}
+              </div>
+            </div>
+            <div className="savings-legend">
+              <span className="legend-item"><span className="legend-dot legend-dot--spend"></span>{t('home.chartSpend')}</span>
+              <span className="legend-item"><span className="legend-dot legend-dot--savings"></span>{t('home.chartSavings')}</span>
             </div>
           </div>
           <div className="savings-chart-wrap">
