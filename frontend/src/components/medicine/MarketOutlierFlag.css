@@ -1,6 +1,17 @@
 .market-outlier-wrapper {
   margin-top: 8px;
   width: 100%;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.market-outlier-wrapper:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.market-outlier-wrapper:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
 }
 
 .market-outlier-trigger-btn {

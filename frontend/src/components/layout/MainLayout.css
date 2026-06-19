@@ -39,7 +39,7 @@
   border: none;
   cursor: pointer;
   padding: 6px 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-input);
   transition: all var(--transition-base);
   min-width: 44px;
   min-height: 44px;

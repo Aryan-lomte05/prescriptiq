@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Check, Bell, Settings, RefreshCw, Flame } from 'lucide-react';
+import { ChevronLeft, Check, Bell, Settings, RefreshCw, Flame, CalendarPlus } from 'lucide-react';
 import gsap from 'gsap';
 import { useAppState } from '../hooks/useAppState';
 import { db } from '../lib/db';
@@ -37,6 +37,28 @@ export const ScheduleScreen = () => {
   });
   const [selectedMed, setSelectedMed] = useState(null);
   const [streak] = useState(4);
+
+  if (schedule.length === 0) {
+    return (
+      <div className="schedule-screen">
+        <div className="schedule-header">
+          <button className="back-btn" onClick={() => navigate('/home')}>
+            <ChevronLeft size={22} />
+          </button>
+          <h2 className="font-display" style={{ fontSize: '1.75rem' }}>Schedule</h2>
+          <div style={{ width: 40 }} />
+        </div>
+        <div className="flex flex-col items-center justify-center flex-1 p-4 text-center">
+          <CalendarPlus size={48} className="text-primary mb-4" />
+          <h3 className="font-display text-2xl mb-2">No Medicines Scheduled</h3>
+          <p className="text-muted mb-4">No medicines scheduled yet. Add a prescription to get started.</p>
+          <button className="btn btn-primary" onClick={() => navigate('/intake')}>
+            Scan Prescription
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const weekDays = useMemo(() => getWeekDays(), []);
 

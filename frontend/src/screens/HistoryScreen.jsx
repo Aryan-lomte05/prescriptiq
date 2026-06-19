@@ -4,6 +4,7 @@ import { ChevronLeft, TrendingDown, ChevronRight } from 'lucide-react';
 import { Chart } from 'chart.js/auto';
 import { useAppState } from '../hooks/useAppState';
 import './HistoryScreen.css';
+import { FileText } from 'lucide-react';
 
 const BADGE_COLORS = {
   matched: { bg: 'var(--color-primary-light)', color: 'var(--color-primary)' },
@@ -15,6 +16,28 @@ export const HistoryScreen = () => {
   const { history } = useAppState();
   const chartRef = useRef(null);
   const chartInstance = useRef(null);
+
+  if (history.length === 0) {
+    return (
+      <div className="history-screen">
+        <div className="screen-header">
+          <button className="back-btn" onClick={() => navigate('/home')}>
+            <ChevronLeft size={22} />
+          </button>
+          <h2 className="font-display" style={{ fontSize: '1.75rem' }}>History</h2>
+          <div style={{ width: 40 }} />
+        </div>
+        <div className="flex flex-col items-center justify-center flex-1 p-4 text-center">
+          <FileText size={48} className="text-primary mb-4" />
+          <h3 className="font-display text-2xl mb-2">No History Yet</h3>
+          <p className="text-muted mb-4">Your prescription history will appear here after your first scan.</p>
+          <button className="btn btn-primary" onClick={() => navigate('/intake')}>
+            Scan First Prescription
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const lifetimeSavings = useMemo(() =>
     history.reduce((acc, h) => acc + (h.savings || 0), 0), [history]);

@@ -29,7 +29,7 @@
   transition: all var(--transition-base);
   
   /* Contrast-compliant success colors */
-  background-color: var(--color-success-light);
+  background-color: var(--color-primary-light);
   color: #064e3b; /* Compliant 6.33:1 contrast ratio */
 }
 

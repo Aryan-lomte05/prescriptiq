@@ -5,6 +5,7 @@ import { Chart } from 'chart.js/auto';
 import gsap from 'gsap';
 import { useAppState } from '../hooks/useAppState';
 import './CostDashboard.css';
+import { BarChart2 } from 'lucide-react';
 
 export const CostDashboard = () => {
   const navigate = useNavigate();
@@ -14,6 +15,28 @@ export const CostDashboard = () => {
   const chartRef = useRef(null);
   const chartInstance = useRef(null);
   const savingsNumRef = useRef(null);
+
+  if (history.length === 0) {
+    return (
+      <div className="cost-screen">
+        <div className="screen-header">
+          <button className="back-btn" onClick={() => navigate(-1)}>
+            <ChevronLeft size={22} />
+          </button>
+          <h2 className="font-display" style={{ fontSize: '1.5rem' }}>Cost Projection</h2>
+          <div style={{ width: 40 }} />
+        </div>
+        <div className="flex flex-col items-center justify-center flex-1 p-4 text-center">
+          <BarChart2 size={48} className="text-primary mb-4" />
+          <h3 className="font-display text-2xl mb-2">No Cost Data</h3>
+          <p className="text-muted mb-4">Cost data will appear here once you have scanned a prescription.</p>
+          <button className="btn btn-primary" onClick={() => navigate('/intake')}>
+            Scan Prescription
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // Calculate totals from history
   const historyTotals = useMemo(() => {
