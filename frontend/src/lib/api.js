@@ -1,7 +1,12 @@
 /**
  * API Client for communicating with the PrescriptIQ backend.
- * Uses relative URLs relying on Vite's proxy configuration in development.
+ * In development: uses Vite proxy (relative /api/* → localhost:8000)
+ * In production: uses VITE_API_BASE_URL env var (Railway deployment)
  */
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL
+  ? `${import.meta.env.VITE_API_BASE_URL}/api`
+  : '/api';
 
 class ApiError extends Error {
   constructor(status, data) {
@@ -15,7 +20,7 @@ class ApiError extends Error {
 }
 
 async function request(endpoint, options = {}) {
-  const url = `/api${endpoint}`;
+  const url = `${API_BASE}${endpoint}`;
   
   const defaultHeaders = {};
   if (!(options.body instanceof FormData)) {
@@ -129,6 +134,16 @@ export const api = {
         prescription_data: prescriptionData,
         nearest_kendras: nearestKendras
       }),
+    });
+  },
+  /**
+   * Look up CGHS ceiling rates for diagnostic tests
+   * @param {Array<string>} tests - test names from OCR or manual entry
+   */
+  lookupDiagnostics: async (tests) => {
+    return request('/diagnostics', {
+      method: 'POST',
+      body: JSON.stringify({ tests }),
     });
   }
 };

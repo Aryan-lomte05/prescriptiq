@@ -24,7 +24,19 @@ env_mode = os.getenv("ENV", "development")
 if allowed_origins_env:
     origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
 else:
-    origins = ["*"] if env_mode == "development" else []
+    # Development: allow all local ports
+    # Production: allow common Vercel and Railway domains (override with ALLOWED_ORIGINS env var)
+    if env_mode == "development":
+        origins = ["*"]
+    else:
+        origins = [
+            "https://prescriptiq.vercel.app",
+            "https://prescriptiq-frontend.vercel.app",
+            "https://*.vercel.app",
+            "https://prescriptiq-backend.up.railway.app",
+            "http://localhost:3000",
+            "http://localhost:5173",
+        ]
 
 
 @asynccontextmanager
