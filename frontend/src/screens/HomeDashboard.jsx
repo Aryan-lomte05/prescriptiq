@@ -18,6 +18,9 @@ export const HomeDashboard = () => {
   const nextDoseRef = useRef(null);
 
   const [displaySavings, setDisplaySavings] = useState(0);
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  // LIFTED STATE: selectedDate drives agenda card + dose list (strip is now a controlled component)
+  const [selectedDate, setSelectedDate] = useState(todayStr);
   const [takenIds, setTakenIds] = useState(() => {
     try { return JSON.parse(localStorage.getItem('taken_today') || '[]'); } catch { return []; }
   });
@@ -44,21 +47,24 @@ export const HomeDashboard = () => {
     return history.reduce((acc, h) => acc + (h.savings || 0), 0);
   }, [history]);
 
-  const todayDate = useMemo(() => {
-    const d = new Date();
+  // Agenda date chip — follows selectedDate, not hardcoded today
+  const selectedDateInfo = useMemo(() => {
+    const d = new Date(selectedDate + 'T00:00:00'); // force local parse
     const dayLetter = d.toLocaleDateString('en-US', { weekday: 'short' }).charAt(0).toUpperCase();
     const dateNum = d.getDate();
-    return { dayLetter, dateNum };
-  }, []);
+    const isToday = selectedDate === todayStr;
+    const isFuture = selectedDate > todayStr;
+    return { dayLetter, dateNum, isToday, isFuture };
+  }, [selectedDate, todayStr]);
 
-  const todayDoses = useMemo(() => {
-    const today = new Date().toISOString().split('T')[0];
+  // Doses for selectedDate — updates whenever the calendar strip selection changes
+  const selectedDateDoses = useMemo(() => {
     const timeMap = { morning: 9, afternoon: 13, evening: 20, bedtime: 22, night: 22, as_needed: 99 };
-    const list = schedule.filter(s => s.start_date <= today && s.end_date >= today);
+    const list = schedule.filter(s => s.start_date <= selectedDate && s.end_date >= selectedDate);
     return [...list].sort((a, b) =>
       (timeMap[a.time_of_day] || 0) - (timeMap[b.time_of_day] || 0)
     );
-  }, [schedule]);
+  }, [schedule, selectedDate]);
 
   // GSAP Count-up animation for savings
   useEffect(() => {
@@ -220,9 +226,9 @@ export const HomeDashboard = () => {
     return `${medNames} · ${startStr} – ${endStr} (${duration} days)`;
   };
 
-  const isDoseTakenToday = (dose) => {
-    const today = new Date().toISOString().split('T')[0];
-    const id = `${dose.medicine_name}-${dose.time_of_day}-${today}`;
+  // isDoseTaken checks against selectedDate (not hardcoded today)
+  const isDoseTaken = (dose) => {
+    const id = `${dose.medicine_name}-${dose.time_of_day}-${selectedDate}`;
     return takenIds.includes(id);
   };
 
@@ -251,10 +257,15 @@ export const HomeDashboard = () => {
       </header>
 
       <div className="dashboard-scroll">
-        {/* SLIDING CALENDAR STRIP */}
-        <AdherenceCalendarStrip schedule={schedule} onDoseStatusChange={setTakenIds} />
+        {/* SLIDING CALENDAR STRIP — controlled: selectedDay lifted into HomeDashboard */}
+        <AdherenceCalendarStrip
+          schedule={schedule}
+          selectedDay={selectedDate}
+          onDayChange={setSelectedDate}
+          onDoseStatusChange={setTakenIds}
+        />
 
-        {/* AGENDA CARD (TODAY'S DOSES) */}
+        {/* AGENDA CARD — shows doses for selectedDate, not hardcoded today */}
         <div 
           ref={nextDoseRef} 
           className="agenda-card fade-in-up" 
@@ -264,14 +275,14 @@ export const HomeDashboard = () => {
           onKeyDown={e => e.key === 'Enter' && navigate('/schedule')}
         >
           <div className="agenda-date-chip">
-            <span className="agenda-day-letter">{todayDate.dayLetter}</span>
-            <span className="agenda-date-num">{todayDate.dateNum}</span>
+            <span className="agenda-day-letter">{selectedDateInfo.dayLetter}</span>
+            <span className="agenda-date-num">{selectedDateInfo.dateNum}</span>
           </div>
           <div className="agenda-main-content">
-            {todayDoses.length > 0 ? (
+            {selectedDateDoses.length > 0 ? (
               <div className="agenda-list">
-                {todayDoses.map((dose, idx) => {
-                  const taken = isDoseTakenToday(dose);
+                {selectedDateDoses.map((dose, idx) => {
+                  const taken = isDoseTaken(dose);
                   return (
                     <div key={idx} className={`agenda-item${taken ? ' taken' : ''}`}>
                       <div className="agenda-item-details">
@@ -279,7 +290,8 @@ export const HomeDashboard = () => {
                         <span className="agenda-item-dosage">{dose.dosage} · {dose.food_instruction || 'After meal'}</span>
                       </div>
                       <span className={`agenda-item-time-badge${taken ? ' completed' : ''}`}>
-                        {taken ? '✓ Taken' : (timeLabels[dose.time_of_day] || dose.time_of_day)}
+                        {/* Future write-lock: no "Taken" badge for future dates */}
+                        {taken && !selectedDateInfo.isFuture ? '✓ Taken' : (timeLabels[dose.time_of_day] || dose.time_of_day)}
                       </span>
                     </div>
                   );
@@ -287,6 +299,9 @@ export const HomeDashboard = () => {
               </div>
             ) : (
               <div className="agenda-empty-state">
+                {/* COPY QUESTION: label reads 'today' even for non-today dates.
+                    Option (a): keep as-is. Option (b): dynamic 'Doses for [date]'.
+                    Awaiting user decision — do not change this string without confirmation. */}
                 <p className="agenda-empty-text">No upcoming doses today</p>
                 <button 
                   className="btn btn-secondary btn-sm agenda-add-btn" 

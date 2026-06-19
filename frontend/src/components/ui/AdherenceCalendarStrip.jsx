@@ -4,8 +4,15 @@ import * as idb from 'idb-keyval';
 import { calculateAdherenceState, calculateStreak } from '../../lib/adherence';
 import './AdherenceCalendarStrip.css';
 
-export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange }) => {
-  const [selectedDay, setSelectedDay] = useState(new Date().toISOString().split('T')[0]);
+export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedDay: selectedDayProp, onDayChange }) => {
+  // Controlled mode: if selectedDay + onDayChange are passed from parent, use them.
+  // Uncontrolled fallback: manage own state (backward compatible).
+  const [selectedDayInternal, setSelectedDayInternal] = useState(new Date().toISOString().split('T')[0]);
+  const selectedDay = selectedDayProp !== undefined ? selectedDayProp : selectedDayInternal;
+  const setSelectedDay = (date) => {
+    if (onDayChange) onDayChange(date);
+    else setSelectedDayInternal(date);
+  };
   const [takenIds, setTakenIds] = useState([]);
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const todayRef = useRef(null);
