@@ -20,6 +20,17 @@ export const CorrectionScreen = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [userCoords, setUserCoords] = useState(null);
+
+  // Request GPS on mount so kendra lookup works
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => setUserCoords({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        () => {} // silently ignore if denied
+      );
+    }
+  }, []);
 
   const cardRef = useRef(null);
 
@@ -63,6 +74,20 @@ export const CorrectionScreen = () => {
       const allergyProfile = profile.sensitivities || [];
       const pincode = profile.basicInfo?.pincode || '';
 
+      // Try to get fresh location if we don't have it
+      let coords = userCoords;
+      if (!coords && navigator.geolocation) {
+        try {
+          coords = await new Promise((res, rej) => 
+            navigator.geolocation.getCurrentPosition(
+              p => res({ lat: p.coords.latitude, lon: p.coords.longitude }),
+              rej,
+              { timeout: 3000 }
+            )
+          );
+        } catch { /* use pincode fallback */ }
+      }
+
       const resolvePayload = validMeds.map(m => ({
         name: m.name,
         strength: m.strength,
@@ -72,7 +97,7 @@ export const CorrectionScreen = () => {
         name_for_matching: m.name_for_matching
       }));
       
-      const response = await api.resolveMedicines(resolvePayload, symptoms, pincode, allergyProfile);
+      const response = await api.resolveMedicines(resolvePayload, symptoms, pincode, allergyProfile, coords?.lat, coords?.lon);
       
       setLoading(false);
       navigate('/card', { 

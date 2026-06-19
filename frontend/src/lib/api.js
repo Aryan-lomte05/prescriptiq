@@ -96,15 +96,18 @@ export const api = {
    * @param {Array} symptoms 
    * @param {string} pincode 
    * @param {Array} allergyProfile 
+   * @param {number|null} lat - GPS latitude for kendra lookup
+   * @param {number|null} lon - GPS longitude for kendra lookup
    */
-  resolveMedicines: async (medicines, symptoms = [], pincode = "", allergyProfile = []) => {
+  resolveMedicines: async (medicines, symptoms = [], pincode = "", allergyProfile = [], lat = null, lon = null) => {
     return request('/resolve', {
       method: 'POST',
       body: JSON.stringify({
         medicines,
         symptoms,
         patient_pincode: pincode,
-        allergy_profile: allergyProfile
+        allergy_profile: allergyProfile,
+        ...(lat !== null && lon !== null ? { lat, lon } : {})
       }),
     });
   },

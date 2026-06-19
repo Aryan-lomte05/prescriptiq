@@ -138,7 +138,7 @@ export const TransparencyCard = () => {
       dosage: r.dosage || '',
       frequency: r.frequency || '1 dose',
       duration_days: duration,
-      composition: r.composition?.map(c => `${c.salt} ${c.strength}`).join(' + ') || t('card.unknownComposition'),
+      composition: r.composition?.map(c => `${c.salt} ${c.strength}`).join(' + ') || (r.input_name ? `Composition for ${r.input_name} not in public database` : t('card.unknownComposition')),
       compositionSource: r.brand_match?.found ? { name: r.brand_match.source, date: r.brand_match.data_version } : { name: t('card.compositionSourceCdsco'), date: t('card.compositionSourceDate') },
       brandedPrice: r.branded_price_per_strip || r.nppa?.ceiling_price_per_strip || 0,
       genericPrice: r.jan_aushadhi?.mrp_per_strip || 0,
