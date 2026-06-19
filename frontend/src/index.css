@@ -26,7 +26,7 @@
   --color-border-focus: #01696f;
 
   --font-display: 'Instrument Serif', Georgia, serif;
-  --font-body: 'Satoshi', 'Inter', system-ui, sans-serif;
+  --font-body: 'Satoshi', 'Inter', system-ui, "Nirmala UI", "Mukta", "Noto Sans Gurmukhi", "Noto Sans Gujarati", "Noto Sans Bengali", sans-serif;
 
   --radius-card: 20px;
   --radius-button: 14px;
