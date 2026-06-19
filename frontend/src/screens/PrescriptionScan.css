@@ -293,3 +293,84 @@
 .spinner {
   animation: spin 1s linear infinite;
 }
+
+/* Custom Scanner Beam */
+.scanner-beam {
+  position: absolute;
+  left: 7.5%;
+  width: 85%;
+  height: 4px;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary);
+  z-index: 5;
+  border-radius: 99px;
+  pointer-events: none;
+}
+
+/* Mic Recording Buttons & Pulse Animations */
+.mic-recording-button {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  border: 3px solid var(--color-primary);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  transition: all var(--transition-base);
+}
+
+.mic-recording-button.is-recording {
+  background: var(--color-alert);
+  color: #fff;
+  border-color: var(--color-alert-light);
+}
+
+.mic-pulse-ring {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid var(--color-primary);
+  background: transparent;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.mic-recording-button.is-recording + .mic-pulse-ring {
+  border-color: var(--color-alert);
+}
+
+/* Autocomplete suggestions dropdown menu */
+.autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-md);
+  max-height: 150px;
+  overflow-y: auto;
+  z-index: 50;
+  list-style: none;
+  padding: 4px 0;
+  margin: 4px 0 0;
+}
+
+.autocomplete-item {
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: var(--color-text-main);
+  cursor: pointer;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.autocomplete-item:hover {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}

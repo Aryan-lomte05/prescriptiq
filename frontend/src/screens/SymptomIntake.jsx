@@ -1,6 +1,7 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Mic, MicOff, Type, X, ArrowRight, Loader2 } from 'lucide-react';
+import gsap from 'gsap';
 import { api } from '../lib/api';
 import './SymptomIntake.css';
 
@@ -15,6 +16,29 @@ export const SymptomIntake = () => {
   const [error, setError] = useState('');
   const mediaRecorderRef = useRef(null);
   const chunksRef = useRef([]);
+
+  const micButtonRef = useRef(null);
+  const micPulseRef = useRef(null);
+
+  // GSAP Voice breathing recording animation
+  useEffect(() => {
+    let pulseAnim;
+    let buttonAnim;
+    if (recording && micPulseRef.current && micButtonRef.current) {
+      pulseAnim = gsap.fromTo(micPulseRef.current,
+        { scale: 1, opacity: 0.8 },
+        { scale: 1.6, opacity: 0, duration: 1.5, repeat: -1, ease: 'power2.out' }
+      );
+      buttonAnim = gsap.fromTo(micButtonRef.current,
+        { scale: 1 },
+        { scale: 1.05, duration: 0.75, repeat: -1, yoyo: true, ease: 'sine.inOut' }
+      );
+    }
+    return () => {
+      if (pulseAnim) pulseAnim.kill();
+      if (buttonAnim) buttonAnim.kill();
+    };
+  }, [recording]);
 
   const startRecording = async () => {
     setError('');
@@ -101,21 +125,25 @@ export const SymptomIntake = () => {
 
         {/* Voice Mode */}
         {mode === 'voice' && (
-          <div className="voice-area fade-in-up">
-            <button
-              className={`mic-button${recording ? ' recording' : ''}`}
-              onClick={recording ? stopRecording : startRecording}
-              aria-label={recording ? 'Stop recording' : 'Start recording'}
-            >
-              {loading
-                ? <Loader2 size={36} color="var(--color-primary)" style={{ animation: 'spin 1s linear infinite' }} />
-                : recording
-                  ? <MicOff size={36} color="#fff" />
-                  : <Mic size={36} color="var(--color-primary)" />
-              }
-            </button>
-            <p className={`mic-status${recording ? ' active' : ''}`}>
-              {recording ? '🔴 Listening... tap to stop' : loading ? 'Processing voice…' : 'Tap to start speaking'}
+          <div className="voice-area fade-in-up" style={{ position: 'relative', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', width: 92, height: 92, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {recording && <div ref={micPulseRef} className="mic-pulse-ring" />}
+              <button
+                ref={micButtonRef}
+                className={`mic-recording-button ${recording ? 'is-recording' : ''}`}
+                onClick={recording ? stopRecording : startRecording}
+                aria-label={recording ? 'Stop recording' : 'Start recording'}
+              >
+                {loading
+                  ? <Loader2 size={32} className="spinner" />
+                  : recording
+                    ? <MicOff size={32} />
+                    : <Mic size={32} />
+                }
+              </button>
+            </div>
+            <p className={`mic-status${recording ? ' active' : ''}`} style={{ fontWeight: 600, color: recording ? 'var(--color-alert)' : 'var(--color-primary)' }}>
+              {recording ? 'Listening... Tap to stop' : loading ? 'Processing voice…' : 'Tap to start speaking'}
             </p>
             {transcript && (
               <div className="transcript-box">{transcript}</div>

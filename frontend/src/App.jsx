@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import * as idb from 'idb-keyval';
 import { useAppState } from './hooks/useAppState';
 import { InstallBanner } from './components/ui/InstallBanner';
 import { Skeleton } from './components/ui/Skeleton';
@@ -16,11 +17,25 @@ import {
   CostDashboard,
   HistoryScreen,
   ScheduleScreen,
-  ProfileVault
+  ProfileVault,
+  CaretakerAccess
 } from './screens';
 
 function App() {
   const { onboardingDone, loading } = useAppState();
+
+  useEffect(() => {
+    const initTheme = async () => {
+      const savedTheme = await idb.get('prescriptiq_theme_override');
+      const theme = savedTheme || 'system';
+      if (theme === 'system') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    };
+    initTheme();
+  }, []);
 
   if (loading) return (
     <div style={{padding: 24}}>
@@ -45,6 +60,7 @@ function App() {
             <Route path="/history" element={<HistoryScreen />} />
             <Route path="/schedule" element={<ScheduleScreen />} />
             <Route path="/profile" element={<ProfileVault />} />
+            <Route path="/profile/caretaker" element={<CaretakerAccess />} />
           </Route>
         </Routes>
         <InstallBanner />

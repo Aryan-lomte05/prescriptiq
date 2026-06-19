@@ -5,6 +5,7 @@
   --color-primary: #01696f;
   --color-primary-light: #e8f4f4;
   --color-primary-dark: #014f54;
+  --color-primary-deep: #014f54;
   --color-amber: #d97706;
   --color-amber-light: #fef3c7;
   --color-alert: #dc2626;
@@ -46,6 +47,7 @@
     --color-primary: #0a9b9b;
     --color-primary-light: #0d2f32;
     --color-primary-dark: #0cb5b5;
+    --color-primary-deep: #073538;
     --color-amber: #f59e0b;
     --color-amber-light: #2d1f00;
     --color-alert: #ef4444;
@@ -69,6 +71,64 @@
     --shadow-lg: 0 10px 30px -5px rgb(0 0 0 / 0.5);
     --shadow-xl: 0 20px 60px -10px rgb(0 0 0 / 0.6);
   }
+}
+
+html[data-theme="light"] {
+  --color-primary: #01696f;
+  --color-primary-light: #e8f4f4;
+  --color-primary-dark: #014f54;
+  --color-primary-deep: #014f54;
+  --color-amber: #d97706;
+  --color-amber-light: #fef3c7;
+  --color-alert: #dc2626;
+  --color-alert-light: #fef2f2;
+  --color-success: #059669;
+  --color-success-light: #d1fae5;
+
+  --color-bg: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-surface-2: #f9f8f6;
+  --color-surface-3: #f0efeb;
+
+  --color-text-main: #111827;
+  --color-text-muted: #6b7280;
+  --color-text-light: #9ca3af;
+  --color-border: #e5e7eb;
+  --color-border-focus: #01696f;
+
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 10px 30px -5px rgb(0 0 0 / 0.1), 0 4px 10px -5px rgb(0 0 0 / 0.05);
+  --shadow-xl: 0 20px 60px -10px rgb(0 0 0 / 0.15);
+}
+
+html[data-theme="dark"] {
+  --color-primary: #0a9b9b;
+  --color-primary-light: #0d2f32;
+  --color-primary-dark: #0cb5b5;
+  --color-primary-deep: #073538;
+  --color-amber: #f59e0b;
+  --color-amber-light: #2d1f00;
+  --color-alert: #ef4444;
+  --color-alert-light: #450a0a;
+  --color-success: #10b981;
+  --color-success-light: #022c22;
+
+  --color-bg: #141312;
+  --color-surface: #1e1d1b;
+  --color-surface-2: #252422;
+  --color-surface-3: #2c2b29;
+
+  --color-text-main: #f3f2ef;
+  --color-text-muted: #9ca3af;
+  --color-text-light: #6b7280;
+  --color-border: #2d2c2a;
+  --color-border-focus: #0a9b9b;
+
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 10px 30px -5px rgb(0 0 0 / 0.5);
+  --shadow-xl: 0 20px 60px -10px rgb(0 0 0 / 0.6);
 }
 
 *, *::before, *::after {

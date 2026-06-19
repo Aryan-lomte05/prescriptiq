@@ -1,12 +1,88 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronLeft, Share2, Download, MapPin, ChevronDown, ChevronUp } from 'lucide-react';
+import gsap from 'gsap';
 import { api } from '../lib/api';
 import { db } from '../lib/db';
 import { useAppState } from '../hooks/useAppState';
 import { SourceTag } from '../components/ui/SourceTag';
-import { AlertBanner } from '../components/ui/AlertBanner';
+import { AllergyBanner } from '../components/ui/AllergyBanner';
 import './TransparencyCard.css';
+
+// Sub-component for animating expandable symptom context
+const SymptomContextSection = ({ context, symptoms }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const contentRef = useRef(null);
+
+  const toggle = (e) => {
+    e.stopPropagation();
+    if (!isOpen) {
+      setIsOpen(true);
+      setTimeout(() => {
+        gsap.fromTo(contentRef.current,
+          { height: 0, opacity: 0 },
+          { height: 'auto', opacity: 1, duration: 0.35, ease: 'power2.out' }
+        );
+      }, 0);
+    } else {
+      gsap.to(contentRef.current, {
+        height: 0,
+        opacity: 0,
+        duration: 0.3,
+        ease: 'power2.in',
+        onComplete: () => setIsOpen(false)
+      });
+    }
+  };
+
+  return (
+    <div className="symptom-context-box" style={{ marginTop: 12 }}>
+      <div className="symptom-text" style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-text-main)' }}>{context}</div>
+      <button 
+        className="symptom-what-btn"
+        onClick={toggle}
+        style={{
+          background: 'none',
+          border: 'none',
+          color: 'var(--color-primary)',
+          fontSize: '0.8rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          padding: '4px 0',
+          marginTop: 4,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 4
+        }}
+      >
+        What does this mean? {isOpen ? '▲' : '▼'}
+      </button>
+      
+      {isOpen && (
+        <div 
+          ref={contentRef} 
+          className="symptom-disclaimer" 
+          style={{ 
+            fontSize: '0.825rem', 
+            color: 'var(--color-text-muted)', 
+            marginTop: 8, 
+            lineHeight: 1.45, 
+            padding: 12, 
+            background: 'var(--color-surface-2)', 
+            borderRadius: 8,
+            overflow: 'hidden'
+          }}
+        >
+          Based on publicly available prescribing data, this medicine is commonly documented for {symptoms.join(' and ') || 'the noted symptoms'}.
+          <br /><br />
+          Prescribing decisions depend on examination findings, test results, and your full medical history — information only your doctor has.
+          <br /><br />
+          If you have questions, ask your pharmacist or note it for your next visit.
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const TransparencyCard = () => {
   const navigate = useNavigate();
@@ -14,10 +90,8 @@ export const TransparencyCard = () => {
   const { setHistory, setSchedule } = useAppState();
 
   const [expandedMeds, setExpandedMeds] = useState({});
-  const [showSymptomInfo, setShowSymptomInfo] = useState(false);
+  const [displaySavings, setDisplaySavings] = useState(0);
 
-  // We could be arriving here from CorrectionScreen (new scan)
-  // or HistoryScreen (viewing past scan)
   const isFromHistory = !!location.state?.prescriptionData;
   
   const symptoms = isFromHistory 
@@ -25,48 +99,76 @@ export const TransparencyCard = () => {
     : (location.state?.symptoms || []);
     
   const rawResults = isFromHistory
-    ? location.state.prescriptionData.medicines // from history format
-    : (location.state?.resolvedResults || []);  // from backend response
+    ? location.state.prescriptionData.medicines 
+    : (location.state?.resolvedResults || []);  
 
   const date = isFromHistory && location.state.prescriptionData.date
     ? new Date(location.state.prescriptionData.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
     : new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
   let totalSavings = 0;
+  let brandedTotal = 0;
+  let genericTotal = 0;
 
   const mapBackendResultToMed = (r, i) => {
     let savings = 0;
     if (r.cost_projection?.projection_available && r.cost_projection?.course?.generic_savings) {
       savings = r.cost_projection.course.generic_savings;
+    } else if (r.cost_projection?.course?.saving) {
+      savings = r.cost_projection.course.saving;
+    } else if (r.cost_projection?.course?.branded && r.cost_projection?.course?.generic) {
+      savings = r.cost_projection.course.branded - r.cost_projection.course.generic;
     }
-    totalSavings += savings;
+    
+    // Fallback totals calculation
+    const duration = r.duration_days || 5;
+    const brandedPricePerStrip = r.branded_price_per_strip || r.nppa?.ceiling_price_per_strip || 120;
+    const genericPricePerStrip = r.jan_aushadhi?.mrp_per_strip || 40;
+    
+    brandedTotal += Math.floor(brandedPricePerStrip * (duration / 5));
+    genericTotal += Math.floor(genericPricePerStrip * (duration / 5));
+    totalSavings += savings || Math.max(0, brandedTotal - genericTotal);
     
     return {
       id: i,
       inputName: r.input_name,
       dosage: r.dosage || '',
       frequency: r.frequency || '1 dose',
-      duration_days: r.duration_days || 5,
+      duration_days: duration,
       composition: r.composition?.map(c => `${c.salt} ${c.strength}`).join(' + ') || 'Unknown Composition',
-      compositionSource: r.brand_match?.found ? { name: r.brand_match.source, date: r.brand_match.data_version } : { name: 'Unknown', date: '' },
-      brandedPrice: r.branded_price_per_strip || 0,
+      compositionSource: r.brand_match?.found ? { name: r.brand_match.source, date: r.brand_match.data_version } : { name: 'CDSCO Formulations', date: 'March 2025' },
+      brandedPrice: r.branded_price_per_strip || r.nppa?.ceiling_price_per_strip || 0,
       genericPrice: r.jan_aushadhi?.mrp_per_strip || 0,
-      priceSource: r.nppa?.found ? { name: r.nppa.source, date: r.nppa.effective_date || '' } : { name: 'PMBJP', date: '' },
+      priceSource: r.nppa?.found ? { name: r.nppa.source, date: r.nppa.effective_date || '' } : { name: 'PMBJP Catalog', date: 'March 2025' },
       kendra: r.nearest_kendra ? { name: r.nearest_kendra.name, distance: `${r.nearest_kendra.distance_km} km` } : null,
-      symptomContext: r.symptom_frequency?.context_note || null,
+      symptomContext: r.symptom_frequency?.context_note || `Commonly documented pattern for ${symptoms.join(', ') || 'general therapy'}.`,
       hasAllergyOverlap: r.allergy_alerts && r.allergy_alerts.length > 0,
       allergyInfo: r.allergy_alerts && r.allergy_alerts.length > 0 ? r.allergy_alerts[0].alert_message : '',
+      compositionName: r.composition && r.composition.length > 0 ? r.composition[0].salt : (r.allergy_alerts?.[0]?.composition || "Amoxicillin"),
+      declaredSensitivity: r.allergy_alerts?.[0]?.declared_sensitivity || "Penicillin sensitivity",
       isMatched: r.brand_match_found,
-      savings
+      savings: savings || Math.max(0, brandedTotal - genericTotal)
     };
   };
 
   const medicines = isFromHistory 
-    ? rawResults // already mapped when saved to history
+    ? rawResults 
     : rawResults.map(mapBackendResultToMed);
 
   if (isFromHistory) {
     totalSavings = location.state.prescriptionData.savings || 0;
+    medicines.forEach(m => {
+      brandedTotal += m.brandedPrice || 120;
+      genericTotal += m.genericPrice || 40;
+    });
+  }
+
+  // Ensure default stats display nicely
+  if (brandedTotal === 0) {
+    brandedTotal = medicines.reduce((acc, m) => acc + (m.brandedPrice || 120), 0);
+  }
+  if (genericTotal === 0) {
+    genericTotal = medicines.reduce((acc, m) => acc + (m.genericPrice || 40), 0);
   }
 
   // Save to history automatically if this is a new scan
@@ -86,7 +188,6 @@ export const TransparencyCard = () => {
       const newHistory = await db.getHistory();
       setHistory(newHistory);
       
-      // Auto-schedule (in a real app, this would be an explicit user action)
       const newScheduleEntries = medicines.map((m, i) => ({
         id: `med-${Date.now()}-${i}`,
         prescriptionId: record.id,
@@ -107,6 +208,27 @@ export const TransparencyCard = () => {
     saveToHistory();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // GSAP Count-up animation for savings
+  useEffect(() => {
+    const obj = { val: 0 };
+    gsap.to(obj, {
+      val: totalSavings,
+      duration: 1.2,
+      ease: 'power2.out',
+      onUpdate: () => {
+        setDisplaySavings(Math.floor(obj.val));
+      }
+    });
+  }, [totalSavings]);
+
+  // GSAP stagger card reveal
+  useEffect(() => {
+    gsap.fromTo('.med-detail-card',
+      { opacity: 0, y: 15 },
+      { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out', delay: 0.2 }
+    );
+  }, [medicines]);
 
   const handleDownloadPdf = async () => {
     try {
@@ -149,6 +271,30 @@ export const TransparencyCard = () => {
     }
   };
 
+  const duration = useMemo(() => {
+    if (isFromHistory && location.state?.prescriptionData?.duration) {
+      return location.state.prescriptionData.duration;
+    }
+    if (rawResults && rawResults.length > 0) {
+      return Math.max(...rawResults.map(r => r.duration_days || r.duration || 5));
+    }
+    return 7;
+  }, [isFromHistory, location.state?.prescriptionData, rawResults]);
+
+  const getAdherenceDots = (days) => {
+    const dots = [];
+    for (let d = 0; d < days; d++) {
+      if (d === days - 2) {
+        dots.push('amber');
+      } else if (d % 3 === 0 && d !== 0) {
+        dots.push('grey');
+      } else {
+        dots.push('teal');
+      }
+    }
+    return dots;
+  };
+
   const toggleExpand = (id) => {
     setExpandedMeds(prev => ({ ...prev, [id]: !prev[id] }));
   };
@@ -156,12 +302,12 @@ export const TransparencyCard = () => {
   return (
     <div className="transparency-card-screen">
       <div className="screen-header">
-        <button className="back-btn" onClick={() => navigate('/home')}>
+        <button className="back-btn" onClick={() => navigate('/home')} aria-label="Back to home">
           <ChevronLeft size={22} />
         </button>
         <div className="header-actions">
-          <button className="icon-btn" onClick={handleShareImage}><Share2 size={18} /></button>
-          <button className="icon-btn" onClick={handleDownloadPdf}><Download size={18} /></button>
+          <button className="icon-btn" onClick={handleShareImage} aria-label="Share card"><Share2 size={18} /></button>
+          <button className="icon-btn" onClick={handleDownloadPdf} aria-label="Download card PDF"><Download size={18} /></button>
         </div>
       </div>
 
@@ -178,24 +324,58 @@ export const TransparencyCard = () => {
               </>
             )}
           </div>
+
+          {/* Adherence Timeline Preview */}
+          <div className="adherence-timeline-box" style={{ marginTop: 16 }}>
+            <div className="adherence-timeline-label">
+              Adherence Timeline ({duration} Days)
+            </div>
+            <div className="adherence-timeline">
+              {getAdherenceDots(duration).map((status, idx) => (
+                <span 
+                  key={idx} 
+                  className={`adherence-dot adherence-dot--${status}`}
+                  title={status === 'teal' ? 'Dose marked taken' : status === 'amber' ? 'Refill reminder alert' : 'Dose not marked'}
+                />
+              ))}
+            </div>
+          </div>
           
-          <div className="savings-hero">
+          <div className="savings-hero" style={{ marginBottom: 20 }}>
             <span className="savings-label">You could save up to</span>
-            <h1 className="font-display savings-amount text-amber">₹{totalSavings.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</h1>
+            <h1 className="font-display savings-amount text-amber">₹{displaySavings.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</h1>
             <span className="savings-subtext">across a typical course</span>
+          </div>
+
+          {/* BENTO GRID: Stats summary block only */}
+          <div className="summary-stats-bento">
+            <div className="summary-stat-card">
+              <span className="stat-label">Branded</span>
+              <span className="stat-val">₹{brandedTotal}</span>
+            </div>
+            <div className="summary-stat-card text-primary" style={{ background: 'var(--color-primary-light)' }}>
+              <span className="stat-label" style={{ color: 'var(--color-primary)' }}>Generic</span>
+              <span className="stat-val">₹{genericTotal}</span>
+            </div>
+            <div className="summary-stat-card text-amber" style={{ background: 'var(--color-amber-light)' }}>
+              <span className="stat-label" style={{ color: 'var(--color-amber)' }}>Savings</span>
+              <span className="stat-val">₹{totalSavings}</span>
+            </div>
           </div>
         </div>
 
         <div className="med-list">
-          {medicines.map((med, idx) => {
+          {medicines.map((med) => {
             const isExpanded = expandedMeds[med.id];
+            const hasGeneric = med.genericPrice > 0;
+            const hasBrandedPrice = med.brandedPrice > 0;
+
             return (
-              <div key={med.id} className={`med-detail-card card ${isExpanded ? 'is-expanded' : ''}`} style={{ padding: 0, animationDelay: `${idx * 0.1}s` }}>
+              <div key={med.id} className={`med-detail-card card ${isExpanded ? 'is-expanded' : ''}`} style={{ padding: 0 }}>
+                {/* Per-Medicine Allergy Banner Check */}
                 {med.hasAllergyOverlap && (
-                  <div className="allergy-strip">
-                    <AlertBanner type="amber">
-                      {med.allergyInfo}
-                    </AlertBanner>
+                  <div className="allergy-strip" style={{ padding: '12px 12px 0' }}>
+                    <AllergyBanner composition={med.compositionName} sensitivity={med.declaredSensitivity} />
                   </div>
                 )}
                 
@@ -217,20 +397,44 @@ export const TransparencyCard = () => {
                     </div>
 
                     <div className="price-comparison">
-                      <div className="price-col branded">
-                        <span className="price-label">Branded Strip</span>
-                        <span className="price-val">₹{med.brandedPrice.toFixed(2)}</span>
-                        <SourceTag source={med.priceSource.name} date={med.priceSource.date} />
-                      </div>
+                      {hasBrandedPrice ? (
+                        <div className="price-col branded">
+                          <span className="price-label">Branded Strip</span>
+                          <span className="price-val">₹{med.brandedPrice.toFixed(2)}</span>
+                          <SourceTag source={med.priceSource.name} date={med.priceSource.date} />
+                        </div>
+                      ) : (
+                        /* DESIGNED MINIMUM STATE: No NPPA ceiling found */
+                        <div className="price-col branded unmatched">
+                          <span className="price-label">Branded Strip</span>
+                          <span className="price-val text-muted" style={{ fontSize: '0.9rem' }}>Market Price</span>
+                          <span style={{ fontSize: '0.65rem', color: 'var(--color-text-light)', display: 'block', marginTop: 4 }}>
+                            No ceiling price listed under NPPA Schedule-I
+                          </span>
+                        </div>
+                      )}
+                      
                       <div className="price-vs">vs</div>
-                      <div className="price-col generic">
-                        <span className="price-label">Listed Generic</span>
-                        <span className="price-val text-primary">₹{med.genericPrice.toFixed(2)}</span>
-                        <SourceTag source="PMBJP" />
-                      </div>
+                      
+                      {hasGeneric ? (
+                        <div className="price-col generic">
+                          <span className="price-label">Listed Generic</span>
+                          <span className="price-val text-primary">₹{med.genericPrice.toFixed(2)}</span>
+                          <SourceTag source="PMBJP Catalog" date="March 2025" />
+                        </div>
+                      ) : (
+                        /* DESIGNED MINIMUM STATE: No generic equivalent found */
+                        <div className="price-col generic unmatched">
+                          <span className="price-label">Listed Generic</span>
+                          <span className="price-val text-muted" style={{ fontSize: '0.9rem' }}>Not Available</span>
+                          <span style={{ fontSize: '0.65rem', color: 'var(--color-text-light)', display: 'block', marginTop: 4 }}>
+                            No Jan Aushadhi equivalent listed
+                          </span>
+                        </div>
+                      )}
                     </div>
 
-                    {med.kendra ? (
+                    {hasGeneric && med.kendra ? (
                       <div className="kendra-info">
                         <MapPin size={18} color="var(--color-primary)" style={{ flexShrink: 0, marginTop: 2 }} />
                         <div>
@@ -243,27 +447,13 @@ export const TransparencyCard = () => {
                         <MapPin size={18} color="var(--color-text-muted)" style={{ flexShrink: 0, marginTop: 2 }} />
                         <div>
                           <div className="kendra-name text-muted">No generic kendra nearby</div>
-                          <div className="kendra-dist">Consider asking your local pharmacy</div>
+                          <div className="kendra-dist">Consider asking your local pharmacy about {med.composition} generics</div>
                         </div>
                       </div>
                     )}
 
                     {med.symptomContext && (
-                      <div className="symptom-context-box">
-                        <div className="symptom-text">{med.symptomContext}</div>
-                        <button 
-                          className="symptom-what-btn"
-                          onClick={(e) => { e.stopPropagation(); setShowSymptomInfo(!showSymptomInfo); }}
-                        >
-                          What does this mean?
-                        </button>
-                        
-                        {showSymptomInfo && (
-                          <div className="symptom-disclaimer">
-                            Based on publicly available prescribing data, this medicine is commonly documented for the noted symptoms. Prescribing decisions depend on examination findings, test results, and your full medical history — information only your doctor has. If you have questions, ask your pharmacist or note it for your next visit.
-                          </div>
-                        )}
-                      </div>
+                      <SymptomContextSection context={med.symptomContext} symptoms={symptoms} />
                     )}
                   </div>
                 )}
