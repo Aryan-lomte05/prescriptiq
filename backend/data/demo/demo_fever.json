@@ -1,0 +1,72 @@
+{
+  "prescription_id": "DEMO-001",
+  "demo_label": "Common Fever + Bacterial Infection",
+  "date": "2026-06-15",
+  "symptoms": ["fever", "throat pain", "body ache", "nausea"],
+  "symptom_clusters": ["pyrexia_viral", "upper_respiratory_infection"],
+  "medicines": [
+    {
+      "brand_name": "Crocin 500",
+      "resolved_composition": [{"salt": "Paracetamol", "strength": "500mg"}],
+      "form": "tablet",
+      "frequency": "TDS",
+      "duration_days": 5,
+      "food_instruction": "After food",
+      "branded_price_per_strip": 30.00,
+      "nppa_ceiling_per_unit": 0.94,
+      "ja_equivalent": "Paracetamol Tablet IP 500mg",
+      "ja_price_per_strip": 3.20,
+      "ja_drug_code": "PMBJP-0001",
+      "symptom_frequency_score": 94,
+      "allergy_flag": false
+    },
+    {
+      "brand_name": "Augmentin 625",
+      "resolved_composition": [
+        {"salt": "Amoxicillin", "strength": "500mg"},
+        {"salt": "Clavulanic Acid", "strength": "125mg"}
+      ],
+      "form": "tablet",
+      "frequency": "BD",
+      "duration_days": 5,
+      "food_instruction": "After food",
+      "branded_price_per_strip": 220.00,
+      "nppa_ceiling_per_unit": 18.40,
+      "ja_equivalent": "Amoxicillin + Clavulanic Acid Tablet 500mg+125mg",
+      "ja_price_per_strip": 28.50,
+      "ja_drug_code": "PMBJP-0008",
+      "symptom_frequency_score": 31,
+      "allergy_flag": false
+    },
+    {
+      "brand_name": "Domstalin 10",
+      "resolved_composition": [{"salt": "Domperidone", "strength": "10mg"}],
+      "form": "tablet",
+      "frequency": "TDS",
+      "duration_days": 3,
+      "food_instruction": "Before food",
+      "branded_price_per_strip": 45.00,
+      "nppa_ceiling_per_unit": 1.20,
+      "ja_equivalent": "Domperidone Tablet IP 10mg",
+      "ja_price_per_strip": 4.00,
+      "ja_drug_code": "PMBJP-0012",
+      "symptom_frequency_score": 38,
+      "allergy_flag": false
+    }
+  ],
+  "cost_summary": {
+    "branded_course_total": 195.00,
+    "generic_course_total": 27.40,
+    "savings_course": 167.60,
+    "savings_30_days": 223.47,
+    "savings_90_days": 670.40,
+    "savings_180_days": 1340.80,
+    "real_world_equivalent": "≈ 1 month of school bus fees"
+  },
+  "data_source_metadata": {
+    "medicines": "Indian Medicine Dataset v2.1",
+    "nppa": "NPPA IPDMS Schedule-I March 2025",
+    "jan_aushadhi": "PMBJP Catalog 2025",
+    "bodhi": "BODHI Ontology 2026"
+  }
+}
