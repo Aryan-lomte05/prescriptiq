@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronLeft, Camera, Upload, Mic, Loader2, ListPlus, ShieldAlert, AlertTriangle } from 'lucide-react';
 import gsap from 'gsap';
 import { api } from '../lib/api';
+import { useTranslation } from '../lib/i18n';
 import './PrescriptionScan.css';
 
 // TODO: replace with medicines.json once available from backend team
@@ -25,6 +26,7 @@ export const PrescriptionScan = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const symptoms = location.state?.symptoms || [];
+  const { t } = useTranslation();
 
   const [tab, setTab] = useState('camera'); // 'camera' | 'upload' | 'voice' | 'manual'
   const [loading, setLoading] = useState(false);
@@ -213,18 +215,18 @@ export const PrescriptionScan = () => {
   return (
     <div className="scan-screen">
       <div className="screen-header">
-        <button className="back-btn" onClick={() => navigate(-1)} aria-label="Go back">
+        <button className="back-btn" onClick={() => navigate(-1)} aria-label={t('common.goBack')}>
           <ChevronLeft size={22} />
         </button>
-        <h2 className="font-display" style={{ fontSize: '1.5rem' }}>Add Prescription</h2>
+        <h2 className="font-display" style={{ fontSize: '1.5rem' }}>{t('scan.pageTitle')}</h2>
         <div style={{ width: 40 }} />
       </div>
 
       <div className="scan-tabs">
-        <button className={`scan-tab ${tab === 'camera' ? 'active' : ''}`} onClick={() => setTab('camera')}><Camera size={16}/> Camera</button>
-        <button className={`scan-tab ${tab === 'upload' ? 'active' : ''}`} onClick={() => setTab('upload')}><Upload size={16}/> Upload</button>
-        <button className={`scan-tab ${tab === 'voice' ? 'active' : ''}`} onClick={() => setTab('voice')}><Mic size={16}/> Voice</button>
-        <button className={`scan-tab ${tab === 'manual' ? 'active' : ''}`} onClick={() => setTab('manual')}><ListPlus size={16}/> Manual</button>
+        <button className={`scan-tab ${tab === 'camera' ? 'active' : ''}`} onClick={() => setTab('camera')}><Camera size={16}/> {t('scan.tabCamera')}</button>
+        <button className={`scan-tab ${tab === 'upload' ? 'active' : ''}`} onClick={() => setTab('upload')}><Upload size={16}/> {t('scan.tabUpload')}</button>
+        <button className={`scan-tab ${tab === 'voice' ? 'active' : ''}`} onClick={() => setTab('voice')}><Mic size={16}/> {t('scan.tabVoice')}</button>
+        <button className={`scan-tab ${tab === 'manual' ? 'active' : ''}`} onClick={() => setTab('manual')}><ListPlus size={16}/> {t('scan.tabManual')}</button>
       </div>
 
       <div className="scan-content">
@@ -233,16 +235,16 @@ export const PrescriptionScan = () => {
           <div className="scan-error-alert fade-in-up" style={{ display: 'flex', gap: 12, padding: 16, background: 'var(--color-alert-light)', borderRadius: 16, border: '1px solid var(--color-alert)' }}>
             <AlertTriangle size={20} color="var(--color-alert)" style={{ flexShrink: 0 }} />
             <div>
-              <h4 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--color-alert)', marginBottom: 4 }}>Prescription Read Failed</h4>
+              <h4 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--color-alert)', marginBottom: 4 }}>{t('scan.ocrErrorTitle')}</h4>
               <p style={{ fontSize: '0.8rem', color: 'var(--color-text-main)', margin: 0, lineHeight: 1.4 }}>
-                We were unable to process the prescription. Please verify the lighting/alignment and try again, or type the medicines manually.
+                {t('scan.ocrErrorBody')}
               </p>
               <div style={{ display: 'flex', gap: 12, marginTop: 10 }}>
                 <button className="btn btn-sm btn-ghost" style={{ padding: '4px 8px', fontSize: '0.75rem', minHeight: 28 }} onClick={() => { setOcrError(false); if (tab === 'camera') startCamera(); }}>
-                  Retry
+                  {t('scan.retry')}
                 </button>
                 <button className="btn btn-sm btn-destructive" style={{ padding: '4px 8px', fontSize: '0.75rem', minHeight: 28, background: 'var(--color-primary-light)', color: 'var(--color-primary)' }} onClick={() => setTab('manual')}>
-                  Type Manually
+                  {t('scan.typeManually')}
                 </button>
               </div>
             </div>
@@ -256,13 +258,13 @@ export const PrescriptionScan = () => {
               /* DESIGNED MINIMUM STATE: Camera Permission Denied */
               <div className="camera-denied-state" style={{ textAlign: 'center', background: 'var(--color-surface)', padding: '36px 20px', borderRadius: 'var(--radius-card)', border: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <ShieldAlert size={48} color="var(--color-amber)" style={{ marginBottom: 16 }} />
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: 8 }}>Camera Access Blocked</h3>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: 8 }}>{t('scan.cameraBlockedTitle')}</h3>
                 <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', lineHeight: 1.5, marginBottom: 20, maxWidth: 280 }}>
-                  To scan prescriptions instantly, please allow camera permission in your site settings.
+                  {t('scan.cameraBlockedBody')}
                 </p>
                 <div style={{ display: 'flex', gap: 12 }}>
-                  <button className="btn btn-secondary btn-sm" onClick={() => setTab('upload')}>Upload Image</button>
-                  <button className="btn btn-ghost btn-sm" onClick={startCamera}>Try Again</button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => setTab('upload')}>{t('scan.uploadImage')}</button>
+                  <button className="btn btn-ghost btn-sm" onClick={startCamera}>{t('scan.tryAgain')}</button>
                 </div>
               </div>
             ) : (
@@ -279,19 +281,19 @@ export const PrescriptionScan = () => {
                     </div>
                   ) : (
                     <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', background: '#222' }}>
-                      Tap to open camera
+                      {t('scan.tapToOpenCamera')}
                     </div>
                   )}
                   {loading && (
                     <div className="camera-processing">
                       <div className="scan-pulse"><Loader2 size={32} className="spinner" /></div>
-                      <p>Reading your prescription...</p>
+                      <p>{t('scan.readingPrescription')}</p>
                     </div>
                   )}
                 </div>
-                <p className="scan-hint mt-4">Place prescription within the frame</p>
+                <p className="scan-hint mt-4">{t('scan.frameHint')}</p>
                 <div className="camera-actions mt-2">
-                  <button className="capture-btn" onClick={captureImage} disabled={!cameraActive || loading} aria-label="Capture image">
+                  <button className="capture-btn" onClick={captureImage} disabled={!cameraActive || loading} aria-label={t('scan.captureAriaLabel')}>
                     <Camera size={28} color="#fff" />
                   </button>
                 </div>
@@ -309,25 +311,25 @@ export const PrescriptionScan = () => {
               onClick={() => fileInputRef.current?.click()}
             >
               {previewImage ? (
-                <img src={previewImage} alt="Uploaded prescription preview" className="preview-img" />
+                <img src={previewImage} alt={t('scan.uploadPreviewAlt')} className="preview-img" />
               ) : (
                 <>
                   <Upload size={32} color="var(--color-text-muted)" style={{ marginBottom: 12 }} />
-                  <h3 style={{ fontSize: '1.125rem', marginBottom: 4 }}>Select image from gallery</h3>
-                  <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>JPEG, PNG, HEIC formats supported</p>
+                  <h3 style={{ fontSize: '1.125rem', marginBottom: 4 }}>{t('scan.uploadTitle')}</h3>
+                  <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>{t('scan.uploadFormats')}</p>
                 </>
               )}
             </div>
-            {loading && <div style={{ textAlign: 'center', marginTop: 16, color: 'var(--color-primary)' }}><Loader2 className="spinner" size={24} style={{ display: 'inline', marginRight: 8 }} /> Reading your prescription...</div>}
+            {loading && <div style={{ textAlign: 'center', marginTop: 16, color: 'var(--color-primary)' }}><Loader2 className="spinner" size={24} style={{ display: 'inline', marginRight: 8 }} /> {t('scan.readingPrescription')}</div>}
           </div>
         )}
 
         {/* Voice Tab */}
         {tab === 'voice' && (
           <div className="voice-scan-area fade-in-up" style={{ position: 'relative', overflow: 'hidden' }}>
-            <h3 style={{ fontSize: '1.125rem', fontWeight: 700 }}>Dictate Medicines</h3>
+            <h3 style={{ fontSize: '1.125rem', fontWeight: 700 }}>{t('scan.voiceTitle')}</h3>
             <p style={{ textAlign: 'center', fontSize: '0.85rem', color: 'var(--color-text-muted)', maxWidth: 280 }}>
-              "Paracetamol 500mg twice a day for 5 days..."
+              "{t('scan.voiceExample')}"
             </p>
             
             <div style={{ position: 'relative', width: 92, height: 92, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 12 }}>
@@ -336,19 +338,19 @@ export const PrescriptionScan = () => {
                 ref={micButtonRef}
                 className={`mic-recording-button ${recording ? 'is-recording' : ''}`}
                 onClick={toggleRecording}
-                aria-label={recording ? 'Stop recording' : 'Start recording'}
+                aria-label={recording ? t('scan.stopRecording') : t('scan.startRecording')}
               >
                 {loading ? <Loader2 size={32} className="spinner" /> : <Mic size={32} />}
               </button>
             </div>
             
             <p style={{ fontWeight: 600, fontSize: '0.85rem', color: recording ? 'var(--color-alert)' : 'var(--color-primary)', marginTop: 8 }}>
-              {recording ? 'Recording... Tap to stop' : 'Tap to start recording'}
+              {recording ? t('scan.voiceRecording') : t('scan.voiceTapToStart')}
             </p>
-
+ 
             {voiceTranscript && (
               <div className="voice-transcript-wrapper" style={{ width: '100%', marginTop: 16 }}>
-                <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Transcript</p>
+                <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>{t('scan.transcriptLabel')}</p>
                 <div style={{ padding: 12, background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', borderRadius: 12, fontSize: '0.875rem' }}>
                   {voiceTranscript}
                 </div>
@@ -360,13 +362,13 @@ export const PrescriptionScan = () => {
         {/* Manual Tab */}
         {tab === 'manual' && (
           <div className="manual-entry fade-in-up">
-            <h3 style={{ fontSize: '1.125rem', marginBottom: 4, fontWeight: 700 }}>Enter Medicines</h3>
+            <h3 style={{ fontSize: '1.125rem', marginBottom: 4, fontWeight: 700 }}>{t('scan.manualTitle')}</h3>
             {manualMeds.map((med, i) => (
               <div key={i} className="manual-medicine-row-wrapper" style={{ position: 'relative' }}>
                 <div className="manual-medicine-row">
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
                     <input 
-                      placeholder="Medicine Name (e.g. Dolo 650)" 
+                      placeholder={t('scan.placeholderMedicineName')} 
                       value={med.name} 
                       onChange={e => {
                         const val = e.target.value;
@@ -388,13 +390,13 @@ export const PrescriptionScan = () => {
                     />
                     
                     <div style={{ display: 'flex', gap: 8 }}>
-                      <input placeholder="Strength" value={med.strength} onChange={e => {
+                      <input placeholder={t('scan.placeholderStrength')} value={med.strength} onChange={e => {
                         const newMeds = [...manualMeds]; newMeds[i].strength = e.target.value; setManualMeds(newMeds);
                       }} style={{ fontSize: '0.8125rem', color: 'var(--color-text-muted)' }} />
-                      <input placeholder="Freq (e.g. BD)" value={med.frequency} onChange={e => {
+                      <input placeholder={t('scan.placeholderFreq')} value={med.frequency} onChange={e => {
                         const newMeds = [...manualMeds]; newMeds[i].frequency = e.target.value; setManualMeds(newMeds);
                       }} style={{ fontSize: '0.8125rem', color: 'var(--color-text-muted)' }} />
-                      <input placeholder="Days" type="number" value={med.duration} onChange={e => {
+                      <input placeholder={t('scan.placeholderDays')} type="number" value={med.duration} onChange={e => {
                         const newMeds = [...manualMeds]; newMeds[i].duration = e.target.value; setManualMeds(newMeds);
                       }} style={{ fontSize: '0.8125rem', color: 'var(--color-text-muted)' }} />
                     </div>
@@ -402,7 +404,7 @@ export const PrescriptionScan = () => {
                   <button className="remove-med-btn" onClick={() => {
                     setManualMeds(manualMeds.filter((_, idx) => idx !== i));
                     if (activeSuggestionRow === i) setActiveSuggestionRow(null);
-                  }} aria-label="Remove medicine row">&times;</button>
+                  }} aria-label={t('scan.removeRowAriaLabel')}>&times;</button>
                 </div>
 
                 {/* Autocomplete Suggestions Dropdown */}
@@ -428,11 +430,11 @@ export const PrescriptionScan = () => {
             ))}
             
             <button className="add-medicine-btn mt-2" onClick={() => setManualMeds([...manualMeds, { name: '', strength: '', frequency: '', duration: '' }])}>
-              + Add Another Medicine
+              {t('scan.addAnother')}
             </button>
             <div className="scan-footer" style={{ padding: '24px 0 0' }}>
               <button className="btn btn-primary btn-full" onClick={submitManual}>
-                Analyze Alternatives
+                {t('scan.analyzeBtn')}
               </button>
             </div>
           </div>

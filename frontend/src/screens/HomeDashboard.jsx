@@ -136,7 +136,7 @@ export const HomeDashboard = () => {
     if (!chartRef.current) return;
     if (chartInstance.current) chartInstance.current.destroy();
 
-    const labels = chartData.savingsData.map((_, i) => `W${i + 1}`);
+    const labels = chartData.savingsData.map((_, i) => t('home.chartWeekPrefix', { number: i + 1 }));
 
     chartInstance.current = new Chart(chartRef.current, {
       type: 'line',
@@ -144,7 +144,7 @@ export const HomeDashboard = () => {
         labels,
         datasets: [
           {
-            label: 'Spend',
+            label: t('home.chartSpend'),
             data: chartData.actualSpends,
             borderColor: '#01696f', // Teal
             borderWidth: 2,
@@ -155,7 +155,7 @@ export const HomeDashboard = () => {
             borderCapStyle: 'round',
           },
           {
-            label: 'Savings',
+            label: t('home.chartSavings'),
             data: chartData.savingsData,
             borderColor: '#d97706', // Amber
             borderWidth: 2,
@@ -223,7 +223,7 @@ export const HomeDashboard = () => {
     const startStr = startDate.toLocaleDateString('en-IN', fmtOpt);
     const endStr = endDate.toLocaleDateString('en-IN', fmtOpt);
     
-    return `${medNames} · ${startStr} – ${endStr} (${duration} days)`;
+    return `${medNames} · ${startStr} – ${endStr} (${t('home.daysCount', { count: duration })})`;
   };
 
   // isDoseTaken checks against selectedDate (not hardcoded today)
@@ -242,16 +242,16 @@ export const HomeDashboard = () => {
           <p className="home-subtitle">
             {activePrescriptions > 0
               ? `${activePrescriptions} ${t('activePrescriptions')}`
-              : 'No active prescriptions'}
+              : t('home.noActivePrescriptions')}
           </p>
         </div>
         <div className="header-actions">
           <div
             className="profile-avatar"
             onClick={() => navigate('/profile')}
-            title="Health Profile"
+            title={t('home.profileTooltip')}
           >
-            {userName ? userName[0].toUpperCase() : 'P'}
+            {userName ? userName[0].toUpperCase() : t('home.profileAvatarFallback')}
           </div>
         </div>
       </header>
@@ -287,11 +287,11 @@ export const HomeDashboard = () => {
                     <div key={idx} className={`agenda-item${taken ? ' taken' : ''}`}>
                       <div className="agenda-item-details">
                         <span className="agenda-item-name">{dose.medicine_name}</span>
-                        <span className="agenda-item-dosage">{dose.dosage} · {dose.food_instruction || 'After meal'}</span>
+                        <span className="agenda-item-dosage">{dose.dosage} · {dose.food_instruction || t('home.afterMeal')}</span>
                       </div>
                       <span className={`agenda-item-time-badge${taken ? ' completed' : ''}`}>
                         {/* Future write-lock: no "Taken" badge for future dates */}
-                        {taken && !selectedDateInfo.isFuture ? '✓ Taken' : (timeLabels[dose.time_of_day] || dose.time_of_day)}
+                        {taken && !selectedDateInfo.isFuture ? t('home.takenLabel') : (timeLabels[dose.time_of_day] || dose.time_of_day)}
                       </span>
                     </div>
                   );
@@ -302,7 +302,7 @@ export const HomeDashboard = () => {
                 {/* COPY QUESTION: label reads 'today' even for non-today dates.
                     Option (a): keep as-is. Option (b): dynamic 'Doses for [date]'.
                     Awaiting user decision — do not change this string without confirmation. */}
-                <p className="agenda-empty-text">No upcoming doses today</p>
+                <p className="agenda-empty-text">{t('home.noUpcomingDoses')}</p>
                 <button 
                   className="btn btn-secondary btn-sm agenda-add-btn" 
                   onClick={(e) => {
@@ -310,7 +310,7 @@ export const HomeDashboard = () => {
                     navigate('/intake');
                   }}
                 >
-                  Add
+                  {t('home.agendaAdd')}
                 </button>
               </div>
             )}
@@ -352,7 +352,7 @@ export const HomeDashboard = () => {
                       <span 
                         key={idx} 
                         className={`adherence-dot adherence-dot--${status}`}
-                        title={status === 'teal' ? 'Dose marked taken' : status === 'amber' ? 'Refill reminder alert' : 'Dose not marked'}
+                        title={status === 'teal' ? t('common.doseTaken') : status === 'amber' ? t('common.refillAlert') : t('common.doseNotMarked')}
                       />
                     ))}
                   </div>
@@ -361,9 +361,9 @@ export const HomeDashboard = () => {
             </div>
           ) : (
             <div className="recent-empty">
-              <p>No prescriptions scanned yet.</p>
+              <p>{t('home.noRecentPrescriptions')}</p>
               <button className="btn btn-secondary btn-sm" onClick={() => navigate('/intake')}>
-                Start Scanning
+                {t('home.startScanning')}
               </button>
             </div>
           )}
