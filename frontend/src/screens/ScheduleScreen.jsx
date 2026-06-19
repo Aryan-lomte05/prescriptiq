@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Check, Bell, Settings, RefreshCw, Flame, Phone } from 'lucide-react';
+import { ChevronLeft, ChevronDown, Check, Bell, Settings, RefreshCw, Flame, Phone } from 'lucide-react';
 import gsap from 'gsap';
 import { get, set } from 'idb-keyval';
 import { useAppState } from '../hooks/useAppState';
@@ -8,6 +8,8 @@ import { db } from '../lib/db';
 import { calculateStreak, getStreakLabel } from '../lib/schedule/streak';
 import { wireScheduleEntryNotifications, requestNotificationPermission } from '../lib/notifications/push';
 import { calculateAdherenceState } from '../lib/adherence';
+import { useTranslation } from '../lib/i18n';
+import { CalendarPickerBottomSheet } from '../components/ui/CalendarPickerBottomSheet';
 import './ScheduleScreen.css';
 
 const TIME_LABELS = {
@@ -21,11 +23,19 @@ const TIME_LABELS = {
 const TIME_ORDER = ['morning', 'afternoon', 'evening', 'bedtime', 'night', 'as_needed'];
 const TAKEN_KEY = 'prescriptiq_taken_doses';
 
-// Dynamic date generation is now handled inside the component with useMemo.
+const SLOT_HOURS = {
+  morning: 9,
+  afternoon: 13,
+  evening: 20,
+  bedtime: 22,
+  night: 22,
+  as_needed: 0,
+};
 
 export const ScheduleScreen = () => {
   const navigate = useNavigate();
   const { schedule, setSchedule } = useAppState();
+  const { lang, t } = useTranslation();
 
   const [selectedDay, setSelectedDay] = useState(new Date().toISOString().split('T')[0]);
   const [takenIds, setTakenIds] = useState([]);
@@ -34,22 +44,30 @@ export const ScheduleScreen = () => {
   const [refillAlertEnabled, setRefillAlertEnabled] = useState(true);
   const [snoozeOption, setSnoozeOption] = useState('15');
   const [streak, setStreak] = useState(0);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const todayRef = useRef(null);
+  const dayRefs = useRef({});
   const scrollContainerRef = useRef(null);
 
-  const calendarDays = useMemo(() => {
-    const days = [];
+  // Generate a rolling window of dates spanning 90 days before today and 365 days forward, with month dividers
+  const calendarDaysAndMarkers = useMemo(() => {
+    const items = [];
     const today = new Date();
-    for (let i = -30; i <= 60; i++) {
+    const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
+    let prevMonthYear = null;
+
+    for (let i = -90; i <= 365; i++) {
       const d = new Date(today);
       d.setDate(today.getDate() + i);
-      const isoString = d.toISOString().split('T')[0];
-      const weekday = d.toLocaleDateString('en-US', { weekday: 'short' });
+      const isoString = d.toLocaleDateString('en-CA'); // standard YYYY-MM-DD
+      const weekday = d.toLocaleDateString(localeStr, { weekday: 'short' });
       const dayNum = d.getDate();
-      const monthYear = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-      days.push({
+      const monthYear = d.toLocaleDateString(localeStr, { month: 'long', year: 'numeric' });
+      const monthShortYear = d.toLocaleDateString(localeStr, { month: 'short', year: 'numeric' });
+
+      const dayObj = {
         isoDate: isoString,
         weekday,
         dayNum,
@@ -57,25 +75,39 @@ export const ScheduleScreen = () => {
         isToday: isoString === todayStr,
         isPast: isoString < todayStr,
         isFuture: isoString > todayStr
-      });
+      };
+
+      if (prevMonthYear && prevMonthYear !== monthYear) {
+        items.push({
+          isMonthMarker: true,
+          label: monthShortYear,
+          key: `marker-${isoString}`
+        });
+      }
+      prevMonthYear = monthYear;
+      items.push(dayObj);
     }
-    return days;
-  }, [todayStr]);
+    return items;
+  }, [todayStr, lang]);
 
   const selectedDayData = useMemo(() => {
-    return calendarDays.find(d => d.isoDate === selectedDay) || {
+    const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
+    const found = calendarDaysAndMarkers.find(d => !d.isMonthMarker && d.isoDate === selectedDay);
+    return found || {
       isoDate: selectedDay,
-      monthYear: new Date(selectedDay).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+      monthYear: new Date(selectedDay).toLocaleDateString(localeStr, { month: 'long', year: 'numeric' })
     };
-  }, [selectedDay, calendarDays]);
+  }, [selectedDay, calendarDaysAndMarkers, lang]);
 
   const dayStates = useMemo(() => {
     const states = {};
-    calendarDays.forEach(day => {
-      states[day.isoDate] = calculateAdherenceState(day.isoDate, schedule, takenIds);
+    calendarDaysAndMarkers.forEach(day => {
+      if (!day.isMonthMarker) {
+        states[day.isoDate] = calculateAdherenceState(day.isoDate, schedule, takenIds);
+      }
     });
     return states;
-  }, [calendarDays, schedule, takenIds]);
+  }, [calendarDaysAndMarkers, schedule, takenIds]);
 
   const statusSubtitle = useMemo(() => {
     const state = dayStates[selectedDay];
@@ -98,16 +130,17 @@ export const ScheduleScreen = () => {
     load();
   }, [schedule]);
 
-  // Scroll to today on initial mount
+  // Scroll to selected day/today on mount & selection changes
   useEffect(() => {
-    if (todayRef.current) {
-      todayRef.current.scrollIntoView({
-        behavior: 'auto',
+    const target = selectedDay && dayRefs.current[selectedDay] ? dayRefs.current[selectedDay] : todayRef.current;
+    if (target) {
+      target.scrollIntoView({
+        behavior: 'instant',
         block: 'nearest',
         inline: 'center'
       });
     }
-  }, []);
+  }, [selectedDay]);
 
   const daySchedule = useMemo(() => {
     return schedule.filter(s => {
@@ -126,7 +159,18 @@ export const ScheduleScreen = () => {
     return groups;
   }, [daySchedule]);
 
+  const isDoseLocked = (dose, dateStr) => {
+    if (dateStr !== todayStr) return true;
+    const slot = dose.time_of_day || 'morning';
+    const scheduledHour = SLOT_HOURS[slot] || 0;
+    const now = new Date();
+    const currentHour = now.getHours();
+    return currentHour < scheduledHour;
+  };
+
   const handleToggle = async (dose, event) => {
+    if (isDoseLocked(dose, selectedDay)) return;
+
     const id = `${dose.medicine_name}-${dose.time_of_day}-${selectedDay}`;
     if (takenIds.includes(id)) return;
 
@@ -186,9 +230,14 @@ export const ScheduleScreen = () => {
         {/* Header Info Area */}
         <div className="calendar-header-row">
           <div className="calendar-meta-info">
-            <span className="calendar-month-year font-display">
-              {selectedDayData.monthYear}
-            </span>
+            <button 
+              className="calendar-month-year-btn font-display" 
+              onClick={() => setPickerOpen(true)}
+              aria-label="Open calendar picker"
+            >
+              <span>{selectedDayData.monthYear}</span>
+              <ChevronDown size={16} className="chevron-icon" />
+            </button>
             <span className="calendar-status-subtitle">
               {statusSubtitle}
             </span>
@@ -197,9 +246,17 @@ export const ScheduleScreen = () => {
 
         {/* Horizontal Scroll Track */}
         <div className="calendar-scroll-track" ref={scrollContainerRef} role="tablist" aria-label="Select day">
-          {calendarDays.map((day) => {
-            const state = dayStates[day.isoDate];
-            const isSelected = selectedDay === day.isoDate;
+          {calendarDaysAndMarkers.map((item) => {
+            if (item.isMonthMarker) {
+              return (
+                <div key={item.key} className="calendar-month-marker">
+                  {item.label}
+                </div>
+              );
+            }
+
+            const state = dayStates[item.isoDate];
+            const isSelected = selectedDay === item.isoDate;
             
             let stateClass = 'state-pending';
             let titleText = 'Doses pending';
@@ -217,19 +274,22 @@ export const ScheduleScreen = () => {
 
             return (
               <div
-                key={day.isoDate}
-                ref={day.isToday ? todayRef : null}
-                className={`calendar-day-cell ${isSelected ? 'is-selected' : ''} ${day.isToday ? 'is-today' : ''} ${day.isFuture ? 'is-future' : ''} ${day.isPast ? 'is-past' : ''}`}
-                onClick={() => setSelectedDay(day.isoDate)}
+                key={item.isoDate}
+                ref={el => {
+                  if (item.isToday) todayRef.current = el;
+                  dayRefs.current[item.isoDate] = el;
+                }}
+                className={`calendar-day-cell ${isSelected ? 'is-selected' : ''} ${item.isToday ? 'is-today' : ''} ${item.isFuture ? 'is-future' : ''} ${item.isPast ? 'is-past' : ''}`}
+                onClick={() => setSelectedDay(item.isoDate)}
                 role="tab"
                 aria-selected={isSelected}
-                aria-label={`${day.weekday} ${day.dayNum}${day.isToday ? ' (today)' : ''}, ${titleText}`}
-                title={`${day.weekday} ${day.dayNum} - ${titleText}`}
+                aria-label={`${item.weekday} ${item.dayNum}${item.isToday ? ' (today)' : ''}, ${titleText}`}
+                title={`${item.weekday} ${item.dayNum} - ${titleText}`}
                 tabIndex={0}
-                onKeyDown={e => e.key === 'Enter' && setSelectedDay(day.isoDate)}
+                onKeyDown={e => e.key === 'Enter' && setSelectedDay(item.isoDate)}
               >
-                <span className="cell-weekday">{day.weekday}</span>
-                <span className="cell-day-num">{day.dayNum}</span>
+                <span className="cell-weekday">{item.weekday}</span>
+                <span className="cell-day-num">{item.dayNum}</span>
                 <span className={`cell-status-dot ${stateClass}`} />
               </div>
             );
@@ -255,15 +315,16 @@ export const ScheduleScreen = () => {
               <p className="time-group-label">{TIME_LABELS[slot] || slot}</p>
               {grouped[slot].map((dose, i) => {
                 const taken = isTaken(dose);
+                const locked = isDoseLocked(dose, selectedDay);
                 return (
                   <div key={i} className={`dose-row ${taken ? 'taken' : ''}`}>
                     <div
-                      className={`dose-circle ${taken ? 'taken' : ''}`}
-                      onClick={e => !taken && handleToggle(dose, e)}
+                      className={`dose-circle ${taken ? 'taken' : ''} ${locked && !taken ? 'locked' : ''}`}
+                      onClick={e => !taken && !locked && handleToggle(dose, e)}
                       role="button"
                       aria-label={taken ? `${dose.medicine_name} taken` : `Mark ${dose.medicine_name} as taken`}
-                      tabIndex={taken ? -1 : 0}
-                      onKeyDown={e => !taken && e.key === 'Enter' && handleToggle(dose, e)}
+                      tabIndex={taken || locked ? -1 : 0}
+                      onKeyDown={e => !taken && !locked && e.key === 'Enter' && handleToggle(dose, e)}
                     >
                       {taken && <Check size={14} color="#fff" strokeWidth={3} />}
                     </div>
@@ -396,6 +457,14 @@ export const ScheduleScreen = () => {
           </div>
         </>
       )}
+
+      <CalendarPickerBottomSheet
+        isOpen={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        selectedDate={selectedDay}
+        onDateSelect={(date) => setSelectedDay(date)}
+        lang={lang}
+      />
     </div>
   );
 };

@@ -160,25 +160,28 @@ export const MainLayout = () => {
         <Outlet />
       </main>
       <nav className="bottom-nav" role="navigation" aria-label="Main navigation">
-        {NAV_ITEMS.filter(item => !item.isPrimary).map(item => {
-          const Icon = item.icon;
-          const isActive = location.pathname === item.path;
-          return (
-            <button
-              key={item.id}
-              className={`nav-item${isActive ? ' nav-item--active' : ''}`}
-              onClick={() => navigate(item.path)}
-              aria-label={t(`nav.${item.id}`)}
-            >
-              <Icon 
-                size={22} 
-                strokeWidth={isActive ? 2.5 : 1.75} 
-                fill={item.id === 'kendras' ? 'currentColor' : 'none'} 
-              />
-              <span className="nav-label">{t(`nav.${item.id}`)}</span>
-            </button>
-          );
-        })}
+        <div className="nav-group nav-group--left">
+          {NAV_ITEMS.filter(item => ['home', 'history', 'kendras'].includes(item.id)).map(item => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
+            return (
+              <button
+                key={item.id}
+                className={`nav-item${isActive ? ' nav-item--active' : ''}`}
+                onClick={() => navigate(item.path)}
+                aria-label={t(`nav.${item.id}`)}
+              >
+                <Icon 
+                  size={22} 
+                  strokeWidth={isActive ? 2.5 : 1.75} 
+                  fill={item.id === 'kendras' ? 'currentColor' : 'none'} 
+                />
+                <span className="nav-label">{t(`nav.${item.id}`)}</span>
+              </button>
+            );
+          })}
+        </div>
+
         {NAV_ITEMS.filter(item => item.isPrimary).map(item => {
           const Icon = item.icon;
           return (
@@ -194,6 +197,28 @@ export const MainLayout = () => {
             </button>
           );
         })}
+
+        <div className="nav-group nav-group--right">
+          {NAV_ITEMS.filter(item => ['schedule', 'export', 'profile'].includes(item.id)).map(item => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
+            return (
+              <button
+                key={item.id}
+                className={`nav-item${isActive ? ' nav-item--active' : ''}`}
+                onClick={() => navigate(item.path)}
+                aria-label={t(`nav.${item.id}`)}
+              >
+                <Icon 
+                  size={22} 
+                  strokeWidth={isActive ? 2.5 : 1.75} 
+                  fill={item.id === 'kendras' ? 'currentColor' : 'none'} 
+                />
+                <span className="nav-label">{t(`nav.${item.id}`)}</span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );

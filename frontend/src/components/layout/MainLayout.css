@@ -17,7 +17,6 @@
 .bottom-nav {
   display: flex;
   align-items: center;
-  justify-content: space-around;
   height: 68px;
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--color-surface);
@@ -25,6 +24,14 @@
   flex-shrink: 0;
   position: relative;
   z-index: 20;
+}
+
+.nav-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  height: 100%;
 }
 
 .nav-item {
@@ -66,7 +73,7 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: -14px;
+  bottom: calc(100% - 28px);
   background: none;
   border: none;
   cursor: pointer;

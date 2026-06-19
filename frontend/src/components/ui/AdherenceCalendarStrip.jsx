@@ -3,6 +3,7 @@ import { ChevronDown, Check, Flame, Calendar as CalendarIcon } from 'lucide-reac
 import * as idb from 'idb-keyval';
 import { calculateAdherenceState, calculateStreak } from '../../lib/adherence';
 import { useTranslation } from '../../lib/i18n';
+import { CalendarPickerBottomSheet } from './CalendarPickerBottomSheet';
 import './AdherenceCalendarStrip.css';
 
 export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedDay: selectedDayProp, onDayChange }) => {
@@ -15,8 +16,11 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
     else setSelectedDayInternal(date);
   };
   const [takenIds, setTakenIds] = useState([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const todayRef = useRef(null);
+  const dayRefs = useRef({});
   const scrollContainerRef = useRef(null);
   const { t, lang } = useTranslation();
 
@@ -46,59 +50,76 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
     }
   };
 
-  // Generate a rolling window of 22 days: 14 days in past, today, 7 days in future
-  const calendarDays = useMemo(() => {
-    const days = [];
+  // Generate a rolling window of dates spanning 90 days before today and 365 days forward, with month dividers
+  const calendarDaysAndMarkers = useMemo(() => {
+    const items = [];
     const today = new Date();
     const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
-    for (let i = -14; i <= 7; i++) {
+    let prevMonthYear = null;
+
+    for (let i = -90; i <= 365; i++) {
       const d = new Date(today);
       d.setDate(today.getDate() + i);
-      const isoString = d.toISOString().split('T')[0];
+      const isoString = d.toLocaleDateString('en-CA'); // standard YYYY-MM-DD
       const weekday = d.toLocaleDateString(localeStr, { weekday: 'short' });
       const dayNum = d.getDate();
       const monthYear = d.toLocaleDateString(localeStr, { month: 'long', year: 'numeric' });
-      days.currentMonthYear = monthYear;
-      days.push({
+      const monthShortYear = d.toLocaleDateString(localeStr, { month: 'short', year: 'numeric' });
+
+      const dayObj = {
         isoDate: isoString,
         weekday,
         dayNum,
         monthYear,
         isToday: isoString === todayStr,
         isFuture: isoString > todayStr
-      });
+      };
+
+      if (prevMonthYear && prevMonthYear !== monthYear) {
+        items.push({
+          isMonthMarker: true,
+          label: monthShortYear,
+          key: `marker-${isoString}`
+        });
+      }
+      prevMonthYear = monthYear;
+      items.push(dayObj);
     }
-    return days;
+    return items;
   }, [todayStr, lang]);
 
   // Current selected day metadata
   const selectedDayData = useMemo(() => {
     const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
-    return calendarDays.find(d => d.isoDate === selectedDay) || {
+    const found = calendarDaysAndMarkers.find(d => !d.isMonthMarker && d.isoDate === selectedDay);
+    return found || {
       isoDate: selectedDay,
       monthYear: new Date(selectedDay).toLocaleDateString(localeStr, { month: 'long', year: 'numeric' })
     };
-  }, [selectedDay, calendarDays, lang]);
+  }, [selectedDay, calendarDaysAndMarkers, lang]);
 
-  // Scroll to today on initial mount
+  // Scroll to selected day/today on mount & selection changes
   useEffect(() => {
-    if (todayRef.current) {
-      todayRef.current.scrollIntoView({
-        behavior: 'auto',
+    const target = selectedDay && dayRefs.current[selectedDay] ? dayRefs.current[selectedDay] : todayRef.current;
+    if (target) {
+      target.scrollIntoView({
+        behavior: 'instant',
         block: 'nearest',
         inline: 'center'
       });
     }
-  }, []);
+  }, [selectedDay]);
 
   // Compute adherence state for each day in the strip
   const dayStates = useMemo(() => {
     const states = {};
-    calendarDays.forEach(day => {
-      states[day.isoDate] = calculateAdherenceState(day.isoDate, schedule, takenIds);
+    calendarDaysAndMarkers.forEach(item => {
+      if (!item.isMonthMarker) {
+        states[item.isoDate] = calculateAdherenceState(item.isoDate, schedule, takenIds);
+      }
     });
     return states;
-  }, [calendarDays, schedule, takenIds]);
+  }, [calendarDaysAndMarkers, schedule, takenIds]);
 
   // Compute current streak using the shared utility
   const currentStreak = useMemo(() => {
@@ -166,9 +187,14 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
       {/* Header Info Area */}
       <div className="calendar-header-row">
         <div className="calendar-meta-info">
-          <span className="calendar-month-year font-display">
-            {selectedDayData.monthYear}
-          </span>
+          <button 
+            className="calendar-month-year-btn font-display" 
+            onClick={() => setPickerOpen(true)}
+            aria-label="Open calendar picker"
+          >
+            <span>{selectedDayData.monthYear}</span>
+            <ChevronDown size={16} className="chevron-icon" />
+          </button>
           <span className="calendar-status-subtitle">
             {statusSubtitle}
           </span>
@@ -182,9 +208,17 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
 
       {/* Horizontal Scroll Track */}
       <div className="calendar-scroll-track" ref={scrollContainerRef}>
-        {calendarDays.map((day) => {
-          const state = dayStates[day.isoDate];
-          const isSelected = selectedDay === day.isoDate;
+        {calendarDaysAndMarkers.map((item) => {
+          if (item.isMonthMarker) {
+            return (
+              <div key={item.key} className="calendar-month-marker">
+                {item.label}
+              </div>
+            );
+          }
+
+          const state = dayStates[item.isoDate];
+          const isSelected = selectedDay === item.isoDate;
           
           let stateClass = 'state-pending'; // State 3
           let titleText = t('calendar.dosesPendingLabel');
@@ -193,8 +227,8 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
             stateClass = 'state-adherent'; // State 1: Solid teal
             titleText = t('calendar.allCompletedLabel');
           } else if (state === 'overdue') {
-            stateClass = 'state-overdue'; // State 2: Hollow amber outline (Correction #1)
-            titleText = t('calendar.notMarkedLabel'); // Correction #2: Neutral copy
+            stateClass = 'state-overdue'; // State 2: Hollow amber outline
+            titleText = t('calendar.notMarkedLabel');
           } else if (state === 'empty') {
             stateClass = 'state-empty'; // State 3 variant: Hollow grey, no doses
             titleText = t('calendar.noScheduledLabel');
@@ -202,17 +236,20 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
 
           return (
             <div
-              key={day.isoDate}
-              ref={day.isToday ? todayRef : null}
-              className={`calendar-day-cell ${isSelected ? 'is-selected' : ''} ${day.isToday ? 'is-today' : ''} ${day.isFuture ? 'is-future' : ''}`}
-              onClick={() => handleDaySelect(day)}
+              key={item.isoDate}
+              ref={el => {
+                if (item.isToday) todayRef.current = el;
+                dayRefs.current[item.isoDate] = el;
+              }}
+              className={`calendar-day-cell ${isSelected ? 'is-selected' : ''} ${item.isToday ? 'is-today' : ''} ${item.isFuture ? 'is-future' : ''}`}
+              onClick={() => handleDaySelect(item)}
               role="button"
               tabIndex={0}
-              aria-label={`${day.weekday} ${day.dayNum}, ${titleText}`}
-              title={`${day.weekday} ${day.dayNum} - ${titleText}`}
+              aria-label={`${item.weekday} ${item.dayNum}, ${titleText}`}
+              title={`${item.weekday} ${item.dayNum} - ${titleText}`}
             >
-              <span className="cell-weekday">{day.weekday}</span>
-              <span className="cell-day-num">{day.dayNum}</span>
+              <span className="cell-weekday">{item.weekday}</span>
+              <span className="cell-day-num">{item.dayNum}</span>
               <span className={`cell-status-dot ${stateClass}`} />
             </div>
           );
@@ -256,6 +293,14 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
         }
         return null;
       })()}
+
+      <CalendarPickerBottomSheet
+        isOpen={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        selectedDate={selectedDay}
+        onDateSelect={(date) => setSelectedDay(date)}
+        lang={lang}
+      />
     </div>
   );
 };
