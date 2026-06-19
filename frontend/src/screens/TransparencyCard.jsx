@@ -243,8 +243,8 @@ export const TransparencyCard = () => {
       a.download = `PrescriptIQ_Card_${date}.pdf`;
       document.body.appendChild(a);
       a.click();
-      window.URL.revokeObjectURL(url);
       a.remove();
+      window.URL.revokeObjectURL(url);
     } catch (err) {
       alert(t('card.downloadError') + err.message);
     }
@@ -268,8 +268,8 @@ export const TransparencyCard = () => {
         a.download = `PrescriptIQ_Card_${date}.png`;
         document.body.appendChild(a);
         a.click();
-        window.URL.revokeObjectURL(url);
         a.remove();
+        window.URL.revokeObjectURL(url);
       }
     } catch (err) {
       alert(t('card.shareError') + err.message);

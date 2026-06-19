@@ -26,8 +26,8 @@ export const ExportScreen = () => {
       a.download = `PrescriptIQ_History_${date}.pdf`;
       document.body.appendChild(a);
       a.click();
-      window.URL.revokeObjectURL(url);
       a.remove();
+      window.URL.revokeObjectURL(url);
       
       setToast({ show: true, message: 'PDF downloaded successfully.' });
       setTimeout(() => {
