@@ -1,0 +1,75 @@
+{
+  "prescription_id": "DEMO-002",
+  "demo_label": "Chronic Hypertension",
+  "date": "2026-06-15",
+  "symptoms": ["high blood pressure", "fatigue"],
+  "symptom_clusters": ["hypertension"],
+  "medicines": [
+    {
+      "brand_name": "Amlokind 5",
+      "resolved_composition": [{"salt": "Amlodipine", "strength": "5mg"}],
+      "form": "tablet",
+      "frequency": "OD",
+      "duration_days": 30,
+      "food_instruction": "After food",
+      "branded_price_per_strip": 45.00,
+      "nppa_ceiling_per_unit": 1.80,
+      "ja_equivalent": "Amlodipine Tablet IP 5mg",
+      "ja_price_per_strip": 6.00,
+      "ja_drug_code": "PMBJP-0011",
+      "symptom_frequency_score": 88,
+      "allergy_flag": false
+    },
+    {
+      "brand_name": "Atorva 20",
+      "resolved_composition": [{"salt": "Atorvastatin", "strength": "20mg"}],
+      "form": "tablet",
+      "frequency": "OD",
+      "duration_days": 30,
+      "food_instruction": "At night",
+      "branded_price_per_strip": 160.00,
+      "nppa_ceiling_per_unit": 5.50,
+      "ja_equivalent": "Atorvastatin Tablet IP 20mg",
+      "ja_price_per_strip": 22.00,
+      "ja_drug_code": "PMBJP-0014",
+      "symptom_frequency_score": 68,
+      "allergy_flag": false
+    },
+    {
+      "brand_name": "Metolar 50",
+      "resolved_composition": [{"salt": "Metoprolol", "strength": "50mg"}],
+      "form": "tablet",
+      "frequency": "OD",
+      "duration_days": 30,
+      "food_instruction": "After food",
+      "branded_price_per_strip": 95.00,
+      "nppa_ceiling_per_unit": 4.20,
+      "ja_equivalent": "Metoprolol Tablet IP 50mg",
+      "ja_price_per_strip": 14.50,
+      "ja_drug_code": "PMBJP-0018",
+      "symptom_frequency_score": 75,
+      "allergy_flag": true,
+      "allergy_alert": {
+        "composition": "Metoprolol",
+        "declared_sensitivity": "beta-blockers",
+        "alert_text": "Contains Metoprolol which overlaps with your declared profile for beta-blockers.",
+        "resolution": "Mention this to your pharmacist or at your next consultation."
+      }
+    }
+  ],
+  "cost_summary": {
+    "branded_course_total": 600.00,
+    "generic_course_total": 127.50,
+    "savings_course": 472.50,
+    "savings_30_days": 472.50,
+    "savings_90_days": 1417.50,
+    "savings_180_days": 2835.00,
+    "real_world_equivalent": "≈ 6 months of LPG cylinder refills"
+  },
+  "data_source_metadata": {
+    "medicines": "Indian Medicine Dataset v2.1",
+    "nppa": "NPPA IPDMS Schedule-I March 2025",
+    "jan_aushadhi": "PMBJP Catalog 2025",
+    "bodhi": "BODHI Ontology 2026"
+  }
+}

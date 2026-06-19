@@ -1,0 +1,69 @@
+{
+  "prescription_id": "DEMO-003",
+  "demo_label": "Type 2 Diabetes Management",
+  "date": "2026-06-15",
+  "symptoms": ["high blood sugar", "acid reflux"],
+  "symptom_clusters": ["type 2 diabetes"],
+  "medicines": [
+    {
+      "brand_name": "Glycomet 500",
+      "resolved_composition": [{"salt": "Metformin", "strength": "500mg"}],
+      "form": "tablet",
+      "frequency": "BD",
+      "duration_days": 90,
+      "food_instruction": "After food",
+      "branded_price_per_strip": 35.00,
+      "nppa_ceiling_per_unit": 3.50,
+      "ja_equivalent": "Metformin Tablet IP 500mg",
+      "ja_price_per_strip": 8.00,
+      "ja_drug_code": "PMBJP-0007",
+      "symptom_frequency_score": 92,
+      "allergy_flag": false
+    },
+    {
+      "brand_name": "Amaryl 2",
+      "resolved_composition": [{"salt": "Glimepiride", "strength": "2mg"}],
+      "form": "tablet",
+      "frequency": "OD",
+      "duration_days": 90,
+      "food_instruction": "After food",
+      "branded_price_per_strip": 65.00,
+      "nppa_ceiling_per_unit": 6.20,
+      "ja_equivalent": "Glimepiride Tablet IP 2mg",
+      "ja_price_per_strip": 12.00,
+      "ja_drug_code": "PMBJP-0010",
+      "symptom_frequency_score": 78,
+      "allergy_flag": false
+    },
+    {
+      "brand_name": "Pan 40",
+      "resolved_composition": [{"salt": "Pantoprazole", "strength": "40mg"}],
+      "form": "tablet",
+      "frequency": "OD",
+      "duration_days": 90,
+      "food_instruction": "Before breakfast",
+      "branded_price_per_strip": 97.50,
+      "nppa_ceiling_per_unit": 5.80,
+      "ja_equivalent": "Pantoprazole Tablet IP 40mg",
+      "ja_price_per_strip": 14.00,
+      "ja_drug_code": "PMBJP-0015",
+      "symptom_frequency_score": 45,
+      "allergy_flag": false
+    }
+  ],
+  "cost_summary": {
+    "branded_course_total": 1800.00,
+    "generic_course_total": 378.00,
+    "savings_course": 1422.00,
+    "savings_30_days": 474.00,
+    "savings_90_days": 1422.00,
+    "savings_180_days": 2844.00,
+    "real_world_equivalent": "≈ 1 term of school tuition fees"
+  },
+  "data_source_metadata": {
+    "medicines": "Indian Medicine Dataset v2.1",
+    "nppa": "NPPA IPDMS Schedule-I March 2025",
+    "jan_aushadhi": "PMBJP Catalog 2025",
+    "bodhi": "BODHI Ontology 2026"
+  }
+}
