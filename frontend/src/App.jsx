@@ -17,7 +17,8 @@ import {
   CostDashboard,
   HistoryScreen,
   ScheduleScreen,
-  ProfileVault
+  ProfileVault,
+  CaretakerAccess
 } from './screens';
 
 function App() {
@@ -59,6 +60,7 @@ function App() {
             <Route path="/history" element={<HistoryScreen />} />
             <Route path="/schedule" element={<ScheduleScreen />} />
             <Route path="/profile" element={<ProfileVault />} />
+            <Route path="/profile/caretaker" element={<CaretakerAccess />} />
           </Route>
         </Routes>
         <InstallBanner />

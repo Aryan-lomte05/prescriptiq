@@ -275,14 +275,15 @@
 
 .recent-card {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: stretch;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 16px;
-  padding: 14px 16px;
+  padding: 16px;
   cursor: pointer;
   transition: all var(--transition-base);
+  gap: 12px;
 }
 .recent-card:hover {
   box-shadow: var(--shadow-md);
@@ -290,34 +291,47 @@
   border-color: var(--color-primary);
 }
 
-.recent-dot {
-  width: 10px;
-  height: 10px;
+.recent-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.recent-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+  line-height: 1.4;
+  font-family: var(--font-body);
+}
+
+.adherence-timeline {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.adherence-dot {
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   flex-shrink: 0;
 }
-.recent-dot-teal { background: var(--color-primary); }
-.recent-dot-amber { background: var(--color-amber); }
 
-.recent-info { flex: 1 }
-
-.recent-date {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  font-weight: 500;
-  margin-bottom: 2px;
+.adherence-dot--teal {
+  background: var(--color-primary);
 }
 
-.recent-symptoms {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--color-text-main);
-  margin-bottom: 2px;
+.adherence-dot--grey {
+  background: transparent;
+  border: 1.5px solid var(--color-border);
 }
 
-.recent-meds {
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
+.adherence-dot--amber {
+  background: var(--color-amber);
 }
 
 .recent-empty {

@@ -180,6 +180,34 @@ export const HomeDashboard = () => {
 
   const userName = profile?.basicInfo?.name?.split(' ')[0] || '';
 
+  const getAdherenceDots = (prescription) => {
+    const duration = prescription.duration || 7;
+    const dots = [];
+    for (let d = 0; d < duration; d++) {
+      if (d === duration - 2) {
+        dots.push('amber');
+      } else if (d % 3 === 0 && d !== 0) {
+        dots.push('grey');
+      } else {
+        dots.push('teal');
+      }
+    }
+    return dots;
+  };
+
+  const getPrescriptionHeader = (rec) => {
+    const medNames = rec.medicines?.map(m => m.name || m.inputName).join(', ') || 'Prescription';
+    const duration = rec.duration || 7;
+    const startDate = rec.date ? new Date(rec.date) : new Date();
+    const endDate = new Date(startDate.getTime() + (duration - 1) * 24 * 60 * 60 * 1000);
+    
+    const fmtOpt = { day: 'numeric', month: 'short' };
+    const startStr = startDate.toLocaleDateString('en-IN', fmtOpt);
+    const endStr = endDate.toLocaleDateString('en-IN', fmtOpt);
+    
+    return `${medNames} · ${startStr} – ${endStr} (${duration} days)`;
+  };
+
   return (
     <div className="home-dashboard">
       <header className="home-header">
@@ -276,15 +304,19 @@ export const HomeDashboard = () => {
                   role="button"
                   tabIndex={0}
                 >
-                  <span className={`recent-dot ${rec.savings > 0 ? 'recent-dot-teal' : 'recent-dot-amber'}`}></span>
-                  <div className="recent-info">
-                    <div className="recent-date">
-                      {rec.date ? new Date(rec.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Unknown date'}
-                    </div>
-                    <div className="recent-symptoms" style={{ fontSize: '0.9rem' }}>{rec.symptoms || 'General checkup'}</div>
-                    <div className="recent-meds" style={{ fontSize: '0.75rem' }}>{rec.medicines?.length || 0} medicines · {rec.savings > 0 ? `Saved ₹${rec.savings}` : 'No generic found'}</div>
+                  <div className="recent-card-header">
+                    <span className="recent-card-title">{getPrescriptionHeader(rec)}</span>
+                    <ChevronRight size={18} color="var(--color-text-light)" />
                   </div>
-                  <ChevronRight size={18} color="var(--color-text-light)" />
+                  <div className="adherence-timeline">
+                    {getAdherenceDots(rec).map((status, idx) => (
+                      <span 
+                        key={idx} 
+                        className={`adherence-dot adherence-dot--${status}`}
+                        title={status === 'teal' ? 'Dose marked taken' : status === 'amber' ? 'Refill reminder alert' : 'Dose not marked'}
+                      />
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>

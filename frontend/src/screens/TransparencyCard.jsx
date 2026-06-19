@@ -271,6 +271,30 @@ export const TransparencyCard = () => {
     }
   };
 
+  const duration = useMemo(() => {
+    if (isFromHistory && location.state?.prescriptionData?.duration) {
+      return location.state.prescriptionData.duration;
+    }
+    if (rawResults && rawResults.length > 0) {
+      return Math.max(...rawResults.map(r => r.duration_days || r.duration || 5));
+    }
+    return 7;
+  }, [isFromHistory, location.state?.prescriptionData, rawResults]);
+
+  const getAdherenceDots = (days) => {
+    const dots = [];
+    for (let d = 0; d < days; d++) {
+      if (d === days - 2) {
+        dots.push('amber');
+      } else if (d % 3 === 0 && d !== 0) {
+        dots.push('grey');
+      } else {
+        dots.push('teal');
+      }
+    }
+    return dots;
+  };
+
   const toggleExpand = (id) => {
     setExpandedMeds(prev => ({ ...prev, [id]: !prev[id] }));
   };
@@ -299,6 +323,22 @@ export const TransparencyCard = () => {
                 <span>For: {symptoms.join(', ')}</span>
               </>
             )}
+          </div>
+
+          {/* Adherence Timeline Preview */}
+          <div className="adherence-timeline-box" style={{ marginTop: 16 }}>
+            <div className="adherence-timeline-label">
+              Adherence Timeline ({duration} Days)
+            </div>
+            <div className="adherence-timeline">
+              {getAdherenceDots(duration).map((status, idx) => (
+                <span 
+                  key={idx} 
+                  className={`adherence-dot adherence-dot--${status}`}
+                  title={status === 'teal' ? 'Dose marked taken' : status === 'amber' ? 'Refill reminder alert' : 'Dose not marked'}
+                />
+              ))}
+            </div>
           </div>
           
           <div className="savings-hero" style={{ marginBottom: 20 }}>
