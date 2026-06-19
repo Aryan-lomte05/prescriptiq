@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronLeft, Share2, Download, MapPin, ChevronDown, ChevronUp } from 'lucide-react';
 import gsap from 'gsap';
