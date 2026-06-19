@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './MainLayout.css';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, Laptop, ChevronDown } from 'lucide-react';
+import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, ChevronDown } from 'lucide-react';
 import * as idb from 'idb-keyval';
 import Lenis from 'lenis';
 import { useTranslation } from '../../lib/i18n';
@@ -29,7 +29,7 @@ export const MainLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { lang, setLang } = useTranslation();
-  const [theme, setTheme] = useState('system');
+  const [theme, setTheme] = useState('dark');
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -55,19 +55,10 @@ export const MainLayout = () => {
   }, []);
 
   const cycleTheme = async () => {
-    let nextTheme = 'system';
-    if (theme === 'system') nextTheme = 'light';
-    else if (theme === 'light') nextTheme = 'dark';
-    else if (theme === 'dark') nextTheme = 'system';
-
+    const nextTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(nextTheme);
     await idb.set('prescriptiq_theme_override', nextTheme);
-
-    if (nextTheme === 'system') {
-      document.documentElement.removeAttribute('data-theme');
-    } else {
-      document.documentElement.setAttribute('data-theme', nextTheme);
-    }
+    document.documentElement.setAttribute('data-theme', nextTheme);
   };
 
   const contentRef = useRef(null);
@@ -96,13 +87,7 @@ export const MainLayout = () => {
     };
   }, [location.pathname]);
 
-  const getThemeIcon = () => {
-    switch (theme) {
-      case 'light': return <Sun size={14} />;
-      case 'dark': return <Moon size={14} />;
-      default: return <Laptop size={14} />;
-    }
-  };
+  const getThemeIcon = () => theme === 'light' ? <Sun size={14} /> : <Moon size={14} />;
 
   return (
     <div className="main-layout">
