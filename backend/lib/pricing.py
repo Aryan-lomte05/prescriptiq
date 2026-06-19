@@ -129,7 +129,7 @@ def lookup_nppa_price(
 
         # Salt similarity
         salt_score = fuzz.token_sort_ratio(query_salt, entry_salt)
-        if salt_score < 70:
+        if salt_score < 80:  # Raised from 70 (Bug M fix) — reduces wrong-family ceiling price matches
             continue
 
         # Strength refinement
@@ -149,8 +149,9 @@ def lookup_nppa_price(
 
     if best_match and best_score >= 70:
         cpu = best_match.get("ceiling_price_per_unit")
-        # Estimate per-strip price (assume 10 units if not specified)
-        units = 10
+        # Use units_per_strip from NPPA entry data, fallback to 15 (realistic Indian strip size)
+        # Previously hardcoded to 10 for all drugs — causing wrong cost projections (Bug N fix)
+        units = int(best_match.get("units_per_strip") or 15)
         cps = round(cpu * units, 2) if cpu else None
 
         logger.info(

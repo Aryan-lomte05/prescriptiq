@@ -96,6 +96,21 @@ export const CorrectionScreen = () => {
         duration: m.duration ? `${m.duration} days` : undefined,
         name_for_matching: m.name_for_matching
       }));
+
+      // Preserve dual-OCR consensus state keyed by medicine name
+      // so TransparencyCard can show ✦ Dual-verified / ⚠ Conflict badges
+      const ocrConsensusMap = {};
+      validMeds.forEach(m => {
+        if (m.resolution_state || m._dual) {
+          ocrConsensusMap[m.name] = {
+            resolution_state: m.resolution_state || null,
+            raw_groq: m.raw_groq || null,
+            raw_qwen: m.raw_qwen || null,
+            consensus_score: m.consensus_score || null,
+            disagreement_note: m.disagreement_note || null,
+          };
+        }
+      });
       
       const response = await api.resolveMedicines(resolvePayload, symptoms, pincode, allergyProfile, coords?.lat, coords?.lon);
       
@@ -104,11 +119,13 @@ export const CorrectionScreen = () => {
         state: { 
           symptoms, 
           resolvedResults: response.results,
-          dataSources: response.data_sources
+          dataSources: response.data_sources,
+          ocrConsensusMap  // passes dual-OCR state through to TransparencyCard
         } 
       });
     } catch (err) {
-      setError(t('correction.analyzeError'));
+      console.error("RESOLVE ERROR:", err);
+      setError(err.message || t('correction.analyzeError'));
       setLoading(false);
     }
   };

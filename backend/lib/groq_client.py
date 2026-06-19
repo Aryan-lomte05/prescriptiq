@@ -33,7 +33,10 @@ logger = logging.getLogger("prescriptiq.groq_client")
 # Model identifiers
 # ---------------------------------------------------------------------------
 MODEL_VISION_FAST   = "meta-llama/llama-4-scout-17b-16e-instruct"
-MODEL_VISION_STRONG = "meta-llama/llama-4-scout-17b-16e-instruct"
+# NOTE: Maverick (llama-4-maverick-17b-128e-instruct) requires paid Groq tier access.
+# Switch MODEL_VISION_STRONG to it when your API key has access:
+#   MODEL_VISION_STRONG = "meta-llama/llama-4-maverick-17b-128e-instruct"
+MODEL_VISION_STRONG = "meta-llama/llama-4-scout-17b-16e-instruct"  # Upgrade when Maverick access is granted
 MODEL_SCOUT         = "meta-llama/llama-4-scout-17b-16e-instruct"
 MODEL_WHISPER       = "whisper-large-v3-turbo"
 
@@ -183,7 +186,7 @@ async def call_ocr(image_base64: str, prescription_type: str = "unknown") -> dic
                             {
                                 "type": "image_url",
                                 "image_url": {
-                                    "url": f"data:image/jpeg;base64,{image_base64}"
+                                    "url": f"data:image/png;base64,{image_base64}"  # PNG after preprocessing
                                 }
                             },
                             {
@@ -325,7 +328,7 @@ async def call_ocr_focused(image_base64: str, uncertain_medicines: list[str]) ->
                         {
                             "type": "image_url",
                             "image_url": {
-                                "url": f"data:image/jpeg;base64,{image_base64}"
+                                "url": f"data:image/png;base64,{image_base64}"  # PNG after preprocessing
                             }
                         },
                         {

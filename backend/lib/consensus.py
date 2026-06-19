@@ -69,7 +69,7 @@ def _relaxed_candidates(name: str) -> list[tuple[str, float, int]]:
 
     Returns: [(db_brand_name, score, index), ...]
     """
-    normalized_names, medicines = _build_medicine_name_index()
+    normalized_names, _raw_names, medicines = _build_medicine_name_index()
     norm = normalize_brand_name(name)
     if not norm or len(norm) < 3:
         return []
@@ -98,6 +98,43 @@ def _relaxed_candidates(name: str) -> list[tuple[str, float, int]]:
 
 
 # ---------------------------------------------------------------------------
+# Bridge token plausibility (inlined to avoid circular import with resolver)
+# ---------------------------------------------------------------------------
+def _bridge_token_plausible(input_str: str, db_brand_name: str) -> bool:
+    """
+    Minimal token plausibility check for the bridge gate.
+    Inlined here (not imported from resolver) to avoid circular imports:
+    consensus.py ← resolver.py imports → consensus.py at hot-reload time.
+
+    At least one 4+ char non-formulation token from input_str must appear
+    as a substring of db_brand_name, or be within 1 Levenshtein edit of
+    any 5+ char token in db_brand_name.
+    """
+    SKIP_TOKENS = {"tablet", "capsule", "syrup", "cream", "gel", "injection",
+                   "inj", "tab", "cap", "syp", "oint", "susp"}
+    inp_tokens = [t for t in re.split(r"[\s\-]+", input_str.lower()) if len(t) >= 4]
+    inp_tokens = [t for t in inp_tokens if t not in SKIP_TOKENS]
+    if not inp_tokens:
+        return False
+    db_lower = db_brand_name.lower()
+    db_tokens = [t for t in re.split(r"[\s\-]+", db_lower)
+                 if not re.match(r"^[\d.]+(?:mg|ml|mcg|iu|%)?$", t)]
+    for inp_tok in inp_tokens:
+        for db_tok in db_tokens:
+            if inp_tok in db_tok or db_tok in inp_tok:
+                return True
+            if len(inp_tok) >= 5 and len(db_tok) >= 5:
+                try:
+                    from rapidfuzz.distance import Levenshtein
+                    max_dist = 2 if max(len(inp_tok), len(db_tok)) >= 6 else 1
+                    if Levenshtein.distance(inp_tok, db_tok) <= max_dist:
+                        return True
+                except ImportError:
+                    pass
+    return False
+
+
+# ---------------------------------------------------------------------------
 # Core: phonetic bridge
 # ---------------------------------------------------------------------------
 def _phonetic_bridge(name_a: str, name_b: str) -> str | None:
@@ -108,8 +145,12 @@ def _phonetic_bridge(name_a: str, name_b: str) -> str | None:
     Strategy: take union of top-CANDIDATE_LIMIT candidates for each name,
     find indices that appear in BOTH lists.
     Returns the DB brand_name of the best bridging entry, or None.
+
+    SAFETY: The bridge result is validated through token plausibility before
+    being returned. This prevents Vizylac→Vilact style cross-family bridges
+    where string similarity is coincidental, not pharmacological.
     """
-    _, medicines = _build_medicine_name_index()
+    _norm_names, _raw_names, medicines = _build_medicine_name_index()
 
     cands_a = {idx: score for _, score, idx in _relaxed_candidates(name_a)}
     cands_b = {idx: score for _, score, idx in _relaxed_candidates(name_b)}
@@ -119,19 +160,34 @@ def _phonetic_bridge(name_a: str, name_b: str) -> str | None:
     if not common_idxs:
         return None
 
-    # Score by average + consensus bonus
-    best_score = 0
-    best_idx   = None
+    # Score by average + consensus bonus, sorted descending
+    scored = []
     for idx in common_idxs:
         combined = (cands_a[idx] + cands_b[idx]) / 2.0 + CONSENSUS_BONUS
-        if combined > best_score:
-            best_score = combined
-            best_idx   = idx
+        scored.append((combined, idx))
+    scored.sort(key=lambda x: -x[0])
 
-    if best_score >= CONSENSUS_THRESHOLD and best_idx is not None:
-        return medicines[best_idx].get("brand_name", "")
+    # Iterate candidates in rank order — return first that passes token plausibility
+    for combined_score, idx in scored:
+        if combined_score < CONSENSUS_THRESHOLD:
+            break
+
+        bridge_brand = medicines[idx].get("brand_name", "")
+        if not bridge_brand:
+            continue
+
+        # Gate: at least one input name must be token-plausible against bridge target.
+        # Blocks Vizylac→Vilact. Allows Andil→Andial (shared 'andi' prefix).
+        if _bridge_token_plausible(name_a, bridge_brand) or _bridge_token_plausible(name_b, bridge_brand):
+            logger.debug(f"[Bridge] Token plausibility PASSED: '{name_a}'/'{name_b}' → '{bridge_brand}'")
+            return bridge_brand
+        else:
+            logger.info(
+                f"[Bridge] Token plausibility FAILED: '{name_a}'/'{name_b}' → '{bridge_brand}' "
+                f"— bridge blocked (score={combined_score:.1f})"
+            )
+
     return None
-
 
 # ---------------------------------------------------------------------------
 # Main consensus function
@@ -159,7 +215,7 @@ def build_consensus(
       "frequency":         str | None,
     }
     """
-    _, medicines = _build_medicine_name_index()
+    _norm_names, _raw_names, medicines = _build_medicine_name_index()
     ja_db = _load_jan_aushadhi_db()
 
     def _ja_lookup(comp_str: str) -> dict | None:
@@ -278,7 +334,7 @@ def build_consensus(
                     cands_a = {idx: sc for _, sc, idx in _relaxed_candidates(groq_name)}
                     cands_b = {idx: sc for _, sc, idx in _relaxed_candidates(qwen_name)}
                     # Find the match index
-                    _, bridge_meds = _build_medicine_name_index()
+                    _norm_names_b, _raw_names_b, bridge_meds = _build_medicine_name_index()
                     bridge_idx = next(
                         (i for i, m in enumerate(bridge_meds)
                          if m.get("brand_name") == bridge_match.get("brand_name")),
@@ -385,19 +441,45 @@ def build_consensus(
             "frequency":        groq_med.get("frequency"),
         })
 
-    # ── Step 4: Add unpaired Qwen-only medicines ─────────────────────────────
+    # ── Step 4: Add unpaired Qwen-only medicines ────────────────────────────────────────────
+    # SAFETY: Only append Qwen-only medicines if they resolved to a real DB entry.
+    # An unresolved Qwen-only medicine = likely hallucination (Groq didn't see it).
+    # Also: if Qwen extracted substantially MORE medicines than Groq, it is likely
+    # hallucinating extras — suppress the unpaired pool entirely in that case.
+    groq_count = len(groq_medicines)
+    qwen_extra = len(qwen_pool)
+    # If Qwen has >1 unpaired medicine and extracted more than Groq, be very skeptical
+    hallucination_risk = (qwen_extra > 1 and len(qwen_medicines) > groq_count + 1)
+
     for qm in qwen_pool:
         qwen_name = qm.get("name", "").strip()
         if not qwen_name:
             continue
         qwen_res   = resolve_brand(qwen_name)
         qwen_match = qwen_res.get("match")
+
+        # Bug F fix: skip unresolved Qwen-only medicines — they are likely hallucinations
+        if not qwen_match:
+            logger.info(
+                f"[Consensus] Dropping unresolved Qwen-only medicine '{qwen_name}' "
+                f"(Groq did not see it — likely hallucination)"
+            )
+            continue
+
+        # Skip if hallucination risk is high (Qwen over-extracted)
+        if hallucination_risk:
+            logger.warning(
+                f"[Consensus] Suppressing Qwen-only '{qwen_name}' — Qwen extracted "
+                f"{len(qwen_medicines)} vs Groq {groq_count} (over-extraction risk)"
+            )
+            continue
+
         comp_str, price_inr, ja = _enrich(qwen_match)
         results.append({
-            "name":             qwen_match.get("brand_name", qwen_name) if qwen_match else qwen_name,
+            "name":             qwen_match.get("brand_name", qwen_name),
             "raw_groq":         None,
             "raw_qwen":         qwen_name,
-            "resolution_state": "model_b_only" if qwen_match else "unresolved",
+            "resolution_state": "model_b_only",
             "consensus_score":  round(qwen_res.get("score", 0.0) * 100, 1),
             "match":            qwen_match,
             "composition_str":  comp_str,
@@ -408,4 +490,30 @@ def build_consensus(
             "frequency":        qm.get("frequency"),
         })
 
-    return results
+    # ── Step 5: Deduplicate by resolved brand name ──────────────────────────────────────────
+    # Groq can extract the same drug name twice from the same prescription line
+    # (e.g. reads "T. Cefixime" and "Cefixime" separately → both → "Cefixime Tablet").
+    # Keep only the highest-confidence entry per resolved brand name.
+    seen_brands: dict[str, int] = {}  # brand_name_lower → index in deduped list
+    deduped: list[dict] = []
+    for entry in results:
+        brand_key = entry.get("name", "").strip().lower()
+        if not brand_key:
+            deduped.append(entry)
+            continue
+        if brand_key not in seen_brands:
+            seen_brands[brand_key] = len(deduped)
+            deduped.append(entry)
+        else:
+            # Keep the entry with the higher consensus_score
+            existing_idx = seen_brands[brand_key]
+            existing = deduped[existing_idx]
+            if entry.get("consensus_score", 0) > existing.get("consensus_score", 0):
+                deduped[existing_idx] = entry
+            logger.info(
+                f"[Consensus] Deduped duplicate '{entry.get('name')}' "
+                f"(states: {existing.get('resolution_state')} vs {entry.get('resolution_state')}) "
+                f"— keeping higher-confidence entry"
+            )
+
+    return deduped
