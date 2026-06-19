@@ -90,6 +90,51 @@ class OCRResponse(BaseModel):
     model_used: str = Field(..., description="Groq model that processed this image")
 
 
+class ConsensedMedicine(BaseModel):
+    """
+    A single medicine entry produced by the dual-model consensus engine.
+    resolution_state drives the UI display:
+      consensus_verified  -> green (both models agree, DB entry confirmed)
+      consensus_bridged   -> green with asterisk (Andial case — bridged via candidate overlap)
+      model_a_only        -> amber (Groq only)
+      model_b_only        -> amber (Qwen only)
+      disagreement        -> amber with conflict badge
+      unresolved          -> red / manual entry required
+    """
+    model_config = ConfigDict(protected_namespaces=())
+    name: str                                   = Field(..., description="Resolved brand name")
+    raw_groq: Optional[str]                     = Field(None, description="Raw OCR read from Groq")
+    raw_qwen: Optional[str]                     = Field(None, description="Raw OCR read from Qwen")
+    resolution_state: str                       = Field(
+        ...,
+        description="consensus_verified|consensus_bridged|model_a_only|model_b_only|disagreement|unresolved"
+    )
+    consensus_score: float                      = Field(default=0.0, ge=0.0, le=110.0)
+    composition: Optional[str]                  = Field(None, description="Salt composition string")
+    price_inr: Optional[float]                  = Field(None, description="Retail price in INR")
+    jan_aushadhi_name: Optional[str]            = Field(None, description="JA generic salt name")
+    jan_aushadhi_price: Optional[float]         = Field(None, description="JA generic price in INR")
+    form: Optional[str]                         = Field(None, description="tablet|syrup|injection|...")
+    strength: Optional[str]                     = None
+    frequency: Optional[str]                    = None
+    disagreement_note: Optional[str]            = Field(
+        None,
+        description="Set when resolution_state=disagreement: 'Groq: X | Qwen: Y'"
+    )
+
+
+class DualOCRResponse(BaseModel):
+    """Response from POST /api/ocr/dual"""
+    model_config = ConfigDict(protected_namespaces=())
+    medicines: List[ConsensedMedicine]
+    prescription_type_detected: str
+    groq_model: str
+    qwen_model: str
+    groq_count: int = Field(..., description="Medicines extracted by Groq")
+    qwen_count: int = Field(..., description="Medicines extracted by Qwen")
+
+
+
 # ---------------------------------------------------------------------------
 # Voice  (/api/voice)
 # ---------------------------------------------------------------------------

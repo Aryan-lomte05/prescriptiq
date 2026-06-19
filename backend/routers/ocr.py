@@ -19,11 +19,14 @@ Model routing:
   handwritten/mixed → llama-4-maverick (higher capacity, 128k context)
   printed/unknown   → llama-4-scout (faster, excellent for clean text)
 """
+import asyncio
 import logging
 from fastapi import APIRouter, HTTPException
 
-from schemas import OCRRequest, OCRResponse, ExtractedMedicine, DiagnosticTest
+from schemas import OCRRequest, OCRResponse, ExtractedMedicine, DiagnosticTest, DualOCRResponse, ConsensedMedicine
 from lib.groq_client import call_ocr, call_ocr_focused
+from lib.qwen_client import call_ocr_qwen
+from lib.consensus import build_consensus
 from lib.ocr_utils import preprocess_image_base64 as _preprocess_image_base64, confidence_reason_from_medicine
 
 logger = logging.getLogger("prescriptiq.ocr")
@@ -149,4 +152,107 @@ async def ocr_prescription(request: OCRRequest):
         overall_confidence=overall_confidence,
         diagnostic_tests=diagnostic_tests,
         model_used=model_used
+    )
+
+
+# ---------------------------------------------------------------------------
+# Dual-OCR endpoint  — POST /api/ocr/dual
+# ---------------------------------------------------------------------------
+
+@router.post("/dual", response_model=DualOCRResponse)
+async def ocr_dual(request: OCRRequest):
+    """
+    POST /api/ocr/dual
+
+    Runs BOTH Groq Llama-4-Scout AND Qwen2.5-VL-72B simultaneously on the
+    same preprocessed image, then pipes both outputs through the consensus
+    engine to produce a merged, field-level verified result.
+
+    Resolution states per medicine:
+      consensus_verified  — both models resolved to same DB entry
+      consensus_bridged   — neither alone passed resolver, but both point
+                            to same DB entry in relaxed candidate lists
+                            (solves the Andial/ANDML/Andil case)
+      model_a_only        — only Groq found a safe match
+      model_b_only        — only Qwen found a safe match
+      disagreement        — both found matches, different entries
+      unresolved          — no model found a safe match
+    """
+    if not request.image_base64:
+        raise HTTPException(status_code=400, detail="image_base64 is required")
+
+    processed_b64 = _preprocess_image_base64(request.image_base64)
+
+    # Run both models in parallel
+    groq_result, qwen_result = await asyncio.gather(
+        call_ocr(processed_b64, request.prescription_type),
+        call_ocr_qwen(processed_b64, request.prescription_type),
+        return_exceptions=True
+    )
+
+    if isinstance(groq_result, Exception):
+        logger.error(f"[OCR/dual] Groq exception: {groq_result}")
+        groq_result = {"error": True, "medicines": [], "code": "GROQ_EXCEPTION"}
+    if isinstance(qwen_result, Exception):
+        logger.error(f"[OCR/dual] Qwen exception: {qwen_result}")
+        qwen_result = {"error": True, "medicines": [], "code": "QWEN_EXCEPTION"}
+
+    groq_meds = groq_result.get("medicines", []) if not groq_result.get("error") else []
+    qwen_meds  = qwen_result.get("medicines", []) if not qwen_result.get("error") else []
+
+    if not groq_meds and not qwen_meds:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": True,
+                "code": "DUAL_OCR_FAILED",
+                "message": "Both OCR models failed or found no medicines.",
+                "groq_error": groq_result.get("code"),
+                "qwen_error": qwen_result.get("code"),
+                "recoverable": True,
+                "fallback_action": "manual_entry"
+            }
+        )
+
+    consensus_list = build_consensus(groq_meds, qwen_meds)
+
+    consensed = []
+    for item in consensus_list:
+        ja = item.get("jan_aushadhi")
+        ja_name  = (ja.get("salt_normalized") or ja.get("salt_name", "")) if ja else None
+        ja_price = float(ja.get("price") or ja.get("mrp") or 0) if ja else None
+
+        consensed.append(ConsensedMedicine(
+            name=item["name"],
+            raw_groq=item.get("raw_groq"),
+            raw_qwen=item.get("raw_qwen"),
+            resolution_state=item["resolution_state"],
+            consensus_score=item.get("consensus_score", 0.0),
+            composition=item.get("composition_str") or None,
+            price_inr=item.get("price_inr"),
+            jan_aushadhi_name=ja_name,
+            jan_aushadhi_price=ja_price,
+            form=item.get("form"),
+            strength=item.get("strength"),
+            frequency=item.get("frequency"),
+            disagreement_note=item.get("disagreement_note"),
+        ))
+
+    logger.info(
+        f"[OCR/dual] Done: {len(consensed)} medicines | "
+        f"verified={sum(1 for c in consensed if 'consensus' in c.resolution_state)} "
+        f"unresolved={sum(1 for c in consensed if c.resolution_state == 'unresolved')}"
+    )
+
+    return DualOCRResponse(
+        medicines=consensed,
+        prescription_type_detected=(
+            groq_result.get("prescription_type")
+            or qwen_result.get("prescription_type")
+            or request.prescription_type
+        ),
+        groq_model=groq_result.get("_model_used", "llama-4-scout"),
+        qwen_model=qwen_result.get("_model_used", "qwen2.5-vl-72b"),
+        groq_count=len(groq_meds),
+        qwen_count=len(qwen_meds),
     )
