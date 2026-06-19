@@ -169,76 +169,95 @@ async def call_ocr(image_base64: str, prescription_type: str = "unknown") -> dic
     model = OCR_MODELS.get(prescription_type, MODEL_SCOUT)
     logger.info(f"[OCR] Using model: {model} for prescription_type={prescription_type}")
 
-    try:
-        client = _get_client()
-        response = client.chat.completions.create(
-            model=model,
-            messages=[
-                {"role": "system", "content": OCR_SYSTEM_PROMPT},
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "image_url",
-                            "image_url": {
-                                "url": f"data:image/jpeg;base64,{image_base64}"
+    MAX_RETRIES = 3
+    for attempt in range(MAX_RETRIES):
+        try:
+            client = _get_client()
+            response = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": OCR_SYSTEM_PROMPT},
+                    {
+                        "role": "user",
+                        "content": [
+                            {
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": f"data:image/jpeg;base64,{image_base64}"
+                                }
+                            },
+                            {
+                                "type": "text",
+                                "text": "Extract all medicines and diagnostic tests from this prescription."
                             }
-                        },
-                        {
-                            "type": "text",
-                            "text": "Extract all medicines and diagnostic tests from this prescription."
-                        }
-                    ]
-                }
-            ],
-            temperature=0.0,  # Zero temperature — deterministic extraction only
-            max_tokens=2048
-        )
+                        ]
+                    }
+                ],
+                temperature=0.0,
+                max_tokens=2048
+            )
 
-        raw_content = response.choices[0].message.content or "{}"
-        
-        # Clean markdown formatting if present
-        cleaned_content = raw_content.strip()
-        if cleaned_content.startswith("```json"):
-            cleaned_content = cleaned_content[7:]
-        elif cleaned_content.startswith("```"):
-            cleaned_content = cleaned_content[3:]
-        if cleaned_content.endswith("```"):
-            cleaned_content = cleaned_content[:-3]
-        cleaned_content = cleaned_content.strip()
-        
-        parsed = json.loads(cleaned_content)
+            raw_content = response.choices[0].message.content or "{}"
 
-        # Normalize — ensure required keys exist
-        parsed.setdefault("medicines", [])
-        parsed.setdefault("diagnostic_tests", [])
-        parsed.setdefault("prescription_type", prescription_type)
-        parsed["_model_used"] = model
+            # Clean markdown formatting if present
+            cleaned_content = raw_content.strip()
+            if cleaned_content.startswith("```json"):
+                cleaned_content = cleaned_content[7:]
+            elif cleaned_content.startswith("```"):
+                cleaned_content = cleaned_content[3:]
+            if cleaned_content.endswith("```"):
+                cleaned_content = cleaned_content[:-3]
+            cleaned_content = cleaned_content.strip()
 
-        # Enrich and normalize medicines
-        parsed["medicines"] = [enrich_medicine(m) for m in parsed["medicines"]]
+            parsed = json.loads(cleaned_content)
 
-        logger.info(f"[OCR] Extracted {len(parsed['medicines'])} medicines")
-        return parsed
+            # Normalize — ensure required keys exist
+            parsed.setdefault("medicines", [])
+            parsed.setdefault("diagnostic_tests", [])
+            parsed.setdefault("prescription_type", prescription_type)
+            parsed["_model_used"] = model
 
-    except json.JSONDecodeError as e:
-        logger.error(f"[OCR] JSON parse error: {e}")
-        return {
-            "error": True,
-            "code": "OCR_PARSE_FAILED",
-            "message": "Could not parse prescription. Please try manual entry.",
-            "recoverable": True,
-            "fallback_action": "manual_entry"
-        }
-    except Exception as e:
-        logger.exception(f"[OCR] Unexpected error: {e}")
-        return {
-            "error": True,
-            "code": "OCR_FAILED",
-            "message": "Prescription scan failed. Please try again or use manual entry.",
-            "recoverable": True,
-            "fallback_action": "manual_entry"
-        }
+            # Enrich and normalize medicines
+            parsed["medicines"] = [enrich_medicine(m) for m in parsed["medicines"]]
+
+            logger.info(f"[OCR] Extracted {len(parsed['medicines'])} medicines")
+            return parsed
+
+        except json.JSONDecodeError as e:
+            logger.error(f"[OCR] JSON parse error (attempt {attempt+1}): {e}")
+            return {
+                "error": True,
+                "code": "OCR_PARSE_FAILED",
+                "message": "Could not parse prescription. Please try manual entry.",
+                "recoverable": True,
+                "fallback_action": "manual_entry"
+            }
+        except Exception as e:
+            err_str = str(e)
+            is_rate_limit = "503" in err_str or "rate_limit" in err_str.lower() or "429" in err_str
+            if is_rate_limit and attempt < MAX_RETRIES - 1:
+                wait = 5 * (2 ** attempt)  # 5s, 10s, 20s
+                logger.warning(f"[OCR] Rate limit (attempt {attempt+1}), retrying in {wait}s...")
+                import time
+                time.sleep(wait)
+                continue
+            logger.exception(f"[OCR] Unexpected error (attempt {attempt+1}): {e}")
+            return {
+                "error": True,
+                "code": "OCR_FAILED",
+                "message": "Prescription scan failed. Please try again or use manual entry.",
+                "recoverable": True,
+                "fallback_action": "manual_entry"
+            }
+
+    return {
+        "error": True,
+        "code": "OCR_FAILED",
+        "message": "Prescription scan failed after retries. Please use manual entry.",
+        "recoverable": True,
+        "fallback_action": "manual_entry"
+    }
+
 
 
 # ---------------------------------------------------------------------------

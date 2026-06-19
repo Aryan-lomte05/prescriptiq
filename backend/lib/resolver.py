@@ -65,6 +65,101 @@ BRAND_SUFFIXES = [
 ]
 
 # ---------------------------------------------------------------------------
+# INN / WHO generic name → Indian common name / salt normalization
+# When a doctor writes the WHO name instead of the brand, map it first
+# so the salt lookup and Jan Aushadhi lookup both work.
+# ---------------------------------------------------------------------------
+INN_TO_CANONICAL = {
+    # Analgesics / Antipyretics
+    "acetaminophen":        "paracetamol",
+    "paracetamol":          "paracetamol",
+    "acetylsalicylic acid": "aspirin",
+    "aspirin":              "aspirin",
+    "ibuprofen":            "ibuprofen",
+    "naproxen":             "naproxen",
+    "diclofenac":           "diclofenac",
+    # Antibiotics
+    "amoxycillin":          "amoxicillin",
+    "amoxicillin":          "amoxicillin",
+    "azithromycin":         "azithromycin",
+    "ciprofloxacin":        "ciprofloxacin",
+    "levofloxacin":         "levofloxacin",
+    "ofloxacin":            "ofloxacin",
+    "metronidazole":        "metronidazole",
+    "doxycycline":          "doxycycline",
+    "cotrimoxazole":        "cotrimoxazole",
+    "trimethoprim":         "trimethoprim",
+    "cetirizine":           "cetirizine",
+    # Cardiac / Antihypertensives
+    "amlodipine":           "amlodipine",
+    "atenolol":             "atenolol",
+    "metoprolol":           "metoprolol",
+    "ramipril":             "ramipril",
+    "telmisartan":          "telmisartan",
+    "enalapril":            "enalapril",
+    "losartan":             "losartan",
+    "clopidogrel":          "clopidogrel",
+    "warfarin":             "warfarin",
+    "digoxin":              "digoxin",
+    "furosemide":           "furosemide",
+    "frusemide":            "furosemide",
+    "hydrochlorothiazide":  "hydrochlorothiazide",
+    "spironolactone":       "spironolactone",
+    "atorvastatin":         "atorvastatin",
+    "rosuvastatin":         "rosuvastatin",
+    "simvastatin":          "simvastatin",
+    # Diabetes
+    "metformin":            "metformin",
+    "glipizide":            "glipizide",
+    "glibenclamide":        "glibenclamide",
+    "glyburide":            "glibenclamide",
+    "glimepiride":          "glimepiride",
+    "insulin":              "insulin",
+    "sitagliptin":          "sitagliptin",
+    "vildagliptin":         "vildagliptin",
+    # GI
+    "omeprazole":           "omeprazole",
+    "pantoprazole":         "pantoprazole",
+    "rabeprazole":          "rabeprazole",
+    "ranitidine":           "ranitidine",
+    "domperidone":          "domperidone",
+    "ondansetron":          "ondansetron",
+    # Vitamins / Supplements
+    "cholecalciferol":      "cholecalciferol",
+    "ergocalciferol":       "ergocalciferol",
+    "methylcobalamin":      "methylcobalamin",
+    "cyanocobalamin":       "cyanocobalamin",
+    "ferrous sulfate":      "ferrous sulphate",
+    "ferrous sulphate":     "ferrous sulphate",
+    "folic acid":           "folic acid",
+    "calcium carbonate":    "calcium carbonate",
+    # Respiratory
+    "salbutamol":           "salbutamol",
+    "albuterol":            "salbutamol",
+    "montelukast":          "montelukast",
+    "theophylline":         "theophylline",
+    "budesonide":           "budesonide",
+    # Steroids / Anti-inflam
+    "prednisolone":         "prednisolone",
+    "dexamethasone":        "dexamethasone",
+    "betamethasone":        "betamethasone",
+    "hydrocortisone":       "hydrocortisone",
+    # Neuro / Psych
+    "alprazolam":           "alprazolam",
+    "clonazepam":           "clonazepam",
+    "diazepam":             "diazepam",
+    "phenobarbitone":       "phenobarbitone",
+    "phenobarbital":        "phenobarbitone",
+    "phenytoin":            "phenytoin",
+    "carbamazepine":        "carbamazepine",
+    "gabapentin":           "gabapentin",
+    "pregabalin":           "pregabalin",
+    "amitriptyline":        "amitriptyline",
+    "sertraline":           "sertraline",
+    "fluoxetine":           "fluoxetine",
+}
+
+# ---------------------------------------------------------------------------
 # Data loaders (cached in-process)
 # ---------------------------------------------------------------------------
 
@@ -201,27 +296,37 @@ def resolve_brand(extracted_name: str) -> dict:
     """
     Resolves an extracted drug name to an Indian Medicine Dataset entry.
 
-    Algorithm:
-    1. Normalize the extracted name (strip suffixes, lowercase)
-    2. Try exact match against normalized brand name index
-    3. Direct Salt Match fallback
-    4. Fuzzy match using RapidFuzz (detecting ambiguous variants)
-    5. Return match + confidence + resolution_state
+    4-layer algorithm:
+    1. INN normalization  — map WHO/US names to Indian equivalents
+    2. Exact match        — against normalized brand name index
+    3. Salt synonym match — from salt_synonyms.json
+    4. Reverse JA-salt    — look up directly in Jan Aushadhi by salt name
+    5. Fuzzy match        — rapidfuzz with plausibility gate
 
     Returns:
         {
           "match": dict | None,
           "score": float,
           "confidence": str,
+          "method": str,
           "normalized_input": str,
-          "resolution_state": "exact_match" | "salt_match" | "variant_ambiguous" | "no_match",
+          "resolution_state": str,
           "suggested_name": str | None
         }
     """
     normalized_names, medicines = _build_medicine_name_index()
     normalized_input = normalize_brand_name(extracted_name)
+
+    # Layer 0: INN / WHO name normalization
+    inn_key = normalized_input.lower().strip()
+    if inn_key in INN_TO_CANONICAL:
+        canonical = INN_TO_CANONICAL[inn_key]
+        logger.info(f"[Resolver] INN normalized: '{extracted_name}' → '{canonical}'")
+        normalized_input = canonical
+
     base_response = {
-        "match": None, "score": 0.0, "confidence": "none", 
+        "match": None, "score": 0.0, "confidence": "none",
+        "method": "unmatched",
         "normalized_input": normalized_input, "resolution_state": "no_match", "suggested_name": None
     }
 
@@ -229,7 +334,7 @@ def resolve_brand(extracted_name: str) -> dict:
         logger.warning("[Resolver] Medicine DB is empty — cannot resolve brand")
         return base_response
 
-    # 1. Exact match
+    # Layer 1: Exact brand match
     for i, n in enumerate(normalized_names):
         if n == normalized_input:
             logger.info(f"[Resolver] Exact match: '{extracted_name}' → '{medicines[i].get('brand_name', '')}'")
@@ -238,14 +343,15 @@ def resolve_brand(extracted_name: str) -> dict:
                 "match": medicines[i],
                 "score": 1.0,
                 "confidence": "high",
+                "method": "exact",
                 "resolution_state": "exact_match"
             }
 
-    # 2. Direct Salt Match
+    # Layer 2: Salt synonym match
     synonyms = _load_salt_synonyms()
     if normalized_input in synonyms:
         mapped_salt = synonyms[normalized_input]
-        logger.info(f"[Resolver] Salt match: '{normalized_input}' -> '{mapped_salt}'")
+        logger.info(f"[Resolver] Salt synonym: '{normalized_input}' → '{mapped_salt}'")
         synthetic_med = {
             "brand_name": mapped_salt.title(),
             "name": mapped_salt.title(),
@@ -256,11 +362,46 @@ def resolve_brand(extracted_name: str) -> dict:
             "match": synthetic_med,
             "score": 0.9,
             "confidence": "medium",
+            "method": "salt_synonym",
             "resolution_state": "salt_match",
             "suggested_name": f"Possible match: {mapped_salt.title()}"
         }
 
-    # 3. Fuzzy match — detect ambiguous variants
+    # Layer 3: Reverse Jan Aushadhi salt lookup
+    # When the drug is written as an INN/generic (Aspirin, Clopidogrel, Metformin)
+    # it won't be in the brand DB, but it IS directly in the JA catalog as a salt.
+    ja_db = _load_jan_aushadhi_db()
+    best_ja_salt_score = 0
+    best_ja_entry = None
+    for entry in ja_db:
+        entry_salt = (entry.get("salt_normalized") or entry.get("salt_name", "")).lower().strip()
+        if not entry_salt:
+            continue
+        score = fuzz.token_sort_ratio(normalized_input, entry_salt)
+        if score > best_ja_salt_score:
+            best_ja_salt_score = score
+            best_ja_entry = entry
+
+    if best_ja_salt_score >= 88 and best_ja_entry:
+        salt_name = (best_ja_entry.get("salt_normalized") or best_ja_entry.get("salt_name", "")).title()
+        logger.info(f"[Resolver] Reverse JA salt match: '{normalized_input}' → '{salt_name}' (score={best_ja_salt_score})")
+        synthetic_med = {
+            "brand_name": salt_name,
+            "name": salt_name,
+            "price_per_strip": None,  # No branded price — it's a generic name
+            "composition": [{"salt": salt_name, "strength": ""}]
+        }
+        return {
+            **base_response,
+            "match": synthetic_med,
+            "score": best_ja_salt_score / 100.0,
+            "confidence": "medium",
+            "method": "salt_direct",
+            "resolution_state": "salt_match",
+            "suggested_name": salt_name
+        }
+
+    # Layer 4: Fuzzy brand match with plausibility gate
     results = process.extract(
         normalized_input,
         normalized_names,
@@ -271,23 +412,23 @@ def resolve_brand(extracted_name: str) -> dict:
 
     if results:
         top_str, top_score, top_idx = results[0]
-        
-        # Check for variant ambiguity: multiple matches within 10 points with different compositions
+
+        # Variant ambiguity check
         ambiguous_candidates = [r for r in results if top_score - r[1] <= 10]
         compositions = {str(medicines[r[2]].get("composition", "")) for r in ambiguous_candidates}
-        
+
         if len(ambiguous_candidates) > 1 and len(compositions) > 1:
-            logger.info(f"[Resolver] Ambiguous variant detected for '{extracted_name}'")
+            logger.info(f"[Resolver] Ambiguous variant for '{extracted_name}'")
             return {
                 **base_response,
                 "match": medicines[top_idx],
                 "score": top_score / 100.0,
                 "confidence": "medium",
+                "method": "fuzzy",
                 "resolution_state": "variant_ambiguous",
-                "suggested_name": f"Ambiguous variant. Did you mean {medicines[top_idx].get('brand_name')} or something else?"
+                "suggested_name": f"Ambiguous. Did you mean {medicines[top_idx].get('brand_name')}?"
             }
 
-        # Plausibility check for the best match
         matched_comp_str = str(medicines[top_idx].get("composition", ""))
         if top_score >= 65 and is_plausible_match(extracted_name, matched_comp_str, top_score):
             confidence = "high" if top_score >= 80 else "medium"
@@ -296,7 +437,8 @@ def resolve_brand(extracted_name: str) -> dict:
                 "match": medicines[top_idx],
                 "score": top_score / 100.0,
                 "confidence": confidence,
-                "resolution_state": "exact_match" # Confident enough to treat as exact
+                "method": "fuzzy",
+                "resolution_state": "exact_match"
             }
 
     return base_response
