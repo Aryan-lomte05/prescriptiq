@@ -1,0 +1,319 @@
+/* HomeDashboard */
+.home-dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-bg);
+}
+
+.home-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 28px 20px 16px;
+  gap: 12px;
+}
+
+.home-greeting {
+  font-size: 2.25rem;
+  line-height: 1.1;
+  color: var(--color-text-main);
+  margin-bottom: 4px;
+}
+
+.home-subtitle {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.lang-select {
+  width: auto;
+  padding: 6px 10px;
+  border-radius: var(--radius-chip);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-main);
+  cursor: pointer;
+}
+
+.profile-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform var(--transition-spring);
+}
+.profile-avatar:hover { transform: scale(1.05); }
+
+/* Dashboard scroll area */
+.dashboard-scroll {
+  flex: 1;
+  padding: 0 20px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Section labels */
+.section-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+/* Next Dose Card */
+.dose-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  position: relative;
+}
+
+.dose-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-primary);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.dose-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.dose-time-badge {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+}
+
+.dose-meal-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2);
+  padding: 3px 10px;
+  border-radius: var(--radius-chip);
+  text-transform: capitalize;
+}
+
+.dose-meds-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.dose-med-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem;
+  color: var(--color-text-main);
+}
+
+.dose-med-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.dose-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.dose-empty {
+  text-align: center;
+  padding: 24px 20px;
+}
+
+/* Savings sparkline card */
+.savings-card {
+  background: var(--color-primary-light);
+  border: 1px solid rgba(1, 105, 111, 0.15);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+.savings-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.savings-info {}
+
+.savings-label {
+  font-size: 0.8125rem;
+  color: var(--color-primary);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.savings-amount {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  color: var(--color-primary);
+  line-height: 1;
+}
+
+.savings-chart-wrap {
+  width: 100px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+/* Scan CTA */
+.scan-cta-card {
+  background: var(--color-primary);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all var(--transition-spring);
+}
+.scan-cta-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(1, 105, 111, 0.4);
+}
+.scan-cta-card:active { transform: scale(0.98); }
+
+.scan-cta-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.scan-cta-text h3 {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.scan-cta-text p {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin: 0;
+}
+
+.scan-cta-arrow {
+  margin-left: auto;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Recent Prescriptions */
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recent-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+.recent-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+  border-color: var(--color-primary);
+}
+
+.recent-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.recent-dot-teal { background: var(--color-primary); }
+.recent-dot-amber { background: var(--color-amber); }
+
+.recent-info { flex: 1 }
+
+.recent-date {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.recent-symptoms {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  margin-bottom: 2px;
+}
+
+.recent-meds {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.recent-empty {
+  text-align: center;
+  padding: 28px 20px;
+  background: var(--color-surface);
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.recent-empty p {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  margin-bottom: 12px;
+}
