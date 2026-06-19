@@ -5,6 +5,7 @@ import { ChevronRight, CheckCircle, XCircle, ScanLine, Pill } from 'lucide-react
 import gsap from 'gsap';
 import { useAppState } from '../hooks/useAppState';
 import { useTranslation } from '../lib/i18n';
+import { AdherenceCalendarStrip } from '../components/ui/AdherenceCalendarStrip';
 import './HomeDashboard.css';
 
 export const HomeDashboard = () => {
@@ -17,6 +18,17 @@ export const HomeDashboard = () => {
   const nextDoseRef = useRef(null);
 
   const [displaySavings, setDisplaySavings] = useState(0);
+  const [takenIds, setTakenIds] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('taken_today') || '[]'); } catch { return []; }
+  });
+
+  useEffect(() => {
+    const syncLogs = () => {
+      try { setTakenIds(JSON.parse(localStorage.getItem('taken_today') || '[]')); } catch (err) { console.error(err); }
+    };
+    window.addEventListener('storage', syncLogs);
+    return () => window.removeEventListener('storage', syncLogs);
+  }, []);
 
   const activePrescriptions = useMemo(() => {
     const today = new Date().toISOString().split('T')[0];
@@ -208,6 +220,12 @@ export const HomeDashboard = () => {
     return `${medNames} · ${startStr} – ${endStr} (${duration} days)`;
   };
 
+  const isDoseTakenToday = (dose) => {
+    const today = new Date().toISOString().split('T')[0];
+    const id = `${dose.medicine_name}-${dose.time_of_day}-${today}`;
+    return takenIds.includes(id);
+  };
+
   return (
     <div className="home-dashboard">
       <header className="home-header">
@@ -233,6 +251,9 @@ export const HomeDashboard = () => {
       </header>
 
       <div className="dashboard-scroll">
+        {/* SLIDING CALENDAR STRIP */}
+        <AdherenceCalendarStrip schedule={schedule} onDoseStatusChange={setTakenIds} />
+
         {/* AGENDA CARD (TODAY'S DOSES) */}
         <div 
           ref={nextDoseRef} 
@@ -249,17 +270,20 @@ export const HomeDashboard = () => {
           <div className="agenda-main-content">
             {todayDoses.length > 0 ? (
               <div className="agenda-list">
-                {todayDoses.map((dose, idx) => (
-                  <div key={idx} className="agenda-item">
-                    <div className="agenda-item-details">
-                      <span className="agenda-item-name">{dose.medicine_name}</span>
-                      <span className="agenda-item-dosage">{dose.dosage} · {dose.food_instruction || 'After meal'}</span>
+                {todayDoses.map((dose, idx) => {
+                  const taken = isDoseTakenToday(dose);
+                  return (
+                    <div key={idx} className={`agenda-item${taken ? ' taken' : ''}`}>
+                      <div className="agenda-item-details">
+                        <span className="agenda-item-name">{dose.medicine_name}</span>
+                        <span className="agenda-item-dosage">{dose.dosage} · {dose.food_instruction || 'After meal'}</span>
+                      </div>
+                      <span className={`agenda-item-time-badge${taken ? ' completed' : ''}`}>
+                        {taken ? '✓ Taken' : (timeLabels[dose.time_of_day] || dose.time_of_day)}
+                      </span>
                     </div>
-                    <span className="agenda-item-time-badge">
-                      {timeLabels[dose.time_of_day] || dose.time_of_day}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="agenda-empty-state">

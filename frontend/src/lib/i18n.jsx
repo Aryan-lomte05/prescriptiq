@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
+// TODO: pa, gu, bn, ta, te currently fall back to English strings. 
+// Full translations needed before these are demo-ready in their own language.
+
 // Basic translations dictionary
 const translations = {
   en: {

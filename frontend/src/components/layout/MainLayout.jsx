@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './MainLayout.css';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, Laptop } from 'lucide-react';
+import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, Laptop, ChevronDown } from 'lucide-react';
 import * as idb from 'idb-keyval';
 import Lenis from 'lenis';
 import { useTranslation } from '../../lib/i18n';
@@ -14,11 +14,35 @@ const NAV_ITEMS = [
   { id: 'profile', icon: User, label: 'Profile', path: '/profile' }
 ];
 
+const LANGUAGES = [
+  { code: 'en', label: 'EN', nativeName: 'English' },
+  { code: 'hi', label: 'हिं', nativeName: 'हिन्दी / Hindi' },
+  { code: 'mr', label: 'मरा', nativeName: 'मराठी / Marathi' },
+  { code: 'pa', label: 'ਪੰ', nativeName: 'ਪੰਜਾਬੀ / Punjabi' },
+  { code: 'gu', label: 'ગુ', nativeName: 'ગુજરાતી / Gujarati' },
+  { code: 'bn', label: 'বা', nativeName: 'বাংলা / Bengali' },
+  { code: 'ta', label: 'த', nativeName: 'தமிழ் / Tamil' },
+  { code: 'te', label: 'తె', nativeName: 'తెలుగు / Telugu' }
+];
+
 export const MainLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { lang, setLang } = useTranslation();
   const [theme, setTheme] = useState('system');
+  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setLangDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     const getInitialTheme = async () => {
@@ -83,11 +107,47 @@ export const MainLayout = () => {
   return (
     <div className="main-layout">
       <header className="layout-header">
-        <div className="lang-segments">
-          <button className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
-          <button className={lang === 'hi' ? 'active' : ''} onClick={() => setLang('hi')}>हिं</button>
-          <button className={lang === 'mr' ? 'active' : ''} onClick={() => setLang('mr')}>मरा</button>
+        {/* Subtle decorative botanical line-art — wrapped to scope clipping to this element only */}
+        <div className="header-decor-wrap">
+          <svg className="header-decor-left" width="80" height="44" viewBox="0 0 80 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M-10 10 C15 12, 35 25, 45 42 M12 18 C18 10, 28 12, 22 20 M26 22 C32 15, 38 20, 32 26"
+                  stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.12" />
+          </svg>
         </div>
+
+        <div className="lang-dropdown-container" ref={dropdownRef}>
+          <button 
+            className="lang-dropdown-trigger" 
+            onClick={() => setLangDropdownOpen(!langDropdownOpen)}
+            aria-haspopup="listbox"
+            aria-expanded={langDropdownOpen}
+            aria-label="Select language"
+          >
+            <span>{LANGUAGES.find(l => l.code === lang)?.label || lang.toUpperCase()}</span>
+            <ChevronDown size={12} className={`dropdown-arrow ${langDropdownOpen ? 'open' : ''}`} />
+          </button>
+
+          {langDropdownOpen && (
+            <div className="lang-dropdown-menu" role="listbox">
+              {LANGUAGES.map(item => (
+                <button
+                  key={item.code}
+                  role="option"
+                  aria-selected={lang === item.code}
+                  className={`lang-dropdown-item${lang === item.code ? ' lang-dropdown-item--active' : ''}`}
+                  onClick={() => {
+                    setLang(item.code);
+                    setLangDropdownOpen(false);
+                  }}
+                >
+                  <span className="lang-item-name">{item.nativeName}</span>
+                  {lang === item.code && <span className="lang-item-check">✓</span>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         <button 
           className="header-theme-toggle" 
           onClick={cycleTheme} 
