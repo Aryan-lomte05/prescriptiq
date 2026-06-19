@@ -247,15 +247,6 @@ export const HomeDashboard = () => {
               : t('home.noActivePrescriptions')}
           </p>
         </div>
-        <div className="header-actions">
-          <div
-            className="profile-avatar"
-            onClick={() => navigate('/profile')}
-            title={t('home.profileTooltip')}
-          >
-            {userName ? userName[0].toUpperCase() : t('home.profileAvatarFallback')}
-          </div>
-        </div>
       </header>
 
       <div className="dashboard-scroll">

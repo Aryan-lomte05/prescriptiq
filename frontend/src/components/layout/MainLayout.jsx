@@ -1,16 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './MainLayout.css';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, ChevronDown } from 'lucide-react';
+import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, ChevronDown, MapPin, Download } from 'lucide-react';
 import * as idb from 'idb-keyval';
 import Lenis from 'lenis';
 import { useTranslation } from '../../lib/i18n';
+import { useAppState } from '../../hooks/useAppState';
 
 const NAV_ITEMS = [
   { id: 'home', icon: Home, label: 'Home', path: '/home' },
   { id: 'history', icon: Clock, label: 'History', path: '/history' },
   { id: 'scan', icon: ScanLine, label: 'Scan', path: '/intake', isPrimary: true },
+  { id: 'kendras', icon: MapPin, label: 'Kendras', path: '/kendra' },
   { id: 'schedule', icon: Calendar, label: 'Schedule', path: '/schedule' },
+  { id: 'export', icon: Download, label: 'Export', path: '/export' },
   { id: 'profile', icon: User, label: 'Profile', path: '/profile' }
 ];
 
@@ -29,6 +32,8 @@ export const MainLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { lang, setLang, t } = useTranslation();
+  const { profile } = useAppState();
+  const userName = profile?.basicInfo?.name?.split(' ')[0] || '';
   const [theme, setTheme] = useState('dark');
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -133,48 +138,87 @@ export const MainLayout = () => {
           )}
         </div>
 
-        <button 
-          className="header-theme-toggle" 
-          onClick={cycleTheme} 
-          aria-label={t('nav.themeToggleAriaLabel', { theme })}
-          title={t('nav.themeToggleTitle', { theme })}
-        >
-          {getThemeIcon()}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', zIndex: 40 }}>
+          <button 
+            className="header-theme-toggle" 
+            onClick={cycleTheme} 
+            aria-label={t('nav.themeToggleAriaLabel', { theme })}
+            title={t('nav.themeToggleTitle', { theme })}
+          >
+            {getThemeIcon()}
+          </button>
+          <div
+            className="profile-avatar"
+            onClick={() => navigate('/profile')}
+            title={t('nav.profile')}
+          >
+            {userName ? userName[0].toUpperCase() : 'P'}
+          </div>
+        </div>
       </header>
       <main className="layout-content" ref={contentRef}>
         <Outlet />
       </main>
       <nav className="bottom-nav" role="navigation" aria-label="Main navigation">
-        {NAV_ITEMS.map(item => {
-          const Icon = item.icon;
-          const isActive = location.pathname === item.path;
-          if (item.isPrimary) {
+        <div className="nav-group nav-group--left">
+          {NAV_ITEMS.filter(item => ['home', 'history', 'kendras'].includes(item.id)).map(item => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
             return (
               <button
                 key={item.id}
-                className="nav-fab"
+                className={`nav-item${isActive ? ' nav-item--active' : ''}`}
                 onClick={() => navigate(item.path)}
-                aria-label={t('nav.scanAriaLabel')}
+                aria-label={t(`nav.${item.id}`)}
               >
-                <span className="nav-fab-inner">
-                  <Icon size={26} color="#fff" strokeWidth={2.5} />
-                </span>
+                <Icon 
+                  size={22} 
+                  strokeWidth={isActive ? 2.5 : 1.75} 
+                  fill={item.id === 'kendras' ? 'currentColor' : 'none'} 
+                />
+                <span className="nav-label">{t(`nav.${item.id}`)}</span>
               </button>
             );
-          }
+          })}
+        </div>
+
+        {NAV_ITEMS.filter(item => item.isPrimary).map(item => {
+          const Icon = item.icon;
           return (
             <button
               key={item.id}
-              className={`nav-item${isActive ? ' nav-item--active' : ''}`}
+              className="nav-fab"
               onClick={() => navigate(item.path)}
-              aria-label={t(`nav.${item.id}`)}
+              aria-label={t('nav.scanAriaLabel')}
             >
-              <Icon size={22} strokeWidth={isActive ? 2.5 : 1.75} />
-              <span className="nav-label">{t(`nav.${item.id}`)}</span>
+              <span className="nav-fab-inner">
+                <Icon size={26} color="#fff" strokeWidth={2.5} />
+              </span>
             </button>
           );
         })}
+
+        <div className="nav-group nav-group--right">
+          {NAV_ITEMS.filter(item => ['schedule', 'export', 'profile'].includes(item.id)).map(item => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
+            return (
+              <button
+                key={item.id}
+                className={`nav-item${isActive ? ' nav-item--active' : ''}`}
+                onClick={() => navigate(item.path)}
+                aria-label={t(`nav.${item.id}`)}
+              >
+                <Icon 
+                  size={22} 
+                  strokeWidth={isActive ? 2.5 : 1.75} 
+                  fill={item.id === 'kendras' ? 'currentColor' : 'none'} 
+                />
+                <span className="nav-label">{t(`nav.${item.id}`)}</span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );

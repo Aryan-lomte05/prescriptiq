@@ -139,6 +139,20 @@ export const api = {
       }),
     });
   },
+
+  /**
+   * Export history as PDF
+   */
+  exportHistoryPdf: async (historyRecords, patientName) => {
+    return request('/history/export_pdf', {
+      method: 'POST',
+      body: JSON.stringify({
+        history_records: historyRecords,
+        patient_name: patientName
+      }),
+    });
+  },
+
   /**
    * Look up CGHS ceiling rates for diagnostic tests
    * @param {Array<string>} tests - test names from OCR or manual entry

@@ -1,0 +1,210 @@
+{
+  "_metadata": {
+    "source": "PMBJP Kendra Directory 2025",
+    "version": "March 2025",
+    "total_entries": 20,
+    "last_updated": "2025-03-20"
+  },
+  "kendra_locations": [
+    {
+      "kendra_id": "KENDRA-MUM-001",
+      "name": "Jan Aushadhi Kendra - Dadar West",
+      "address": "Shop No. 12, Dr. Babasaheb Ambedkar Road, Dadar West",
+      "pincode": "400028",
+      "district": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.0178,
+      "lng": 72.8478
+    },
+    {
+      "kendra_id": "KENDRA-MUM-002",
+      "name": "Jan Aushadhi Kendra - Dadar East",
+      "address": "Shop No. 4, Gokul Building, Dadar East",
+      "pincode": "400014",
+      "district": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.0185,
+      "lng": 72.8521
+    },
+    {
+      "kendra_id": "KENDRA-DEL-001",
+      "name": "Jan Aushadhi Kendra - Connaught Place",
+      "address": "Shop No. 15, Block E, Connaught Place",
+      "pincode": "110001",
+      "district": "New Delhi",
+      "state": "Delhi",
+      "lat": 28.6304,
+      "lng": 77.2177
+    },
+    {
+      "kendra_id": "KENDRA-DEL-002",
+      "name": "Jan Aushadhi Kendra - Karol Bagh",
+      "address": "Shop No. 8, Gurudwara Road, Karol Bagh",
+      "pincode": "110005",
+      "district": "New Delhi",
+      "state": "Delhi",
+      "lat": 28.6441,
+      "lng": 77.1902
+    },
+    {
+      "kendra_id": "KENDRA-PUN-001",
+      "name": "Jan Aushadhi Kendra - Shivajinagar",
+      "address": "Shop No. 2, Fergusson College Road, Shivajinagar",
+      "pincode": "411005",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.5245,
+      "lng": 73.8441
+    },
+    {
+      "kendra_id": "KENDRA-PUN-002",
+      "name": "Jan Aushadhi Kendra - Kothrud",
+      "address": "Shop No. 5, Karve Road, Kothrud",
+      "pincode": "411038",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.5074,
+      "lng": 73.8077
+    },
+    {
+      "kendra_id": "KENDRA-BLR-001",
+      "name": "Jan Aushadhi Kendra - Indiranagar",
+      "address": "Shop No. 45, 100 Feet Road, Indiranagar",
+      "pincode": "560038",
+      "district": "Bengaluru",
+      "state": "Karnataka",
+      "lat": 12.9718,
+      "lng": 77.6412
+    },
+    {
+      "kendra_id": "KENDRA-BLR-002",
+      "name": "Jan Aushadhi Kendra - Jayanagar",
+      "address": "Shop No. 12, 11th Main Road, Jayanagar 4th Block",
+      "pincode": "560041",
+      "district": "Bengaluru",
+      "state": "Karnataka",
+      "lat": 12.9279,
+      "lng": 77.5908
+    },
+    {
+      "kendra_id": "KENDRA-CHN-001",
+      "name": "Jan Aushadhi Kendra - Adyar",
+      "address": "Shop No. 18, Sardar Patel Road, Adyar",
+      "pincode": "600020",
+      "district": "Chennai",
+      "state": "Tamil Nadu",
+      "lat": 13.0063,
+      "lng": 80.2543
+    },
+    {
+      "kendra_id": "KENDRA-CHN-002",
+      "name": "Jan Aushadhi Kendra - T Nagar",
+      "address": "Shop No. 3, Usman Road, T Nagar",
+      "pincode": "600017",
+      "district": "Chennai",
+      "state": "Tamil Nadu",
+      "lat": 13.0305,
+      "lng": 80.2336
+    },
+    {
+      "kendra_id": "KENDRA-HYD-001",
+      "name": "Jan Aushadhi Kendra - Secunderabad",
+      "address": "Shop No. 9, MG Road, Secunderabad",
+      "pincode": "500003",
+      "district": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.4428,
+      "lng": 78.4985
+    },
+    {
+      "kendra_id": "KENDRA-HYD-002",
+      "name": "Jan Aushadhi Kendra - Gachibowli",
+      "address": "Shop No. 1, DLF Cyber City Road, Gachibowli",
+      "pincode": "500032",
+      "district": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.4447,
+      "lng": 78.3498
+    },
+    {
+      "kendra_id": "KENDRA-KOL-001",
+      "name": "Jan Aushadhi Kendra - Salt Lake",
+      "address": "Shop No. 14, Sector II, Salt Lake",
+      "pincode": "700091",
+      "district": "Kolkata",
+      "state": "West Bengal",
+      "lat": 22.5835,
+      "lng": 88.4239
+    },
+    {
+      "kendra_id": "KENDRA-KOL-002",
+      "name": "Jan Aushadhi Kendra - Park Street",
+      "address": "Shop No. 7, Mother Teresa Sarani, Park Street",
+      "pincode": "700016",
+      "district": "Kolkata",
+      "state": "West Bengal",
+      "lat": 22.5487,
+      "lng": 88.3562
+    },
+    {
+      "kendra_id": "KENDRA-AHM-001",
+      "name": "Jan Aushadhi Kendra - Navrangpura",
+      "address": "Shop No. 11, CG Road, Navrangpura",
+      "pincode": "380009",
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 23.0333,
+      "lng": 72.5638
+    },
+    {
+      "kendra_id": "KENDRA-AHM-002",
+      "name": "Jan Aushadhi Kendra - Satellite",
+      "address": "Shop No. 6, Ramdevnagar Road, Satellite",
+      "pincode": "380015",
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 23.0245,
+      "lng": 72.5187
+    },
+    {
+      "kendra_id": "KENDRA-JAI-001",
+      "name": "Jan Aushadhi Kendra - C-Scheme",
+      "address": "Shop No. 4, Bhagwan Das Road, C-Scheme",
+      "pincode": "302001",
+      "district": "Jaipur",
+      "state": "Rajasthan",
+      "lat": 26.9115,
+      "lng": 75.8021
+    },
+    {
+      "kendra_id": "KENDRA-JAI-002",
+      "name": "Jan Aushadhi Kendra - Malviya Nagar",
+      "address": "Shop No. 8, Apex Circle, Malviya Nagar",
+      "pincode": "302017",
+      "district": "Jaipur",
+      "state": "Rajasthan",
+      "lat": 26.8532,
+      "lng": 75.8194
+    },
+    {
+      "kendra_id": "KENDRA-LKO-001",
+      "name": "Jan Aushadhi Kendra - Hazratganj",
+      "address": "Shop No. 10, Shahnajaf Road, Hazratganj",
+      "pincode": "226001",
+      "district": "Lucknow",
+      "state": "Uttar Pradesh",
+      "lat": 26.8504,
+      "lng": 80.9442
+    },
+    {
+      "kendra_id": "KENDRA-LKO-002",
+      "name": "Jan Aushadhi Kendra - Gomti Nagar",
+      "address": "Shop No. 5, Patrakarpuram Crossing, Gomti Nagar",
+      "pincode": "226010",
+      "district": "Lucknow",
+      "state": "Uttar Pradesh",
+      "lat": 26.8491,
+      "lng": 80.9995
+    }
+  ]
+}

@@ -12,3 +12,6 @@ export { HistoryScreen } from './HistoryScreen';
 export { ScheduleScreen } from './ScheduleScreen';
 export { ProfileVault } from './ProfileVault';
 export { CaretakerAccess } from './CaretakerAccess';
+export { KendraMap } from './KendraMap';
+export { ExportScreen } from './ExportScreen';
+
