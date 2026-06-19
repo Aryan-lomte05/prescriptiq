@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Download } from 'lucide-react';
 import { Button } from './Button';
 import { pwa } from '../../lib/pwa';
+import { useTranslation } from '../../lib/i18n';
 
 export const InstallBanner = () => {
   const [show, setShow] = useState(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
     // Check periodically if prompt is available, since the event can fire at any time
@@ -46,10 +48,10 @@ export const InstallBanner = () => {
       border: '1px solid var(--color-primary-light)'
     }}>
       <div>
-        <h4 style={{ margin: 0, fontWeight: 600 }}>Install PrescriptIQ</h4>
-        <p className="text-muted text-sm" style={{ margin: '4px 0 0 0' }}>Add to home screen for quick access</p>
+        <h4 style={{ margin: 0, fontWeight: 600 }}>{t('ui.installTitle')}</h4>
+        <p className="text-muted text-sm" style={{ margin: '4px 0 0 0' }}>{t('ui.installSub')}</p>
       </div>
-      <Button size="sm" onClick={handleInstall}><Download size={14} style={{ marginRight: 4 }}/> Install</Button>
+      <Button size="sm" onClick={handleInstall}><Download size={14} style={{ marginRight: 4 }}/> {t('ui.installBtn')}</Button>
       <button 
         style={{ position: 'absolute', top: -10, right: -10, background: 'var(--color-surface)', border: '1px solid #ddd', borderRadius: '50%', width: 24, height: 24, cursor: 'pointer' }}
         onClick={() => setShow(false)}

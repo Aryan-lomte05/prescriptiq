@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronLeft, Share2, Download, MapPin, ChevronDown, ChevronUp } from 'lucide-react';
 import gsap from 'gsap';
@@ -7,12 +7,14 @@ import { db } from '../lib/db';
 import { useAppState } from '../hooks/useAppState';
 import { SourceTag } from '../components/ui/SourceTag';
 import { AllergyBanner } from '../components/ui/AllergyBanner';
+import { useTranslation } from '../lib/i18n';
 import './TransparencyCard.css';
 
 // Sub-component for animating expandable symptom context
 const SymptomContextSection = ({ context, symptoms }) => {
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef(null);
+  const { t } = useTranslation();
 
   const toggle = (e) => {
     e.stopPropagation();
@@ -55,7 +57,7 @@ const SymptomContextSection = ({ context, symptoms }) => {
           gap: 4
         }}
       >
-        What does this mean? {isOpen ? '▲' : '▼'}
+        {t('card.whatDoesThisMean')} {isOpen ? '▲' : '▼'}
       </button>
       
       {isOpen && (
@@ -73,11 +75,11 @@ const SymptomContextSection = ({ context, symptoms }) => {
             overflow: 'hidden'
           }}
         >
-          Based on publicly available prescribing data, this medicine is commonly documented for {symptoms.join(' and ') || 'the noted symptoms'}.
+          {t('card.symptomContextLine1')}{symptoms.join(' and ') || t('card.symptomContextFallback')}.
           <br /><br />
-          Prescribing decisions depend on examination findings, test results, and your full medical history — information only your doctor has.
+          {t('card.symptomContextLine2')}
           <br /><br />
-          If you have questions, ask your pharmacist or note it for your next visit.
+          {t('card.symptomContextLine3')}
         </div>
       )}
     </div>
@@ -88,6 +90,7 @@ export const TransparencyCard = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { setHistory, setSchedule } = useAppState();
+  const { t } = useTranslation();
 
   const [expandedMeds, setExpandedMeds] = useState({});
   const [displaySavings, setDisplaySavings] = useState(0);
@@ -135,13 +138,13 @@ export const TransparencyCard = () => {
       dosage: r.dosage || '',
       frequency: r.frequency || '1 dose',
       duration_days: duration,
-      composition: r.composition?.map(c => `${c.salt} ${c.strength}`).join(' + ') || 'Unknown Composition',
-      compositionSource: r.brand_match?.found ? { name: r.brand_match.source, date: r.brand_match.data_version } : { name: 'CDSCO Formulations', date: 'March 2025' },
+      composition: r.composition?.map(c => `${c.salt} ${c.strength}`).join(' + ') || (r.input_name ? `Composition for ${r.input_name} not in public database` : t('card.unknownComposition')),
+      compositionSource: r.brand_match?.found ? { name: r.brand_match.source, date: r.brand_match.data_version } : { name: t('card.compositionSourceCdsco'), date: t('card.compositionSourceDate') },
       brandedPrice: r.branded_price_per_strip || r.nppa?.ceiling_price_per_strip || 0,
       genericPrice: r.jan_aushadhi?.mrp_per_strip || 0,
-      priceSource: r.nppa?.found ? { name: r.nppa.source, date: r.nppa.effective_date || '' } : { name: 'PMBJP Catalog', date: 'March 2025' },
+      priceSource: r.nppa?.found ? { name: r.nppa.source, date: r.nppa.effective_date || '' } : { name: t('card.sourcePmbjp'), date: t('card.priceSourceDate') },
       kendra: r.nearest_kendra ? { name: r.nearest_kendra.name, distance: `${r.nearest_kendra.distance_km} km` } : null,
-      symptomContext: r.symptom_frequency?.context_note || `Commonly documented pattern for ${symptoms.join(', ') || 'general therapy'}.`,
+      symptomContext: r.symptom_frequency?.context_note || (t('card.symptomContextPattern') + (symptoms.join(', ') || t('card.symptomContextPatternFallback')) + '.'),
       hasAllergyOverlap: r.allergy_alerts && r.allergy_alerts.length > 0,
       allergyInfo: r.allergy_alerts && r.allergy_alerts.length > 0 ? r.allergy_alerts[0].alert_message : '',
       compositionName: r.composition && r.composition.length > 0 ? r.composition[0].salt : (r.allergy_alerts?.[0]?.composition || "Amoxicillin"),
@@ -242,7 +245,7 @@ export const TransparencyCard = () => {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      alert("Failed to download PDF: " + err.message);
+      alert(t('card.downloadError') + err.message);
     }
   };
 
@@ -253,8 +256,8 @@ export const TransparencyCard = () => {
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
-          title: 'My PrescriptIQ Card',
-          text: 'Check out my prescription transparency card!',
+          title: t('card.shareTitle'),
+          text: t('card.shareText'),
         });
       } else {
         const url = window.URL.createObjectURL(blob);
@@ -267,7 +270,7 @@ export const TransparencyCard = () => {
         window.URL.revokeObjectURL(url);
       }
     } catch (err) {
-      alert("Failed to share image: " + err.message);
+      alert(t('card.shareError') + err.message);
     }
   };
 
@@ -302,12 +305,12 @@ export const TransparencyCard = () => {
   return (
     <div className="transparency-card-screen">
       <div className="screen-header">
-        <button className="back-btn" onClick={() => navigate('/home')} aria-label="Back to home">
+        <button className="back-btn" onClick={() => navigate('/home')} aria-label={t('common.backToHome')}>
           <ChevronLeft size={22} />
         </button>
         <div className="header-actions">
-          <button className="icon-btn" onClick={handleShareImage} aria-label="Share card"><Share2 size={18} /></button>
-          <button className="icon-btn" onClick={handleDownloadPdf} aria-label="Download card PDF"><Download size={18} /></button>
+          <button className="icon-btn" onClick={handleShareImage} aria-label={t('card.shareAriaLabel')}><Share2 size={18} /></button>
+          <button className="icon-btn" onClick={handleDownloadPdf} aria-label={t('card.downloadAriaLabel')}><Download size={18} /></button>
         </div>
       </div>
 
@@ -316,11 +319,11 @@ export const TransparencyCard = () => {
           <div className="doc-meta">
             <span>{date}</span>
             <span className="dot-sep">•</span>
-            <span>{medicines.length} Medicines</span>
+            <span>{t('card.medicinesCount', { count: medicines.length })}</span>
             {symptoms.length > 0 && (
               <>
                 <span className="dot-sep">•</span>
-                <span>For: {symptoms.join(', ')}</span>
+                <span>{t('card.forSymptoms')}{symptoms.join(', ')}</span>
               </>
             )}
           </div>
@@ -328,37 +331,37 @@ export const TransparencyCard = () => {
           {/* Adherence Timeline Preview */}
           <div className="adherence-timeline-box" style={{ marginTop: 16 }}>
             <div className="adherence-timeline-label">
-              Adherence Timeline ({duration} Days)
+              {t('card.adherenceTimeline', { count: duration })}
             </div>
             <div className="adherence-timeline">
               {getAdherenceDots(duration).map((status, idx) => (
                 <span 
                   key={idx} 
                   className={`adherence-dot adherence-dot--${status}`}
-                  title={status === 'teal' ? 'Dose marked taken' : status === 'amber' ? 'Refill reminder alert' : 'Dose not marked'}
+                  title={status === 'teal' ? t('common.doseTaken') : status === 'amber' ? t('common.refillAlert') : t('common.doseNotMarked')}
                 />
               ))}
             </div>
           </div>
           
           <div className="savings-hero" style={{ marginBottom: 20 }}>
-            <span className="savings-label">You could save up to</span>
+            <span className="savings-label">{t('card.youCouldSave')}</span>
             <h1 className="font-display savings-amount text-amber">₹{displaySavings.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</h1>
-            <span className="savings-subtext">across a typical course</span>
+            <span className="savings-subtext">{t('card.acrossCourse')}</span>
           </div>
 
           {/* BENTO GRID: Stats summary block only */}
           <div className="summary-stats-bento">
             <div className="summary-stat-card">
-              <span className="stat-label">Branded</span>
+              <span className="stat-label">{t('card.statBranded')}</span>
               <span className="stat-val">₹{brandedTotal}</span>
             </div>
             <div className="summary-stat-card text-primary" style={{ background: 'var(--color-primary-light)' }}>
-              <span className="stat-label" style={{ color: 'var(--color-primary)' }}>Generic</span>
+              <span className="stat-label" style={{ color: 'var(--color-primary)' }}>{t('card.statGeneric')}</span>
               <span className="stat-val">₹{genericTotal}</span>
             </div>
             <div className="summary-stat-card text-amber" style={{ background: 'var(--color-amber-light)' }}>
-              <span className="stat-label" style={{ color: 'var(--color-amber)' }}>Savings</span>
+              <span className="stat-label" style={{ color: 'var(--color-amber)' }}>{t('card.statSavings')}</span>
               <span className="stat-val">₹{totalSavings}</span>
             </div>
           </div>
@@ -392,43 +395,43 @@ export const TransparencyCard = () => {
                 {isExpanded && (
                   <div className="med-expanded-content">
                     <div className="comp-source-row">
-                      <span className="text-muted text-sm" style={{ fontWeight: 500 }}>Composition verified via</span>
+                      <span className="text-muted text-sm" style={{ fontWeight: 500 }}>{t('card.compositionVerifiedVia')}</span>
                       <SourceTag source={med.compositionSource.name} date={med.compositionSource.date} />
                     </div>
 
                     <div className="price-comparison">
                       {hasBrandedPrice ? (
                         <div className="price-col branded">
-                          <span className="price-label">Branded Strip</span>
+                          <span className="price-label">{t('card.brandedStrip')}</span>
                           <span className="price-val">₹{med.brandedPrice.toFixed(2)}</span>
                           <SourceTag source={med.priceSource.name} date={med.priceSource.date} />
                         </div>
                       ) : (
                         /* DESIGNED MINIMUM STATE: No NPPA ceiling found */
                         <div className="price-col branded unmatched">
-                          <span className="price-label">Branded Strip</span>
-                          <span className="price-val text-muted" style={{ fontSize: '0.9rem' }}>Market Price</span>
+                          <span className="price-label">{t('card.brandedStrip')}</span>
+                          <span className="price-val text-muted" style={{ fontSize: '0.9rem' }}>{t('card.marketPrice')}</span>
                           <span style={{ fontSize: '0.65rem', color: 'var(--color-text-light)', display: 'block', marginTop: 4 }}>
-                            No ceiling price listed under NPPA Schedule-I
+                            {t('card.noCeilingPrice')}
                           </span>
                         </div>
                       )}
                       
-                      <div className="price-vs">vs</div>
+                      <div className="price-vs">{t('card.vs')}</div>
                       
                       {hasGeneric ? (
                         <div className="price-col generic">
-                          <span className="price-label">Listed Generic</span>
+                          <span className="price-label">{t('card.listedGeneric')}</span>
                           <span className="price-val text-primary">₹{med.genericPrice.toFixed(2)}</span>
-                          <SourceTag source="PMBJP Catalog" date="March 2025" />
+                          <SourceTag source={t('card.sourcePmbjp')} date={t('card.priceSourceDate')} />
                         </div>
                       ) : (
                         /* DESIGNED MINIMUM STATE: No generic equivalent found */
                         <div className="price-col generic unmatched">
-                          <span className="price-label">Listed Generic</span>
-                          <span className="price-val text-muted" style={{ fontSize: '0.9rem' }}>Not Available</span>
+                          <span className="price-label">{t('card.listedGeneric')}</span>
+                          <span className="price-val text-muted" style={{ fontSize: '0.9rem' }}>{t('card.notAvailable')}</span>
                           <span style={{ fontSize: '0.65rem', color: 'var(--color-text-light)', display: 'block', marginTop: 4 }}>
-                            No Jan Aushadhi equivalent listed
+                            {t('card.noJanAushadhi')}
                           </span>
                         </div>
                       )}
@@ -438,16 +441,16 @@ export const TransparencyCard = () => {
                       <div className="kendra-info">
                         <MapPin size={18} color="var(--color-primary)" style={{ flexShrink: 0, marginTop: 2 }} />
                         <div>
-                          <div className="kendra-name">Generic listed at {med.kendra.name}</div>
-                          <div className="kendra-dist">{med.kendra.distance} away</div>
+                          <div className="kendra-name">{t('card.genericListedAt', { name: med.kendra.name })}</div>
+                          <div className="kendra-dist">{t('card.kendraDistance', { distance: med.kendra.distance })}</div>
                         </div>
                       </div>
                     ) : (
                       <div className="kendra-info" style={{ background: 'var(--color-surface-2)' }}>
                         <MapPin size={18} color="var(--color-text-muted)" style={{ flexShrink: 0, marginTop: 2 }} />
                         <div>
-                          <div className="kendra-name text-muted">No generic kendra nearby</div>
-                          <div className="kendra-dist">Consider asking your local pharmacy about {med.composition} generics</div>
+                          <div className="kendra-name text-muted">{t('card.noKendra')}</div>
+                          <div className="kendra-dist">{t('card.askPharmacy', { composition: med.composition })}</div>
                         </div>
                       </div>
                     )}
@@ -463,13 +466,13 @@ export const TransparencyCard = () => {
         </div>
 
         <div className="disclaimer-footer">
-          PrescriptIQ presents publicly available information from NPPA, PMBJP, and published healthcare literature. It does not provide diagnosis, clinical recommendations, or medicine substitution guidance. Always consult a licensed medical practitioner for healthcare decisions.
+          {t('card.disclaimer')}
         </div>
       </div>
       
       <div className="card-sticky-actions">
-        <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => navigate('/cost')}>Cost Breakdown</button>
-        <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => navigate('/schedule')}>Schedule Doses</button>
+        <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => navigate('/cost')}>{t('card.viewCostBreakdown')}</button>
+        <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => navigate('/schedule')}>{t('card.scheduleDoses')}</button>
       </div>
     </div>
   );
