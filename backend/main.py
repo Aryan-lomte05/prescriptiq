@@ -178,6 +178,7 @@ from routers.voice import router as voice_router
 from routers.resolve import router as resolve_router
 from routers.whatsapp import router as whatsapp_router
 from routers.diagnostics import router as diagnostics_router
+from routers.icmr import router as icmr_router
 from lib.card_generator import generate_transparency_card_pdf
 from lib.kendra_lookup import find_nearest_kendras
 from lib.merkle import get_anchor
@@ -189,6 +190,7 @@ app.include_router(voice_router, prefix="/api")
 app.include_router(resolve_router, prefix="/api")
 app.include_router(whatsapp_router, prefix="/api")
 app.include_router(diagnostics_router, prefix="/api")
+app.include_router(icmr_router, prefix="/api")
 
 
 # ---------------------------------------------------------------------------

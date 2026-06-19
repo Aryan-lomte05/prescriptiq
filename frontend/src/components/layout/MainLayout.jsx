@@ -146,24 +146,23 @@ export const MainLayout = () => {
       <main className="layout-content" ref={contentRef}>
         <Outlet />
       </main>
+      {/* FAB floats above the nav bar, absolutely centred */}
+      <div className="nav-fab-wrap">
+        <button
+          className="nav-fab"
+          onClick={() => navigate('/intake')}
+          aria-label="Scan prescription"
+        >
+          <span className="nav-fab-inner">
+            <ScanLine size={26} color="#fff" strokeWidth={2.5} />
+          </span>
+        </button>
+      </div>
+
       <nav className="bottom-nav" role="navigation" aria-label="Main navigation">
-        {NAV_ITEMS.map(item => {
+        {NAV_ITEMS.filter(i => !i.isPrimary).map(item => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path;
-          if (item.isPrimary) {
-            return (
-              <button
-                key={item.id}
-                className="nav-fab"
-                onClick={() => navigate(item.path)}
-                aria-label="Scan prescription"
-              >
-                <span className="nav-fab-inner">
-                  <Icon size={26} color="#fff" strokeWidth={2.5} />
-                </span>
-              </button>
-            );
-          }
           return (
             <button
               key={item.id}

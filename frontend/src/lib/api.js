@@ -178,5 +178,17 @@ export const api = {
    */
   searchMedicines: async (query) => {
     return request(`/medicines/autocomplete?q=${encodeURIComponent(query)}`);
-  }
+  },
+
+  /**
+   * Fetch ICMR-NIN dietary & lifestyle co-prescription guidelines
+   * Uses identical base URL construction (API_BASE + request()) as all other functions.
+   * @param {Array<string>} medicines - list of resolved active ingredient or medicine names
+   */
+  getIcmrGuidelines: async (medicines) => {
+    return request('/icmr/guidelines', {
+      method: 'POST',
+      body: JSON.stringify({ medicines }),
+    });
+  },
 };

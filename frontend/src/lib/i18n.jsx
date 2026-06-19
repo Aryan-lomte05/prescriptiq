@@ -28,6 +28,12 @@ const translations = {
     "onboarding.continue": "Continue",
 
     // Home
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "activePrescriptions": "active prescriptions",
+    "savingsThisMonth": "Savings this month",
+    "recentPrescriptions": "Recent Prescriptions",
     "home.noActivePrescriptions": "No active prescriptions",
     "home.profileTooltip": "Health Profile",
     "home.profileAvatarFallback": "P",
@@ -226,6 +232,12 @@ const translations = {
     "onboarding.continue": "जारी रखें",
 
     // Home
+    "greetingMorning": "शुभ प्रभात",
+    "greetingAfternoon": "नमस्ते",
+    "greetingEvening": "शुभ संध्या",
+    "activePrescriptions": "सक्रिय पर्चे",
+    "savingsThisMonth": "इस महीने की बचत",
+    "recentPrescriptions": "हाल के पर्चे",
     "home.noActivePrescriptions": "कोई सक्रिय पर्चा नहीं",
     "home.profileTooltip": "स्वास्थ्य प्रोफ़ाइल",
     "home.profileAvatarFallback": "प",
@@ -424,6 +436,12 @@ const translations = {
     "onboarding.continue": "पुढे जा",
 
     // Home
+    "greetingMorning": "शुभ प्रभात",
+    "greetingAfternoon": "नमस्कार",
+    "greetingEvening": "शुभ संध्याकाळ",
+    "activePrescriptions": "सक्रिय प्रिस्क्रिप्शन",
+    "savingsThisMonth": "या महिन्यातील बचत",
+    "recentPrescriptions": "अलीकडील प्रिस्क्रिप्शन",
     "home.noActivePrescriptions": "सक्रिय प्रिस्क्रिप्शन नाही",
     "home.profileTooltip": "हेल्थ प्रोफाइल",
     "home.profileAvatarFallback": "प्र",

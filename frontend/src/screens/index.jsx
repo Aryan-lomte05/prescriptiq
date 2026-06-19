@@ -14,3 +14,7 @@ export { ProfileVault } from './ProfileVault';
 export { CaretakerAccess } from './CaretakerAccess';
 export { DiagnosticsScreen } from './DiagnosticsScreen';
 export { NotFoundScreen } from './NotFoundScreen';
+
+// Component re-exports — allows screens to import from the index
+export { IcmrGuidelineCard } from '../components/IcmrGuidelineCard';
+

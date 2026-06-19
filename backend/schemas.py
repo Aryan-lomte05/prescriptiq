@@ -397,3 +397,54 @@ class DiagnosticsResponse(BaseModel):
 class InteractionsCheckRequest(BaseModel):
     salts: List[str] = Field(..., description="List of normalized salt names to check for interactions")
 
+
+# ---------------------------------------------------------------------------
+# ICMR-NIN Dietary & Lifestyle Co-Prescriptions  (/api/icmr/guidelines)
+# ---------------------------------------------------------------------------
+
+class IcmrDiet(BaseModel):
+    recommended: List[str] = Field(..., description="List of foods/dietary habits recommended for this drug class")
+    avoid: List[str] = Field(..., description="List of foods/dietary habits to avoid with this drug class")
+    meal_timing: str = Field(..., description="Medicine and meal timing guidance specific to this drug class")
+
+
+class IcmrLifestyle(BaseModel):
+    exercise: str = Field(..., description="Exercise recommendations from ICMR-NIN 2024")
+    sleep: str = Field(..., description="Sleep guidance from ICMR-NIN 2024")
+    stress: str = Field(..., description="Stress management guidance from ICMR-NIN 2024")
+
+
+class IcmrGuideline(BaseModel):
+    drug_class: str = Field(..., description="Therapeutic drug class name e.g. 'Anti-Diabetic'")
+    title: str = Field(..., description="Patient-friendly guideline card title")
+    summary: str = Field(..., description="2–3 sentence summary of why diet/lifestyle matters for this class")
+    diet: IcmrDiet
+    lifestyle: IcmrLifestyle
+    icmr_reference: str = Field(..., description="Specific ICMR-NIN 2024 chapter reference")
+    source: str = Field(default="National Institute of Nutrition (ICMR), Hyderabad")
+    source_url: str = Field(default="https://www.nin.res.in/downloads/DietaryGuidelinesforIndians2024.pdf")
+    matched_medicine: str = Field(..., description="The input medicine name that triggered this guideline")
+
+
+class IcmrRequest(BaseModel):
+    medicines: List[str] = Field(
+        ...,
+        description="List of resolved active ingredient or medicine names to match against ICMR-NIN guidelines"
+    )
+
+
+class IcmrResponse(BaseModel):
+    guidelines: List[IcmrGuideline] = Field(
+        default_factory=list,
+        description="Matched ICMR-NIN dietary/lifestyle guideline cards (one per therapeutic class, deduplicated)"
+    )
+    disclaimer: str = Field(
+        default=(
+            "These dietary and lifestyle suggestions are general guidance based on ICMR-NIN 2024 recommendations "
+            "for the indicated therapeutic class. They do not constitute medical advice and must not replace "
+            "instructions from your treating physician or pharmacist."
+        )
+    )
+    source: str = Field(default="ICMR-NIN Dietary Guidelines for Indians 2024")
+    source_url: str = Field(default="https://www.nin.res.in/downloads/DietaryGuidelinesforIndians2024.pdf")
+

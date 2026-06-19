@@ -567,3 +567,121 @@ async def test_unresolved_salts_excludes_known_salts_with_no_pairing(monkeypatch
 
 
 
+# Test 26: test_icmr_guidelines_known_medicines_returns_cards
+@pytest.mark.asyncio
+async def test_icmr_guidelines_known_medicines_returns_cards():
+    """
+    Sending well-known medicines returns a non-empty guidelines list.
+    Metformin should trigger the Anti-Diabetic card; atorvastatin triggers
+    the Lipid-Lowering / Statin card.
+    """
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.post(
+            "/api/icmr/guidelines",
+            json={"medicines": ["metformin", "atorvastatin"]}
+        )
+        assert response.status_code == 200
+        data = response.json()
+
+        assert "guidelines" in data
+        assert len(data["guidelines"]) == 2
+
+        drug_classes = {g["drug_class"] for g in data["guidelines"]}
+        assert "Anti-Diabetic" in drug_classes
+        assert "Lipid-Lowering / Statin" in drug_classes
+
+
+# Test 27: test_icmr_guidelines_fuzzy_match_triggers_correct_class
+@pytest.mark.asyncio
+async def test_icmr_guidelines_fuzzy_match_triggers_correct_class():
+    """
+    Fuzzy match: 'Metformin HCl 500mg' (a brand-style name containing 'metformin')
+    should still trigger the Anti-Diabetic guideline via fuzzy matching.
+    """
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.post(
+            "/api/icmr/guidelines",
+            json={"medicines": ["Metformin HCl 500mg"]}
+        )
+        assert response.status_code == 200
+        data = response.json()
+
+        assert len(data["guidelines"]) >= 1
+        drug_classes = {g["drug_class"] for g in data["guidelines"]}
+        assert "Anti-Diabetic" in drug_classes
+
+
+# Test 28: test_icmr_guidelines_unrecognised_medicines_returns_empty
+@pytest.mark.asyncio
+async def test_icmr_guidelines_unrecognised_medicines_returns_empty():
+    """
+    Completely unrecognised medicine names should return an empty guidelines list.
+    The endpoint must not raise — it must return 200 with an empty list.
+    """
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.post(
+            "/api/icmr/guidelines",
+            json={"medicines": ["fictional_salt_xyz_12345", "nonexistent_compound_abc"]}
+        )
+        assert response.status_code == 200
+        data = response.json()
+
+        assert "guidelines" in data
+        assert data["guidelines"] == []
+
+
+# Test 29: test_icmr_guidelines_disclaimer_and_source_always_present
+@pytest.mark.asyncio
+async def test_icmr_guidelines_disclaimer_and_source_always_present():
+    """
+    The disclaimer, source, and source_url fields must be present in every
+    response — even when the guidelines list is empty.
+    """
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # Empty medicines list
+        response = await client.post("/api/icmr/guidelines", json={"medicines": []})
+        assert response.status_code == 200
+        data = response.json()
+        assert "disclaimer" in data
+        assert len(data["disclaimer"]) > 20
+        assert "source" in data
+        assert "source_url" in data
+        assert "nin.res.in" in data["source_url"]
+
+        # Non-matching medicines list
+        response2 = await client.post(
+            "/api/icmr/guidelines",
+            json={"medicines": ["fictional_salt_xyz"]}
+        )
+        assert response2.status_code == 200
+        data2 = response2.json()
+        assert "disclaimer" in data2
+        assert "source" in data2
+        assert "source_url" in data2
+
+
+# Test 30: test_icmr_guidelines_deduplication_same_class_two_medicines
+@pytest.mark.asyncio
+async def test_icmr_guidelines_deduplication_same_class_two_medicines():
+    """
+    Two medicines from the same drug class (e.g. metformin + glimepiride — both
+    Anti-Diabetic) should return exactly ONE guideline card, not two.
+    Deduplication by drug_class must be enforced.
+    """
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.post(
+            "/api/icmr/guidelines",
+            json={"medicines": ["metformin", "glimepiride"]}
+        )
+        assert response.status_code == 200
+        data = response.json()
+
+        assert "guidelines" in data
+        drug_classes = [g["drug_class"] for g in data["guidelines"]]
+        # Both metformin and glimepiride are Anti-Diabetic — deduplication must yield only 1
+        assert drug_classes.count("Anti-Diabetic") == 1
