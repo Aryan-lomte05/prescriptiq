@@ -1,0 +1,516 @@
+.kendra-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.kendra-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Header Area Location Controls */
+.location-control-section {
+  padding: 12px 16px 12px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  z-index: 10;
+}
+
+/* Location Status Chips */
+.location-acquiring-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  padding: 8px 16px;
+  border-radius: var(--radius-chip);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.location-teal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-primary-light);
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-primary);
+  padding: 8px 16px;
+  border-radius: var(--radius-chip);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(1, 105, 111, 0.1);
+}
+
+.spinning-icon {
+  animation: spin 2s linear infinite;
+}
+
+.pulse-icon {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+/* Pincode Search Box */
+.pincode-entry-box {
+  width: 100%;
+}
+
+.pincode-label {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.pincode-form {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.pincode-input {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 10px 14px;
+  min-height: 44px;
+}
+
+.pincode-submit-btn {
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--radius-input);
+  padding: 0 16px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  transition: background var(--transition-base);
+}
+
+.pincode-submit-btn:hover {
+  background: var(--color-primary-dark);
+}
+
+.pincode-submit-btn:disabled {
+  background: var(--color-border);
+  color: var(--color-text-light);
+  cursor: not-allowed;
+}
+
+/* Kendra Horizontal Rail */
+.kendra-horizontal-rail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 14px 16px;
+  background: var(--color-bg);
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.kendra-horizontal-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.kendra-rail-card {
+  flex-shrink: 0;
+  width: 170px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 12px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 94px;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-base);
+}
+
+.kendra-rail-card:hover {
+  border-color: var(--color-text-light);
+  background: var(--color-surface-2);
+}
+
+.kendra-rail-card.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  box-shadow: 0 4px 14px rgba(1, 105, 111, 0.15);
+}
+
+.card-kendra-name {
+  font-size: 0.8125rem;
+  color: var(--color-text-main);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  margin-top: auto;
+}
+
+.card-distance {
+  color: var(--color-primary);
+}
+
+.card-district {
+  color: var(--color-text-muted);
+}
+
+/* Show All Card */
+.show-all-card {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-style: dashed;
+  background: var(--color-surface-2);
+  gap: 2px;
+}
+
+.show-all-label {
+  font-size: 0.875rem;
+}
+
+.show-all-count {
+  color: var(--color-text-muted);
+}
+
+.show-all-arrow {
+  margin-top: 4px;
+  color: var(--color-primary);
+  transition: transform var(--transition-base);
+}
+
+.show-all-card:hover .show-all-arrow {
+  transform: translateX(4px);
+}
+
+/* Layout views */
+.kendra-view-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Map Wrapper & Layout rules */
+.kendra-map-wrapper {
+  flex: 1;
+  position: relative;
+  min-height: 250px;
+  overflow: hidden;
+}
+
+.leaflet-kendra-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Default state: map fills bottom 60% of viewport content */
+.kendra-screen:not(.layout-expanded) .kendra-map-wrapper {
+  height: 60%;
+}
+
+/* Custom Teal Pins */
+.custom-kendra-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pin-marker {
+  width: 18px;
+  height: 18px;
+  background-color: var(--color-primary);
+  border: 2px solid #ffffff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: all var(--transition-spring);
+  position: relative;
+}
+
+.pin-marker::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffffff;
+  border-radius: 50%;
+  top: 4px;
+  left: 4px;
+}
+
+.pin-marker.is-selected {
+  width: 24px;
+  height: 24px;
+  background-color: #ff5e5e; /* Standout active coral/pink pin to draw attention */
+  border-color: #ffffff;
+  transform: rotate(-45deg) scale(1.2);
+  box-shadow: 0 6px 14px rgba(255, 94, 94, 0.45);
+}
+
+.pin-marker.is-selected::after {
+  width: 8px;
+  height: 8px;
+  top: 6px;
+  left: 6px;
+}
+
+/* Popup content adjustments */
+.map-popup-content {
+  font-family: var(--font-body);
+  padding: 2px;
+}
+
+.popup-kendra-name {
+  font-size: 0.875rem;
+  color: var(--color-text-main);
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+
+.popup-kendra-address {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+
+.popup-kendra-distance {
+  font-size: 0.75rem;
+}
+
+/* Leaflet override to fit dark mode better */
+.leaflet-popup-content-wrapper {
+  background: var(--color-surface) !important;
+  color: var(--color-text-main) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-md) !important;
+  border: 1px solid var(--color-border);
+}
+
+.leaflet-popup-tip {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border);
+}
+
+/* Expanded List Mode Layout */
+.layout-expanded .kendra-map-wrapper {
+  height: 35dvh; /* Scale map down to 35% height on list expand */
+  flex: none;
+}
+
+.kendra-expanded-list-section {
+  flex: 1;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.expanded-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.back-to-rail-btn {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  padding: 6px 12px;
+  border-radius: var(--radius-button);
+  transition: all var(--transition-base);
+}
+
+.back-to-rail-btn:hover {
+  background: var(--color-border);
+}
+
+.expanded-list-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.expanded-kendra-card {
+  background: var(--color-surface-2);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.expanded-kendra-card:hover {
+  border-color: var(--color-text-light);
+  background: var(--color-surface-3);
+}
+
+.expanded-kendra-card.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.expanded-kendra-name {
+  font-size: 0.875rem;
+  color: var(--color-text-main);
+  line-height: 1.25;
+  flex: 1;
+}
+
+.expanded-kendra-distance {
+  font-size: 0.875rem;
+}
+
+.expanded-kendra-address {
+  color: var(--color-text-muted);
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  padding-top: 10px;
+  margin-top: 4px;
+}
+
+.directions-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-primary);
+}
+
+.directions-link:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+/* Skeleton Loading Layout */
+.kendra-loading-container {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.rail-skeleton-container {
+  display: flex;
+  gap: 12px;
+  overflow-x: hidden;
+}
+
+.map-skeleton-box {
+  flex: 1;
+}
+
+/* Empty State Styling */
+.kendra-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: var(--color-surface);
+}
+
+.empty-icon-wrap {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  color: var(--color-text-main);
+  margin-bottom: 6px;
+}
+
+.empty-desc {
+  color: var(--color-text-muted);
+  max-width: 260px;
+  line-height: 1.45;
+}
+
+.empty-correction-form {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+}
+
+/* Custom leaflet control adjustments if needed */
+.leaflet-control-zoom {
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--shadow-sm) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.leaflet-control-zoom-in, .leaflet-control-zoom-out {
+  background-color: var(--color-surface) !important;
+  color: var(--color-text-main) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+}
+
+.leaflet-control-zoom-in:hover, .leaflet-control-zoom-out:hover {
+  background-color: var(--color-surface-2) !important;
+}
