@@ -1,0 +1,3534 @@
+{
+  "run_at": "2026-06-19T21:21:55.165676",
+  "api": "http://localhost:8000",
+  "zip": "C:\\Users\\Aryan\\Downloads\\archive (2).zip",
+  "stats": {
+    "total": 129,
+    "ocr_success": 81,
+    "ocr_failed": 48,
+    "resolve_success": 76,
+    "resolve_failed": 5,
+    "total_medicines_extracted": 229,
+    "total_matched_to_database": 45,
+    "total_nppa_found": 26,
+    "total_jan_aushadhi_found": 45,
+    "total_savings_inr": 1786.7,
+    "avg_savings_per_prescription": 22.06,
+    "prescriptions_with_generics": 32,
+    "prescriptions_with_diagnostics": 10,
+    "confidence_high": 30,
+    "confidence_medium": 49,
+    "confidence_low": 2
+  },
+  "results": [
+    {
+      "index": 1,
+      "image": "1.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Digoxin",
+          "strength": "0.125 mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 2,
+      "image": "2.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 4,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Taf Aflazest OZ",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Taf Azenac-NR",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Taf Andial",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Taf Zofel MD",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 3,
+      "image": "3.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Cocaine Hydrochlor gms",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Adrenalin Chlor mPTT",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Saline Sol Gromwel 3i 3.00",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 4,
+      "image": "4.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 5,
+      "image": "5.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 4,
+        "diagnostic_count": 1,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 16.41
+      },
+      "savings_inr": 16.41,
+      "medicines_extracted": [
+        {
+          "name": "Epinadrex",
+          "strength": " syrup 5ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Cresin",
+          "strength": " syrup 4ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Meftal-P",
+          "strength": " syrup 4ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Epinadrex",
+          "strength": "4ml",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [
+        "Temp chart"
+      ],
+      "error": null
+    },
+    {
+      "index": 6,
+      "image": "6.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Remdesivir",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 7,
+      "image": "7.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 6,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 6,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 7.74
+      },
+      "savings_inr": 7.74,
+      "medicines_extracted": [
+        {
+          "name": "T-minic drops",
+          "strength": "0.3ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Arthakind drops",
+          "strength": "0.4ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Advent drops",
+          "strength": "0.8ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Nanogen mouthly",
+          "strength": "col c/syr",
+          "confidence": "low"
+        },
+        {
+          "name": "Hazole cream",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Covins 2av",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 8,
+      "image": "8.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Sompras",
+          "strength": "40mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Normatin-RT",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 9,
+      "image": "9.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Azithromycin",
+          "strength": "200 mg/5mL",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 10,
+      "image": "10.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 11,
+      "image": "11.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Smof",
+          "strength": "4 ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Mucolite LS",
+          "strength": "2.5 ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Meptal-P",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 12,
+      "image": "12.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Novalsin",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "20 - Trp. Eff.",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "LSD",
+          "strength": "500mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 13,
+      "image": "13.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 14,
+      "image": "14.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Remdec",
+          "strength": "200mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Remdec",
+          "strength": "100mg",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 15,
+      "image": "15.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Methadone HCL",
+          "strength": "10mg",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 16,
+      "image": "16.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "PARACETAMOL",
+          "strength": null,
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 17,
+      "image": "17.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 4,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 2,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 2,
+        "savings_inr": 926.1
+      },
+      "savings_inr": 926.1,
+      "medicines_extracted": [
+        {
+          "name": "Augmentin",
+          "strength": "625mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Enzofilm",
+          "strength": null,
+          "confidence": "high"
+        },
+        {
+          "name": "Pan D",
+          "strength": "40mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Hexigel",
+          "strength": null,
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 18,
+      "image": "18.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Phenytoin Sodium Extended",
+          "strength": "100 mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 19,
+      "image": "19.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Phycol",
+          "strength": "2%",
+          "confidence": "medium"
+        },
+        {
+          "name": "metronidazole",
+          "strength": null,
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 20,
+      "image": "20.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Sildenafil",
+          "strength": "25 mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "B Vitamin",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 21,
+      "image": "21.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 22,
+      "image": "22.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "syrup of figs",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "iron and arsenic",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "powder as directed",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 23,
+      "image": "23.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 0,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "T. Rantacidine",
+          "strength": "150mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "T. Paracetamol",
+          "strength": "500mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 24,
+      "image": "24.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 3,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Dupett A 10",
+          "strength": "10",
+          "confidence": "medium"
+        },
+        {
+          "name": "Aflon 2x",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Niticard 2.5",
+          "strength": "2.5",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [
+        "ECG",
+        "ECHO",
+        "LVEF"
+      ],
+      "error": null
+    },
+    {
+      "index": 25,
+      "image": "25.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 6,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 6,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Aluminum Hydroxide",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Litho",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Belladonna",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Belladonna and",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Ephedrine",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Atropine",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 26,
+      "image": "26.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Zendil",
+          "strength": "20mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Ferrous Sulfate",
+          "strength": "300mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Humulin N",
+          "strength": "30 units",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 27,
+      "image": "27.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Minipress",
+          "strength": "1mg, 2mg, 5mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 28,
+      "image": "28.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Inj. Liposomal Amphotericin B",
+          "strength": "500mg",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 29,
+      "image": "29.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Belladonna",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Amphogel",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 30,
+      "image": "30.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 4,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Phexin",
+          "strength": "500mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Zeeodol PT",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Stolin gum paint",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Colgate Plax mouth wash",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 31,
+      "image": "31.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Erythromycin ethylsuccinate",
+          "strength": "400 mg/5 mL",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 32,
+      "image": "32.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 33,
+      "image": "33.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 4,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "T. Azee",
+          "strength": "500mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Syp Tusq",
+          "strength": null,
+          "confidence": "high"
+        },
+        {
+          "name": "T. Pantop",
+          "strength": "40 mg",
+          "confidence": "high"
+        },
+        {
+          "name": "T. Dolo 650",
+          "strength": null,
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 34,
+      "image": "34.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Vibax",
+          "strength": "120",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 35,
+      "image": "35.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 36,
+      "image": "36.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 8,
+        "diagnostic_count": 3,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 8,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Clexane",
+          "strength": "60",
+          "confidence": "medium"
+        },
+        {
+          "name": "Prolmp",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Montair",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Vitco 500",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Zuvert",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Cetirizine",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Euvas",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Complete",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [
+        "Chest X-ray",
+        "CBC",
+        "CRP"
+      ],
+      "error": null
+    },
+    {
+      "index": 37,
+      "image": "37.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Cannabis Ind.",
+          "strength": "gr iv",
+          "confidence": "medium"
+        },
+        {
+          "name": "Croton Chloro.",
+          "strength": "gr x v",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 38,
+      "image": "38.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 39,
+      "image": "39.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "low",
+        "medicine_count": 6,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 6,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 16.41
+      },
+      "savings_inr": 16.41,
+      "medicines_extracted": [
+        {
+          "name": "Crocin",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "TD",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Befor Wz",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "LD",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Betahist",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "LD",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 40,
+      "image": "40.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Pitogone (Liposomal Amphotericin)",
+          "strength": "300 mg",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 41,
+      "image": "41.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Amoxicillin",
+          "strength": "50 mg/ml",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 42,
+      "image": "42.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 2,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 2,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Paracetamol",
+          "strength": "50mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Ibuprofen",
+          "strength": "150mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 43,
+      "image": "43.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 4,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Liq. Phenyl",
+          "strength": "10%",
+          "confidence": "medium"
+        },
+        {
+          "name": "Bayer's Aspirin",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Elixir",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Spirit",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 44,
+      "image": "44.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 45,
+      "image": "45.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 6,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 6,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 16.41
+      },
+      "savings_inr": 16.41,
+      "medicines_extracted": [
+        {
+          "name": "Crovim",
+          "strength": "½ - 1",
+          "confidence": "medium"
+        },
+        {
+          "name": "Clear",
+          "strength": "⅓ - ⅓ - ⅓",
+          "confidence": "medium"
+        },
+        {
+          "name": "Ocmox",
+          "strength": "7-7",
+          "confidence": "medium"
+        },
+        {
+          "name": "Orthoch",
+          "strength": "6 -6",
+          "confidence": "medium"
+        },
+        {
+          "name": "Polymal",
+          "strength": "10-10",
+          "confidence": "medium"
+        },
+        {
+          "name": "Nazi",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 46,
+      "image": "46.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Ambisome",
+          "strength": "50mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 47,
+      "image": "47.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "low",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Stimulol",
+          "strength": "25mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "St. D.",
+          "strength": "194mg",
+          "confidence": "low"
+        },
+        {
+          "name": "St. D.",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 48,
+      "image": "48.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 4,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 3,
+        "nppa_found": 3,
+        "jan_aushadhi_found": 3,
+        "savings_inr": 505.82
+      },
+      "savings_inr": 505.82,
+      "medicines_extracted": [
+        {
+          "name": "Paracetamol",
+          "strength": "500mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Azithro",
+          "strength": "500mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Red Flow",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Nex 940",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 49,
+      "image": "49.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 50,
+      "image": "50.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 51,
+      "image": "51.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 52,
+      "image": "52.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Potass Brom",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Spts. Ammon. Aromat",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Elix. Simplex",
+          "strength": "q.s.",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 53,
+      "image": "53.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 7,
+        "diagnostic_count": 1,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 7,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 56.66
+      },
+      "savings_inr": 56.66,
+      "medicines_extracted": [
+        {
+          "name": "LBA",
+          "strength": "2 yo",
+          "confidence": "medium"
+        },
+        {
+          "name": "Etor",
+          "strength": "5 lk",
+          "confidence": "medium"
+        },
+        {
+          "name": "Stend",
+          "strength": "3 mo",
+          "confidence": "medium"
+        },
+        {
+          "name": "Make Benzyl Pen",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Bil",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "OTC",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Reno",
+          "strength": "3 bd",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [
+        "X Ray LS Spine AP"
+      ],
+      "error": null
+    },
+    {
+      "index": 54,
+      "image": "54.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 103.27
+      },
+      "savings_inr": 103.27,
+      "medicines_extracted": [
+        {
+          "name": "Atorvastatin",
+          "strength": "20mg",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 55,
+      "image": "55.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Syrup Ambroxol",
+          "strength": "6 ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Syrup Ambroxol-S",
+          "strength": "4 ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Nasoclear",
+          "strength": null,
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 56,
+      "image": "56.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Zendium",
+          "strength": "20mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Ferrous Sulfate",
+          "strength": "300mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Humulin N",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 57,
+      "image": "57.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Digoxin",
+          "strength": "0.125 mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 58,
+      "image": "58.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Syr. Cefelac",
+          "strength": "5ml/100mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Syr. RB Tone Kid",
+          "strength": "5ml/80mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Syr. Wiltoy",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 59,
+      "image": "59.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 4,
+        "diagnostic_count": 1,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Kerford DT",
+          "strength": "500mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Clove Plus Mouthwash",
+          "strength": null,
+          "confidence": "high"
+        },
+        {
+          "name": "IOPA",
+          "strength": null,
+          "confidence": "high"
+        },
+        {
+          "name": "Worm saline drops",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [
+        "IOPA"
+      ],
+      "error": null
+    },
+    {
+      "index": 60,
+      "image": "60.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Liposomal Amphotericin B",
+          "strength": "350mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Ampotericin B",
+          "strength": "70mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Isavuconazole",
+          "strength": "200mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 61,
+      "image": "61.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 2,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 2,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Acetaminophen",
+          "strength": "650mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Aspirin",
+          "strength": "81mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Clopidogrel",
+          "strength": "75mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 62,
+      "image": "62.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 2,
+        "nppa_found": 2,
+        "jan_aushadhi_found": 2,
+        "savings_inr": 54.01
+      },
+      "savings_inr": 54.01,
+      "medicines_extracted": [
+        {
+          "name": "Oflox",
+          "strength": "200mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Flexon",
+          "strength": "650mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Syrup Taxim",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 63,
+      "image": "63.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 5,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 5,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 14.33
+      },
+      "savings_inr": 14.33,
+      "medicines_extracted": [
+        {
+          "name": "Neurokind Plus",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Allergic Rhinitis",
+          "strength": null,
+          "confidence": "high"
+        },
+        {
+          "name": "130/4ml",
+          "strength": "130/4ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "8 u iu m",
+          "strength": "8 u iu m",
+          "confidence": "low"
+        },
+        {
+          "name": "Oro T gargles",
+          "strength": null,
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 64,
+      "image": "64.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 65,
+      "image": "65.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Tramadol + Paracetamol tab",
+          "strength": null,
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 66,
+      "image": "66.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 18,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 3,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 3,
+        "savings_inr": 16.41
+      },
+      "savings_inr": 16.41,
+      "medicines_extracted": [
+        {
+          "name": "ceftriaxone",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "metronidazole",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "ciprofloxacin",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [
+        "USG",
+        "X-Ray",
+        "ECG",
+        "Blood Group",
+        "Micro",
+        "Urine-Exam.",
+        "HbsAg",
+        "PLATLETS",
+        "PT, CT, PT",
+        "ESR",
+        "TLC",
+        "Hb",
+        "SGPT (AST)",
+        "SGOT (ALT)",
+        "ALK PHOS",
+        "SR. BILIRUBIN.",
+        "BL. UREA",
+        "BL. SUGAR: Fast/P.P./Rand"
+      ],
+      "error": null
+    },
+    {
+      "index": 67,
+      "image": "67.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 4,
+        "diagnostic_count": 6,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Thyroxin  Tmg",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Hamlo smg-iodix",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Arovit smg",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Bplex fort",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [
+        "CRP",
+        "CUE",
+        "ECG",
+        "Thyroid profile",
+        "SA-Ca2+ IU",
+        "Dengue IgM"
+      ],
+      "error": null
+    },
+    {
+      "index": 68,
+      "image": "68.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 69,
+      "image": "69.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Pablinex",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 70,
+      "image": "70.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Amoxicillin",
+          "strength": "50 mg/ml",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 71,
+      "image": "71.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 72,
+      "image": "72.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 8,
+        "diagnostic_count": 4,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 8,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 16.41
+      },
+      "savings_inr": 16.41,
+      "medicines_extracted": [
+        {
+          "name": "Tab. Ultrafen-P",
+          "strength": "50mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Pab. Rebontus",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Cap. Progly2000",
+          "strength": "2000",
+          "confidence": "medium"
+        },
+        {
+          "name": "Tab. Ulmeal-D",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Tab. Cartilax",
+          "strength": null,
+          "confidence": "low"
+        },
+        {
+          "name": "Tab. Diclofenac",
+          "strength": "50mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Ultrical-D",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Crocin",
+          "strength": null,
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [
+        "MRI",
+        "X-ray",
+        "knee X-ray",
+        "knee Cap"
+      ],
+      "error": null
+    },
+    {
+      "index": 73,
+      "image": "73.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 5,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 5,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Syrup. orselt",
+          "strength": "4ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "T. Lanzol",
+          "strength": "15mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Enterogermina",
+          "strength": null,
+          "confidence": "high"
+        },
+        {
+          "name": "ORS/Coconut water",
+          "strength": null,
+          "confidence": "high"
+        },
+        {
+          "name": "Syrup. Relent plus 2.5ml",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 74,
+      "image": "74.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Lanol - ER",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Doopan",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": "RESOLVE_FAILED(500): {'error': True, 'code': 'INTERNAL_ERROR', 'message': 'An unexpected error occurred. Please try again"
+    },
+    {
+      "index": 75,
+      "image": "75.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Amoxicillin",
+          "strength": "21",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 76,
+      "image": "76.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Metodate",
+          "strength": "10mg",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": "RESOLVE_FAILED(500): {'error': True, 'code': 'INTERNAL_ERROR', 'message': 'An unexpected error occurred. Please try again"
+    },
+    {
+      "index": 77,
+      "image": "77.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 2,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 2,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Paracetamol",
+          "strength": "500 mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Metoclopramide",
+          "strength": "10 mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 78,
+      "image": "78.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 1,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Ofloxacin",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Amoxicilin",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Esofag",
+          "strength": "40",
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [
+        "X-ray"
+      ],
+      "error": null
+    },
+    {
+      "index": 79,
+      "image": "79.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 4,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "S",
+          "strength": "25",
+          "confidence": "medium"
+        },
+        {
+          "name": "N",
+          "strength": "25",
+          "confidence": "medium"
+        },
+        {
+          "name": "A",
+          "strength": "25",
+          "confidence": "medium"
+        },
+        {
+          "name": "P",
+          "strength": "25",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 80,
+      "image": "80.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 3,
+        "nppa_found": 2,
+        "jan_aushadhi_found": 3,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Albendazole",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Pantoprazole",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Cefpodoxime",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 81,
+      "image": "81.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 4,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Megacubark",
+          "strength": "4ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "S.Bugetic",
+          "strength": " syrup",
+          "confidence": "low"
+        },
+        {
+          "name": "Beleri",
+          "strength": "3ml",
+          "confidence": "high"
+        },
+        {
+          "name": "Anmol",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 82,
+      "image": "82.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 4,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 1,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 36.72
+      },
+      "savings_inr": 36.72,
+      "medicines_extracted": [
+        {
+          "name": "Candibiotic ear drops",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Taxim O drops",
+          "strength": "0.5ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Bonnisan drops",
+          "strength": "0.5ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Nazokleen nasal drops",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 83,
+      "image": "83.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Losartan",
+          "strength": "50 milligram",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": "RESOLVE_FAILED(500): {'error': True, 'code': 'INTERNAL_ERROR', 'message': 'An unexpected error occurred. Please try again"
+    },
+    {
+      "index": 84,
+      "image": "84.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 6,
+        "diagnostic_count": 3,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Tramal",
+          "strength": null,
+          "confidence": "high"
+        },
+        {
+          "name": "gavinate",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "avil",
+          "strength": null,
+          "confidence": "high"
+        },
+        {
+          "name": "Solocept",
+          "strength": "250mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Rise",
+          "strength": "40mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Quendypon",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [
+        "Blood CFS",
+        "ENA Profile",
+        "ESR"
+      ],
+      "error": "RESOLVE_FAILED(500): {'error': True, 'code': 'INTERNAL_ERROR', 'message': 'An unexpected error occurred. Please try again"
+    },
+    {
+      "index": 85,
+      "image": "85.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 86,
+      "image": "86.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 1,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 1,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Panadol",
+          "strength": "500mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Calcium",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 87,
+      "image": "87.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 88,
+      "image": "88.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 89,
+      "image": "89.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Zendol",
+          "strength": "20mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Ferroin Sulfate",
+          "strength": "300mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Humalin N",
+          "strength": "50 units",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 90,
+      "image": "90.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 2,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 2,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Paracetamol",
+          "strength": "500 mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "metoclopramide",
+          "strength": "10 mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 91,
+      "image": "91.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 92,
+      "image": "92.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Liposomal Amphotericin B",
+          "strength": "300mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Conventional Amphotericin B",
+          "strength": "50mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 93,
+      "image": "93.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 5,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Cough syrup",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Cetrizine",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Cetirizine",
+          "strength": null,
+          "confidence": "medium"
+        },
+        {
+          "name": "Eucalyptus",
+          "strength": "25 ml",
+          "confidence": "medium"
+        },
+        {
+          "name": "Cetirizine",
+          "strength": null,
+          "confidence": "low"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": "RESOLVE_FAILED(500): {'error': True, 'code': 'INTERNAL_ERROR', 'message': 'An unexpected error occurred. Please try again"
+    },
+    {
+      "index": 94,
+      "image": "94.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 3,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 3,
+        "brand_matched": 2,
+        "nppa_found": 1,
+        "jan_aushadhi_found": 2,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Acetaminophen",
+          "strength": "650mg",
+          "confidence": "medium"
+        },
+        {
+          "name": "Aspirin",
+          "strength": "81mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Clopidogrel",
+          "strength": "75mg",
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 95,
+      "image": "95.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(422): {'detail': {'error': True, 'code': 'prescription_not_detected', 'message': 'No medicines found in th"
+    },
+    {
+      "index": 96,
+      "image": "96.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Ferrous Sulfate",
+          "strength": "4 mL",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 97,
+      "image": "97.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 4,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 4,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Betaloc",
+          "strength": "100mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Dorzolamidum",
+          "strength": "10 mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Cimetidine",
+          "strength": "50 mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Oxprelol",
+          "strength": "50 mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 98,
+      "image": "98.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 2,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 2,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Remdesivir",
+          "strength": "200mg",
+          "confidence": "high"
+        },
+        {
+          "name": "Remdesivir",
+          "strength": "100mg",
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 99,
+      "image": "99.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "high",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Liposomal Amphotericin B",
+          "strength": null,
+          "confidence": "high"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 100,
+      "image": "100.jpg",
+      "ocr": {
+        "prescription_type": "handwritten",
+        "overall_confidence": "medium",
+        "medicine_count": 1,
+        "diagnostic_count": 0,
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      "resolve": {
+        "medicines_resolved": 1,
+        "brand_matched": 0,
+        "nppa_found": 0,
+        "jan_aushadhi_found": 0,
+        "savings_inr": 0.0
+      },
+      "savings_inr": 0.0,
+      "medicines_extracted": [
+        {
+          "name": "Croton chloral",
+          "strength": null,
+          "confidence": "medium"
+        }
+      ],
+      "diagnostic_tests": [],
+      "error": null
+    },
+    {
+      "index": 101,
+      "image": "101.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 102,
+      "image": "102.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 103,
+      "image": "103.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 104,
+      "image": "104.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 105,
+      "image": "105.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 106,
+      "image": "106.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 107,
+      "image": "107.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 108,
+      "image": "108.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 109,
+      "image": "109.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 110,
+      "image": "110.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 111,
+      "image": "111.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 112,
+      "image": "112.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 113,
+      "image": "113.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 114,
+      "image": "114.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 115,
+      "image": "115.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 116,
+      "image": "116.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 117,
+      "image": "117.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 118,
+      "image": "118.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 119,
+      "image": "119.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 120,
+      "image": "120.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 121,
+      "image": "121.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 122,
+      "image": "122.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 123,
+      "image": "123.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 124,
+      "image": "124.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 125,
+      "image": "125.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 126,
+      "image": "126.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 127,
+      "image": "127.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 128,
+      "image": "128.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    },
+    {
+      "index": 129,
+      "image": "129.jpg",
+      "ocr": null,
+      "resolve": null,
+      "savings_inr": 0.0,
+      "medicines_extracted": [],
+      "diagnostic_tests": [],
+      "error": "OCR_FAILED(503): {'detail': {'error': True, 'code': 'OCR_FAILED', 'message': 'Prescription scan failed. Please try ag"
+    }
+  ]
+}

@@ -1,0 +1,2470 @@
+{
+  "results": [
+    {
+      "image": "1.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "2.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Taj Oflozest-OZ | OZ",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially clear, strength unclear but likely a standard formulation",
+          "illegible": false
+        },
+        {
+          "text": "Taj Azenac-MR | MR",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially clear, MR likely a standard formulation",
+          "illegible": false
+        },
+        {
+          "text": "Taj Andil | 1-0-1",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially clear, dosage frequency clear",
+          "illegible": false
+        },
+        {
+          "text": "Taj Zofex U-r",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially clear, likely a standard formulation",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "3.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Cocaine Hydrochlor Gr Salix | null | null | null",
+          "confidence": "medium",
+          "confidence_reason": "The drug name appears to be handwritten with 'Cocaine' legible but 'Hydrochlor Gr Salix' could be ambiguous",
+          "illegible": false
+        },
+        {
+          "text": "Adrenalin Chlor M.P.T. | null | null | null",
+          "confidence": "medium",
+          "confidence_reason": "The drug name 'Adrenalin' is partially legible, 'Chlor M.P.T.' could refer to a specific formulation but is somewhat ambiguous",
+          "illegible": false
+        },
+        {
+          "text": "Saline Sol. (or normal) 300 cc | null | null | null",
+          "confidence": "medium",
+          "confidence_reason": "The term 'Saline Sol.' is clear, but '(or normal)' could be an addition or clarification",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "4.jpg",
+      "status": "ok",
+      "prescription_type": "printed",
+      "overall_confidence": "low",
+      "medicines": [
+        {
+          "text": "nil",
+          "confidence": "low",
+          "confidence_reason": "no medicines are written on this document",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "Temperature",
+        "Hematology",
+        "PLATLETS",
+        "BT, CT, PT",
+        "Hbs Ag",
+        "Urine-Exam",
+        "MICRO",
+        "Biochemistry",
+        "SGOT (AST)",
+        "SGPT (ALT)",
+        "ALK PHOS",
+        "SP. BILIRUBIN",
+        "BL. UREA",
+        "BL. SUGAR : Fast/PP/Rand",
+        "X-Ray",
+        "ECG",
+        "USG"
+      ],
+      "medicine_count": 1
+    },
+    {
+      "image": "5.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Epnorel | 3.5mg | twice",
+          "confidence": "medium",
+          "confidence_reason": "Handwriting partially obscured, but 'Epnorel' resembles a known medication; strength and frequency are legible",
+          "illegible": false
+        },
+        {
+          "text": "Cresin | 4mg",
+          "confidence": "medium",
+          "confidence_reason": "Medication name partially legible, but 'Cresin' appears to match common medication; strength is legible but frequency unclear",
+          "illegible": false
+        },
+        {
+          "text": "Meflor-P | 4ml",
+          "confidence": "medium",
+          "confidence_reason": "Medication name partially legible; strength is legible but form and frequency unclear",
+          "illegible": false
+        },
+        {
+          "text": "Epnorel | 4mg | twice",
+          "confidence": "medium",
+          "confidence_reason": "Medication name and strength are legible; frequency is clear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "Temp Chart"
+      ],
+      "medicine_count": 4
+    },
+    {
+      "image": "6.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Remdesivir | 5 days",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially clear, dosage and frequency ambiguous",
+          "illegible": false
+        },
+        {
+          "text": "Citol - Bico",
+          "confidence": "low",
+          "confidence_reason": "Drug name and details unclear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "7.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Cotel | 20 | TDS",
+          "confidence": "medium",
+          "confidence_reason": "Brand name legible but unclear strength unit",
+          "illegible": false
+        },
+        {
+          "text": "OT-minic | 0.3ml | TDS",
+          "confidence": "medium",
+          "confidence_reason": "Abbreviated name but common drug class",
+          "illegible": false
+        },
+        {
+          "text": "Arthakind | 0.4ml | BD",
+          "confidence": "medium",
+          "confidence_reason": "Partial match to Arthakind brand",
+          "illegible": false
+        },
+        {
+          "text": "Advent | 0.5ml | TDS | 3 days",
+          "confidence": "medium",
+          "confidence_reason": "Likely Advent brand name",
+          "illegible": false
+        },
+        {
+          "text": "Nanogel",
+          "confidence": "low",
+          "confidence_reason": "Name partially obscured",
+          "illegible": false
+        },
+        {
+          "text": "Itrazole | twice daily",
+          "confidence": "medium",
+          "confidence_reason": "Common antifungal cream name",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 6
+    },
+    {
+      "image": "8.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "T. Sompraz 40 | 40 | 1-0-0 | 7 days",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, strength and dosage legible",
+          "illegible": false
+        },
+        {
+          "text": "T. Normatin-RT | 0-0-1",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, dosage legible but strength unclear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "Neurology Consultation",
+        "Glycemic Control"
+      ],
+      "medicine_count": 2
+    },
+    {
+      "image": "9.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Azithromycin | 200 mg/5 mL",
+          "confidence": "high",
+          "confidence_reason": "clearly legible brand name and strength",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "10.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "11.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Syp. Smofex LS | 4 ml | thrice a day | 5 days",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible, but identifiable as Smofex LS",
+          "illegible": false
+        },
+        {
+          "text": "Syp. Mucolite LS | 2.5 ml | thrice a day | 5 days",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible, but identifiable as Mucolite LS",
+          "illegible": false
+        },
+        {
+          "text": "Tab. Meftal-P | 1 tab | twice a day",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible, but identifiable as Meftal-P",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "12.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "LosD | 50mg",
+          "confidence": "medium",
+          "confidence_reason": "partially readable drug name, likely Losartan or similar, but dose legible",
+          "illegible": false
+        },
+        {
+          "text": "Novelgin | TID | 4 x 20",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially readable, common brand name; frequency and duration somewhat clear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "13.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "14.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Remdec | 200 mg | STAT",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially readable, strength clearly mentioned",
+          "illegible": false
+        },
+        {
+          "text": "Remdec | 100 mg | OD | 4 days",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially readable, strength and frequency clearly mentioned",
+          "illegible": false
+        },
+        {
+          "text": "Actemra | 400 mg | OD | 2 days",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially readable, strength and frequency clearly mentioned",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "15.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Methocarbamol | 500mg | TID",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible but identifiable, strength and frequency clear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "16.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "PARACETAMOL | 1g | QDS",
+          "confidence": "high",
+          "confidence_reason": "medicine name and dose clearly written",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "17.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Augmentin | 625mg | 1-0-1 | 5 days",
+          "confidence": "high",
+          "confidence_reason": "clearly legible brand name and strength",
+          "illegible": false
+        },
+        {
+          "text": "Enzoflam | 1-0-1 | 5 days",
+          "confidence": "high",
+          "confidence_reason": "clearly legible brand name",
+          "illegible": false
+        },
+        {
+          "text": "Pan-D | 40mg | 1-0-0 | 5 days",
+          "confidence": "high",
+          "confidence_reason": "clearly legible brand name and strength",
+          "illegible": false
+        },
+        {
+          "text": "Hexigel | 1-0-1 | 1 week",
+          "confidence": "high",
+          "confidence_reason": "clearly legible brand name",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "18.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Phengtoin Sodium Extended | 100 mg | TID",
+          "confidence": "medium",
+          "confidence_reason": "handwriting partially clear but drug name and dosage are legible",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "19.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Multivitamin",
+          "confidence": "low",
+          "confidence_reason": "handwriting is difficult to read, but 'multivit' is likely short for multivitamin",
+          "illegible": false
+        },
+        {
+          "text": "Acet C",
+          "confidence": "medium",
+          "confidence_reason": "likely 'Ascorbic Acid' or Vitamin C, commonly referred to as 'Acet C'",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "20.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Stilneshot | 25 mg | 1-0-1 for 8 days then OD | 8 days",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, strength clearly written but form inferred",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "21.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "22.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Belladonna",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Morphine",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible but identifiable",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "23.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Ranitidine | 150mg | BD | 5 days",
+          "confidence": "high",
+          "confidence_reason": "clearly written name and dosage",
+          "illegible": false
+        },
+        {
+          "text": "Paracetamol | 500mg | TDS | 5 days",
+          "confidence": "high",
+          "confidence_reason": "clearly written name and dosage",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "24.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Daple A | 150",
+          "confidence": "medium",
+          "confidence_reason": "partially readable drug name and strength",
+          "illegible": false
+        },
+        {
+          "text": "Amlor | 5mg | OD",
+          "confidence": "medium",
+          "confidence_reason": "partially readable drug name and dosage form inferred",
+          "illegible": false
+        },
+        {
+          "text": "Nitrocontin | 2.6",
+          "confidence": "medium",
+          "confidence_reason": "partially readable drug name, form inferred",
+          "illegible": false
+        },
+        {
+          "text": "Ren A",
+          "confidence": "low",
+          "confidence_reason": "drug name barely readable",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "ECHO",
+        "ECG"
+      ],
+      "medicine_count": 4
+    },
+    {
+      "image": "25.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "low",
+      "medicines": [
+        {
+          "text": "Beleric | gr XXIV",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible, strength in Roman numerals",
+          "illegible": false
+        },
+        {
+          "text": "Belladonna | gr V",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible, strength in Roman numerals",
+          "illegible": false
+        },
+        {
+          "text": "Ethinyl",
+          "confidence": "low",
+          "confidence_reason": "Drug name barely legible",
+          "illegible": false
+        },
+        {
+          "text": "Diethoxine",
+          "confidence": "low",
+          "confidence_reason": "Drug name barely legible",
+          "illegible": false
+        },
+        {
+          "text": "Salicylate",
+          "confidence": "low",
+          "confidence_reason": "Drug name barely legible",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 5
+    },
+    {
+      "image": "26.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Zendol | 20mg | BD",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially clear, strength and dosage clear",
+          "illegible": false
+        },
+        {
+          "text": "Fenon-Sylate | 300mg | TDS",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially clear, strength and dosage clear",
+          "illegible": false
+        },
+        {
+          "text": "Humalin N | 30 units | BD",
+          "confidence": "medium",
+          "confidence_reason": "Drug name clear, strength and dosage clear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "27.jpg",
+      "status": "ok",
+      "prescription_type": "mixed",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "MINIPRESS | 1mg, 2mg, 5mg",
+          "confidence": "high",
+          "confidence_reason": "Brand name and formulation clearly printed",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "28.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Inj. Liposomal Amphotericin B | 300mg | 6 vials/day",
+          "confidence": "medium",
+          "confidence_reason": "handwriting partially clear, drug name identifiable but strength and frequency somewhat ambiguous",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "29.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Tincture of Belladonna | 15ml | tid",
+          "confidence": "high",
+          "confidence_reason": "clear handwriting and recognizable brand name",
+          "illegible": false
+        },
+        {
+          "text": "Amphodryl | 120ml",
+          "confidence": "high",
+          "confidence_reason": "clear handwriting and recognizable brand name",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "30.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Phexin | 500mg | 1-0-1 | 5 days",
+          "confidence": "high",
+          "confidence_reason": "clearly written medicine name and dosage",
+          "illegible": false
+        },
+        {
+          "text": "Zeeodol PT | 1-0-1 | 5 days",
+          "confidence": "high",
+          "confidence_reason": "clearly written medicine name",
+          "illegible": false
+        },
+        {
+          "text": "Stolin | 1-0-1 | 3 days",
+          "confidence": "high",
+          "confidence_reason": "clearly written medicine name",
+          "illegible": false
+        },
+        {
+          "text": "Colgate Plax mouthwash | 1 week",
+          "confidence": "high",
+          "confidence_reason": "clearly written product name",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "31.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Erythromycin ethylsuccinate | 400 mg/5 mL | q.i.d. | until all medication is taken",
+          "confidence": "high",
+          "confidence_reason": "clearly legible brand name and strength",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "32.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "33.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "T. Azee | 500mg | twice a day | 7 days",
+          "confidence": "high",
+          "confidence_reason": "clearly written medicine name and dosage",
+          "illegible": false
+        },
+        {
+          "text": "Syp Tusq | 1 tsp",
+          "confidence": "high",
+          "confidence_reason": "clearly written medicine name and dosage",
+          "illegible": false
+        },
+        {
+          "text": "T. Pantop | 40mg | twice a day | 7 days",
+          "confidence": "medium",
+          "confidence_reason": "medicine name partially abbreviated but common drug",
+          "illegible": false
+        },
+        {
+          "text": "T. Dolo 650 | SOS",
+          "confidence": "high",
+          "confidence_reason": "clearly written medicine name",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "flu in med OPD SOS & report"
+      ],
+      "medicine_count": 4
+    },
+    {
+      "image": "34.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "A sibax | 120 | 1-0-1",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible, dosage and frequency clear",
+          "illegible": false
+        },
+        {
+          "text": "ceduran | 1-0-1",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible, frequency clear but strength unclear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "35.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "36.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Allopurinol | 100mg | TDS",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Crocin | 650mg | OD",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Montelukast | 10mg | OD",
+          "confidence": "low",
+          "confidence_reason": "Brand name difficult to read",
+          "illegible": false
+        },
+        {
+          "text": "Cetrizine | 10mg | OD",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Vitamin C | 500mg | BD",
+          "confidence": "medium",
+          "confidence_reason": "Generic name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Ziaert | OD",
+          "confidence": "low",
+          "confidence_reason": "Brand name difficult to read",
+          "illegible": false
+        },
+        {
+          "text": "Metolar | 25mg | BD",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Euvas syrup",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Zincovit",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Pantoprazole | 40mg",
+          "confidence": "medium",
+          "confidence_reason": "Brand name difficult to read",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "Complete Blood Count",
+        "Blood Sugar",
+        "Lipid Profile",
+        "Liver Function Test",
+        "Kidney Function Test",
+        "Chest X-ray",
+        "ECG"
+      ],
+      "medicine_count": 10
+    },
+    {
+      "image": "37.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Liq. Cannabis Ind. | gr. iv",
+          "confidence": "medium",
+          "confidence_reason": "The medicine name is partially legible, but the abbreviation 'Liq.' is clear and 'Cannabis Ind.' is recognizable; the strength 'gr. iv' is clear.",
+          "illegible": false
+        },
+        {
+          "text": "Croton Chloral | gtt x V. M",
+          "confidence": "medium",
+          "confidence_reason": "The medicine name 'Croton Chloral' is partially legible; 'gtt x V. M' is clear but the form is unclear.",
+          "illegible": false
+        },
+        {
+          "text": "Ft. Caps. No. XVI",
+          "confidence": "medium",
+          "confidence_reason": "The instruction 'Ft. Caps. No. XVI' is clear, indicating a capsule formulation, but the active ingredient is not specified.",
+          "illegible": false
+        },
+        {
+          "text": "Sy. Five drops in 1/2 Glour",
+          "confidence": "medium",
+          "confidence_reason": "The dosage form appears to be a syrup, and the dosage is specified as 'five drops in 1/2 Glour', but the active ingredient is unclear.",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "38.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "39.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "E-leminol",
+          "confidence": "low",
+          "confidence_reason": "drug name difficult to read due to handwriting",
+          "illegible": false
+        },
+        {
+          "text": "Zolpidem",
+          "confidence": "medium",
+          "confidence_reason": "partially legible letters match known drug",
+          "illegible": false
+        },
+        {
+          "text": "Escitalopram",
+          "confidence": "medium",
+          "confidence_reason": "some letters match known drug, common medication",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "40.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Itraconazole | 400mg | OD | 1 day",
+          "confidence": "medium",
+          "confidence_reason": "Drug name is somewhat clear, but strength and dosage instructions are partially ambiguous.",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "41.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Amoxicillin | 50 mg/ml | 3 dd 5 ml | Finish course",
+          "confidence": "medium",
+          "confidence_reason": "Drug name clearly identifiable, but dosage instructions somewhat ambiguous",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "42.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Paracetamol | 50mg",
+          "confidence": "high",
+          "confidence_reason": "clearly readable brand name and strength",
+          "illegible": false
+        },
+        {
+          "text": "Ibuprofen | 150mg",
+          "confidence": "high",
+          "confidence_reason": "clearly readable brand name and strength",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "43.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "low",
+      "medicines": [
+        {
+          "text": "Liq. Styrchn 1 in 10 | 1 in 10",
+          "confidence": "medium",
+          "confidence_reason": "handwriting partially obscured but 'Liq. Styrchn' is a common abbreviation for a liquid solution of strychnine",
+          "illegible": false
+        },
+        {
+          "text": "Ac. Nist. Tnd. (Det. Q1, Il/a)",
+          "confidence": "low",
+          "confidence_reason": "handwriting very difficult to read, possible abbreviation for a compound but unclear",
+          "illegible": false
+        },
+        {
+          "text": "Glyceria. T 120",
+          "confidence": "low",
+          "confidence_reason": "partially legible but 'Glyceria' could refer to glycerin or a glycerine-based compound",
+          "illegible": false
+        },
+        {
+          "text": "Ct. Chloret & Efi",
+          "confidence": "low",
+          "confidence_reason": "handwriting unclear, possible reference to chlorinated compound but specifics ambiguous",
+          "illegible": false
+        },
+        {
+          "text": "Bouff. Emic - Syphi: 3fs t. ac. pr. Ae qs. A. c.",
+          "confidence": "low",
+          "confidence_reason": "handwriting extremely difficult to decipher, likely a complex formulation but specifics unclear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 5
+    },
+    {
+      "image": "44.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "45.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Croxim | 1-2",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, but strength and form unclear",
+          "illegible": false
+        },
+        {
+          "text": "Clear | 1-3-3",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, but strength and form unclear",
+          "illegible": false
+        },
+        {
+          "text": "Crocin | 7-7-7",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, but strength and form unclear",
+          "illegible": false
+        },
+        {
+          "text": "Atrocip | 6-6-6",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, but strength and form unclear",
+          "illegible": false
+        },
+        {
+          "text": "Polymol | 10-10-10",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, but strength and form unclear",
+          "illegible": false
+        },
+        {
+          "text": "Nzy",
+          "confidence": "low",
+          "confidence_reason": "drug name barely legible, no clear dosage or form",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 6
+    },
+    {
+      "image": "46.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Ambisome | 30mg",
+          "confidence": "medium",
+          "confidence_reason": "Brand name clearly printed, strength legible but unclear if injection",
+          "illegible": false
+        },
+        {
+          "text": "Amphotecin",
+          "confidence": "low",
+          "confidence_reason": "Handwriting partially obscured, drug name ambiguous",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "47.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Sibestrin | 25 mg",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible but likely matches 'Sibestrin', a known brand; strength clearly written",
+          "illegible": false
+        },
+        {
+          "text": "S.G. | 1 tab | TDS | 8 days then 1 tab",
+          "confidence": "low",
+          "confidence_reason": "Drug name abbreviation; dosage and frequency unclear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "48.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "low",
+      "medicines": [
+        {
+          "text": "Paracetamol | 500mg | TDS",
+          "confidence": "medium",
+          "confidence_reason": "The name 'Paracetamol' is partially readable but identifiable. The strength '500mg' seems likely given common dosages.",
+          "illegible": false
+        },
+        {
+          "text": "Atoxyl and KD",
+          "confidence": "low",
+          "confidence_reason": "The name 'Atoxyl and KD' is barely readable and ambiguous. Unable to determine form or strength.",
+          "illegible": false
+        },
+        {
+          "text": "Cold Flow | BP",
+          "confidence": "low",
+          "confidence_reason": "The name 'Cold Flow' seems likely but is ambiguous. 'BP' may indicate blood pressure but is unclear in this context.",
+          "illegible": false
+        },
+        {
+          "text": "Nils 940",
+          "confidence": "low",
+          "confidence_reason": "The name 'Nils 940' is barely readable and ambiguous.",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "49.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "50.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "51.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Itraconazole",
+          "confidence": "medium",
+          "confidence_reason": "partially readable but identifiable due to common drug name",
+          "illegible": false
+        },
+        {
+          "text": "Promethazine",
+          "confidence": "medium",
+          "confidence_reason": "partially readable but identifiable due to common drug name",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "MRI brain, orbit, and PNS",
+        "CT chest"
+      ],
+      "medicine_count": 2
+    },
+    {
+      "image": "52.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Potass Brom | 3 iii | TDS",
+          "confidence": "medium",
+          "confidence_reason": "The medicine name is somewhat clear, but the strength and form are abbreviated.",
+          "illegible": false
+        },
+        {
+          "text": "Spto Ammon aromat | 3 iii",
+          "confidence": "medium",
+          "confidence_reason": "The medicine name is somewhat clear, but the strength and form are abbreviated.",
+          "illegible": false
+        },
+        {
+          "text": "Elis simplex",
+          "confidence": "low",
+          "confidence_reason": "The medicine name is difficult to read.",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "53.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "LBA | 2 yrs",
+          "confidence": "medium",
+          "confidence_reason": "handwritten text, drug name abbreviated",
+          "illegible": false
+        },
+        {
+          "text": "Eos | 5 ml",
+          "confidence": "medium",
+          "confidence_reason": "handwritten text, drug name abbreviated",
+          "illegible": false
+        },
+        {
+          "text": "Stenof 3 | 3 tabs",
+          "confidence": "medium",
+          "confidence_reason": "handwritten text, drug name abbreviated",
+          "illegible": false
+        },
+        {
+          "text": "Make Benzyl Pain",
+          "confidence": "low",
+          "confidence_reason": "handwritten text, drug name unclear",
+          "illegible": false
+        },
+        {
+          "text": "BLL",
+          "confidence": "low",
+          "confidence_reason": "handwritten text, drug name abbreviated and unclear",
+          "illegible": false
+        },
+        {
+          "text": "Oxy",
+          "confidence": "low",
+          "confidence_reason": "handwritten text, drug name abbreviated and unclear",
+          "illegible": false
+        },
+        {
+          "text": "T. Crocin | PR",
+          "confidence": "medium",
+          "confidence_reason": "partially legible text",
+          "illegible": false
+        },
+        {
+          "text": "UC | 2 *",
+          "confidence": "low",
+          "confidence_reason": "handwritten text, drug name unclear and dosage unclear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "X Ray LS Spine",
+        "Cal Spinal"
+      ],
+      "medicine_count": 8
+    },
+    {
+      "image": "54.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Hendelal | 25mg | QD",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible, strength clearly written",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "55.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Augmentin | 6 ml | BD | 7 days",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially clear, strength and dosage form identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Ambrodil-S | 4 ml | BD",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially clear, strength and dosage form identifiable",
+          "illegible": false
+        },
+        {
+          "text": "LCZ | 5 mg | 1/2 tab BD",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially clear, strength and dosage form identifiable",
+          "illegible": false
+        },
+        {
+          "text": "NASO CLAR | OD",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially clear, dosage form identifiable",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "56.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Zendol | 20 mg | BID",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible but plausible match to 'Zendol', a known brand; strength and frequency clear",
+          "illegible": false
+        },
+        {
+          "text": "Ferrous Sulfate | 300 mg | TID",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible but matches common medication; strength and frequency clear",
+          "illegible": false
+        },
+        {
+          "text": "Humulin N | 30 units | QD",
+          "confidence": "high",
+          "confidence_reason": "Clear brand name and dosage form; strength and frequency clear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "57.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Digoxin | 0.125 mg | 1 tab 1 day",
+          "confidence": "medium",
+          "confidence_reason": "drug name and strength are legible, but handwriting for frequency is somewhat ambiguous",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "58.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Syrup Cefelac | 5ml/100mg | BD | 7 days",
+          "confidence": "high",
+          "confidence_reason": "clearly written brand name and dosage",
+          "illegible": false
+        },
+        {
+          "text": "Syrup RB Tone Kid | 5ml/80mg | OD | 2 months",
+          "confidence": "high",
+          "confidence_reason": "clearly written brand name and dosage",
+          "illegible": false
+        },
+        {
+          "text": "Syrup Wikoryl | 3 days",
+          "confidence": "medium",
+          "confidence_reason": "brand name somewhat clear but dosage unclear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "Hb",
+        "TLC",
+        "ESR",
+        "PCV",
+        "MCH",
+        "MCHC",
+        "Typhidot IgM"
+      ],
+      "medicine_count": 3
+    },
+    {
+      "image": "59.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Clohex Plus Mouthwash | BD | 15 days",
+          "confidence": "medium",
+          "confidence_reason": "handwriting partially clear, brand name identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Ketorol DT | 10mg | SOS",
+          "confidence": "high",
+          "confidence_reason": "brand name and dosage form clearly printed",
+          "illegible": false
+        },
+        {
+          "text": "IOPA",
+          "confidence": "low",
+          "confidence_reason": "abbreviation not clearly identifiable as a medication",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "IOPA"
+      ],
+      "medicine_count": 3
+    },
+    {
+      "image": "60.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Liposomal Amphotericin B | 350 mg | daily | 4 wks",
+          "confidence": "high",
+          "confidence_reason": "clearly written medicine name and dosage",
+          "illegible": false
+        },
+        {
+          "text": "Amphotericin B | 70 mg | daily | 4 wks",
+          "confidence": "high",
+          "confidence_reason": "clearly written medicine name and dosage",
+          "illegible": false
+        },
+        {
+          "text": "Isavuconazole | 200 mg | 1-1-1 | 2 weeks",
+          "confidence": "high",
+          "confidence_reason": "clearly written medicine name and dosage",
+          "illegible": false
+        },
+        {
+          "text": "Isavuconazole | 200 mg | 1-0-1 | 2 days",
+          "confidence": "high",
+          "confidence_reason": "clearly written medicine name and dosage",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "61.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Acetaminophen | 650mg | q4h PRN",
+          "confidence": "high",
+          "confidence_reason": "clearly readable drug name and strength",
+          "illegible": false
+        },
+        {
+          "text": "Aspirin | 81mg | daily",
+          "confidence": "high",
+          "confidence_reason": "clearly readable drug name and strength",
+          "illegible": false
+        },
+        {
+          "text": "Clopidogrel | 75mg | daily",
+          "confidence": "high",
+          "confidence_reason": "clearly readable drug name and strength",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "62.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Oflox | 200mg | BD",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially clear, strength and dosage form identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Fexofenadine | OD",
+          "confidence": "medium",
+          "confidence_reason": "Generic name partially readable, dosage unclear",
+          "illegible": false
+        },
+        {
+          "text": "Re Frisum | TDS",
+          "confidence": "low",
+          "confidence_reason": "Generic name ambiguous, likely a syrup but dosage unclear",
+          "illegible": false
+        },
+        {
+          "text": "Syp Tonoflex | 1.5mg/2ml",
+          "confidence": "medium",
+          "confidence_reason": "Brand name clear with concentration specified",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "63.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Allergic Rhinitis",
+          "confidence": "low",
+          "confidence_reason": "handwriting is difficult to read and appears to be a condition rather than a medication",
+          "illegible": false
+        },
+        {
+          "text": "Neurokind Plus | 30",
+          "confidence": "medium",
+          "confidence_reason": "brand name is somewhat legible but strength and form are unclear",
+          "illegible": false
+        },
+        {
+          "text": "Oro T",
+          "confidence": "medium",
+          "confidence_reason": "brand name is somewhat legible and form is clear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "64.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "65.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Tramadol + Paracetamol tab | 1 tab every 6 hours",
+          "confidence": "medium",
+          "confidence_reason": "handwriting is cursive but recognizable",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "66.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Cefotaxime",
+          "confidence": "medium",
+          "confidence_reason": "Brand name partially legible, likely Cefotaxime based on common usage",
+          "illegible": false
+        },
+        {
+          "text": "Metronidazole",
+          "confidence": "medium",
+          "confidence_reason": "Partially legible, matches common drug name",
+          "illegible": false
+        },
+        {
+          "text": "Dextrose",
+          "confidence": "low",
+          "confidence_reason": "Ambiguous text, possible match to common drug",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "Haematology",
+        "X-Ray",
+        "ECG",
+        "USG"
+      ],
+      "medicine_count": 3
+    },
+    {
+      "image": "67.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Tab Stamlo | 5mg | 30 days",
+          "confidence": "medium",
+          "confidence_reason": "Drug name clear, strength partially legible, duration clear",
+          "illegible": false
+        },
+        {
+          "text": "Tab Arousal | 30 days",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible, strength unclear, duration clear",
+          "illegible": false
+        },
+        {
+          "text": "Tab Thyrox | 7.5mg | 30 days",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible, strength partially legible, duration clear",
+          "illegible": false
+        },
+        {
+          "text": "Tab Rplex | 30 days",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible, strength unclear, duration clear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "BP",
+        "ECG",
+        "CUE",
+        "CRP",
+        "ECHO",
+        "Thyroid profile",
+        "Serum Calcium",
+        "Fasting Sugar",
+        "Dengue"
+      ],
+      "medicine_count": 4
+    },
+    {
+      "image": "68.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "69.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "PABLINEX | TDS | 5-7 days",
+          "confidence": "medium",
+          "confidence_reason": "Drug name clearly written but dosage and strength unclear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "70.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Amoxicillin | 50 mg/ml | 3 dd 5 ml | Finish course",
+          "confidence": "medium",
+          "confidence_reason": "drug name clear, strength and dosage instructions partially legible",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "71.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "72.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Ultrafen-plus | 2 to 3 times a day",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Relentus | 2 to 3 times a day",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Proglycem | 2 to 3 times a day",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Ultrical-D | 3 times a day",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Cartilix | 2 to 3 times a day",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Diclofenac | 50mg | 2 to 3 times a day",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Onepraz | 2 to 3 times a day",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible but identifiable",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "X-ray",
+        "MRI"
+      ],
+      "medicine_count": 7
+    },
+    {
+      "image": "73.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "syrup. sucral | 4ml | BD | 20 days",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially readable but identifiable, dosage and frequency clear",
+          "illegible": false
+        },
+        {
+          "text": "T. lanzol | 15mg | TDS | 3 days",
+          "confidence": "high",
+          "confidence_reason": "Clear brand name and dosage information",
+          "illegible": false
+        },
+        {
+          "text": "Enterogermina | 5ml | OD | 5 days",
+          "confidence": "high",
+          "confidence_reason": "Clear brand name and dosage information",
+          "illegible": false
+        },
+        {
+          "text": "Relent plus | 2.5ml | BD | 3 days",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially readable, dosage and frequency clear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "74.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Kanol - ER | 1 | 5 days",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, likely a controlled release formulation",
+          "illegible": false
+        },
+        {
+          "text": "Joopan | 1 | 5 days",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, common Indian drug name",
+          "illegible": false
+        },
+        {
+          "text": "Fluid Electro / Gluco",
+          "confidence": "low",
+          "confidence_reason": "partially written, likely a solution for rehydration or electrolyte imbalance",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "75.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Amoxicillin | 1 cap 3x a day | seven days",
+          "confidence": "medium",
+          "confidence_reason": "Drug name clear, but dosage and duration somewhat ambiguous",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "76.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Metolar | 10mg | 7 days",
+          "confidence": "medium",
+          "confidence_reason": "drug name legible but strength and duration somewhat clear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "77.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Paracetamol | 500 mg | 2 tab | 20 days",
+          "confidence": "medium",
+          "confidence_reason": "Drug name clear, but dosage frequency and duration somewhat ambiguous",
+          "illegible": false
+        },
+        {
+          "text": "Metoclopramide | 10 mg | as needed",
+          "confidence": "medium",
+          "confidence_reason": "Drug name and strength clear, but dosage instruction somewhat ambiguous",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "78.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "79.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "low",
+      "medicines": [
+        {
+          "text": "protessional",
+          "confidence": "low",
+          "confidence_reason": "drug name is ambiguous and seems to be misspelled or not a standard medication name",
+          "illegible": false
+        },
+        {
+          "text": "P | 25",
+          "confidence": "low",
+          "confidence_reason": "abbreviation for a medication, possibly a vitamin or supplement, but unclear",
+          "illegible": false
+        },
+        {
+          "text": "S | 25",
+          "confidence": "low",
+          "confidence_reason": "abbreviation for a medication, possibly a vitamin or supplement, but unclear",
+          "illegible": false
+        },
+        {
+          "text": "N | 25",
+          "confidence": "low",
+          "confidence_reason": "abbreviation for a medication, possibly a vitamin or supplement, but unclear",
+          "illegible": false
+        },
+        {
+          "text": "A | 25",
+          "confidence": "low",
+          "confidence_reason": "abbreviation for a medication, possibly a vitamin or supplement, but unclear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 5
+    },
+    {
+      "image": "80.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "81.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Megacort | TID",
+          "confidence": "medium",
+          "confidence_reason": "drug name legible but other details unclear",
+          "illegible": false
+        },
+        {
+          "text": "Sugel | 2ml | BD",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible, strength and frequency clear",
+          "illegible": false
+        },
+        {
+          "text": "Aerius | 3 days",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially legible, form and duration clear",
+          "illegible": false
+        },
+        {
+          "text": "Onmo syrup",
+          "confidence": "low",
+          "confidence_reason": "drug name and details unclear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "82.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Candibiotic ear drops | 1-1-1 | 3 weeks",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, frequency and duration legible",
+          "illegible": false
+        },
+        {
+          "text": "Tanin O drops | 0.5ml - 0.4ml | 2 times",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, strength and frequency legible",
+          "illegible": false
+        },
+        {
+          "text": "Bonnisan drops | 0.5ml",
+          "confidence": "medium",
+          "confidence_reason": "drug name partially clear, strength legible",
+          "illegible": false
+        },
+        {
+          "text": "Novochlor eye nasal drops | 1-1",
+          "confidence": "low",
+          "confidence_reason": "drug name and frequency partially clear",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 4
+    },
+    {
+      "image": "83.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Losartan | 50 milligram | OD | not specified",
+          "confidence": "high",
+          "confidence_reason": "clearly readable brand name and strength",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 1
+    },
+    {
+      "image": "84.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Tramal",
+          "confidence": "high",
+          "confidence_reason": "clearly readable brand name",
+          "illegible": false
+        },
+        {
+          "text": "gavinate",
+          "confidence": "medium",
+          "confidence_reason": "partially readable but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Avil",
+          "confidence": "high",
+          "confidence_reason": "clearly readable brand name",
+          "illegible": false
+        },
+        {
+          "text": "Solocef | 250mg",
+          "confidence": "medium",
+          "confidence_reason": "partially readable but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Rise | 40mg",
+          "confidence": "medium",
+          "confidence_reason": "partially readable but identifiable, likely omitting 'Risedronate'",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [
+        "Blood C/S",
+        "ENA profile",
+        "ESR"
+      ],
+      "medicine_count": 5
+    },
+    {
+      "image": "85.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "86.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "high",
+      "medicines": [
+        {
+          "text": "Pantop D",
+          "confidence": "medium",
+          "confidence_reason": "medicine name partially readable but identifiable",
+          "illegible": false
+        },
+        {
+          "text": "Calcium",
+          "confidence": "high",
+          "confidence_reason": "clearly readable brand name",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "87.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "88.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "89.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Zendol | 20mg | P.O. q6h prn",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible but identifiable, dosage and frequency clearly written",
+          "illegible": false
+        },
+        {
+          "text": "Ferro-Sequels | 300mg | TID",
+          "confidence": "medium",
+          "confidence_reason": "Drug name partially legible but identifiable, dosage and frequency clearly written",
+          "illegible": false
+        },
+        {
+          "text": "Humulin N",
+          "confidence": "low",
+          "confidence_reason": "Dosage unclear, form inferred",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 3
+    },
+    {
+      "image": "90.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Paracetamol | 500 mg | 2 tab. at least 20 min. after metoclopramide",
+          "confidence": "medium",
+          "confidence_reason": "drug name clear, strength clear, but frequency ambiguous",
+          "illegible": false
+        },
+        {
+          "text": "Metoclopramide | 10 mg | one supp. as soon as an attack is felt",
+          "confidence": "medium",
+          "confidence_reason": "drug name and strength clear, but form and frequency partially ambiguous",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "91.jpg",
+      "status": "skip",
+      "reason": "prescription_not_detected",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "92.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "medium",
+      "medicines": [
+        {
+          "text": "Liposomal Amphotericin B | 350mg | OD | 2 wks",
+          "confidence": "medium",
+          "confidence_reason": "handwriting partially clear, drug name and strength legible",
+          "illegible": false
+        },
+        {
+          "text": "Amphotericin B | 50mg | OD | 2 wks",
+          "confidence": "medium",
+          "confidence_reason": "handwriting partially clear, drug name and strength legible",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 2
+    },
+    {
+      "image": "93.jpg",
+      "status": "ok",
+      "prescription_type": "handwritten",
+      "overall_confidence": "low",
+      "medicines": [
+        {
+          "text": "Homoeop. Oint. | 3% ",
+          "confidence": "medium",
+          "confidence_reason": "The name 'Homoeop. Oint.' is somewhat clear, but the strength '3%' is also partially clear. However, the legibility of the rest of the information is not clear.",
+          "illegible": false
+        },
+        {
+          "text": "carf. miner. | 0.02",
+          "confidence": "low",
+          "confidence_reason": "The name 'carf. miner.' is abbreviated and unclear, and the strength '0.02' is clear but context is needed for confirmation.",
+          "illegible": false
+        },
+        {
+          "text": "Agit. potass. sol. | 3% ",
+          "confidence": "medium",
+          "confidence_reason": "The name 'Agit. potass. sol.' is somewhat clear, and the strength '3% ' is also partially clear.",
+          "illegible": false
+        },
+        {
+          "text": "Enil. comp. | 20%",
+          "confidence": "low",
+          "confidence_reason": "The name 'Enil. comp.' is abbreviated and unclear, and the strength '20%' is clear but context is needed for confirmation.",
+          "illegible": false
+        },
+        {
+          "text": "And. dec. | 30%",
+          "confidence": "low",
+          "confidence_reason": "The name 'And. dec.' is abbreviated and unclear, and the strength '30%' is clear but context is needed for confirmation.",
+          "illegible": false
+        },
+        {
+          "text": "Agit. graph. | 16",
+          "confidence": "low",
+          "confidence_reason": "The name 'Agit. graph.' is abbreviated and unclear, and the strength '16' is clear but context is needed for confirmation.",
+          "illegible": false
+        }
+      ],
+      "diagnostic_tests": [],
+      "medicine_count": 6
+    },
+    {
+      "image": "94.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "95.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "96.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "97.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "98.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "99.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "100.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "101.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "102.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "103.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "104.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "105.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "106.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "107.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "108.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "109.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "110.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "111.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "112.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "113.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "114.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "115.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "116.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "117.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "118.jpg",
+      "status": "error",
+      "error": "timed out",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "119.jpg",
+      "status": "error",
+      "error": "timed out",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "120.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "121.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "122.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "123.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "124.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "125.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "126.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "127.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "128.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    },
+    {
+      "image": "129.jpg",
+      "status": "rate_limit",
+      "medicines": [],
+      "diagnostic_tests": []
+    }
+  ],
+  "summary": {
+    "total": 129,
+    "success": 74,
+    "failed": 55,
+    "total_medicines_extracted": 216
+  }
+}

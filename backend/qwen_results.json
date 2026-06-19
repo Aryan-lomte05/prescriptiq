@@ -1,0 +1,1635 @@
+{
+  "model": "qwen/qwen2.5-vl-72b-instruct",
+  "preprocessing": "8-step CV pipeline",
+  "source": "reconstructed from comparison report (images 1-76)",
+  "results": [
+    {
+      "image": "1.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "medium",
+      "prescription_type": "handwritten",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "2.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Tab OFLAZEST OZ",
+          "strength": "null",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Tab AZENAC HR",
+          "strength": "null",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Tab ANDML",
+          "strength": "null",
+          "frequency": "2-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Tab ZOFER UV",
+          "strength": "null",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "3.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Cocaine Hydrochlorate",
+          "strength": "gr. 1/4",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the drug name is identifiable."
+        },
+        {
+          "name": "Adrenalin Oleate",
+          "strength": "m. 1/2",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the drug name is identifiable."
+        },
+        {
+          "name": "Saline Sol. (Branwell)",
+          "strength": "300",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the drug name is identifiable."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "4.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "5.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Syp eprodox",
+          "strength": "3.5ml",
+          "frequency": "twice (0-0)",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "Syp coxin",
+          "strength": "4mg",
+          "frequency": "BD (4mg)",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "Syp meftal-P",
+          "strength": "4mg",
+          "frequency": "BD (6mg)",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "Syp eprodox",
+          "strength": "4ml",
+          "frequency": "twice (0-0)",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "6.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Remdesivir",
+          "strength": "200 mg",
+          "frequency": "IV",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Remdesivir",
+          "strength": "100 mg",
+          "frequency": "IV",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "7.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Omnice drops",
+          "strength": "0.3ml",
+          "frequency": "0.3ml - 0.3ml - 0.3ml",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Athakind drops",
+          "strength": "0.4ml",
+          "frequency": "0.4ml - 0.4ml - 0.4ml",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Adwent drops",
+          "strength": "0.8ml",
+          "frequency": "0.8ml - 0.8ml - 0.8ml",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Narodex manaldryl",
+          "strength": "500mg",
+          "frequency": "0-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Hirzole cream",
+          "strength": "twice daily",
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "8.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "T. SOMPRAT 60",
+          "strength": "null",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "T. NORMAXIN - RT",
+          "strength": "null",
+          "frequency": "0-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "9.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Azithromycin",
+          "strength": "200 mg/5mL",
+          "frequency": "Day 1: 15 mL, Day 2: 7.5 mL",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible, with no ambiguity in the drug name or dosage."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "10.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "11.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Sup. Sinmol DS",
+          "strength": "null",
+          "frequency": "4 ml BD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Sup. Mucolite LS",
+          "strength": "null",
+          "frequency": "2.5 ml BD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Tab. Meftal-P",
+          "strength": "null",
+          "frequency": "1 tab SOS",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Tf as adv.",
+          "strength": "null",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the instructions are straightforward."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "12.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "medium",
+      "prescription_type": "handwritten",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "13.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "medium",
+      "prescription_type": "handwritten",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "14.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Inj REMDEC",
+          "strength": "200 mg",
+          "frequency": "STAT",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows standard prescription format."
+        },
+        {
+          "name": "Inj REMDEC",
+          "strength": "100 mg",
+          "frequency": "OD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows standard prescription format."
+        },
+        {
+          "name": "Inj Actemra",
+          "strength": "400 mg",
+          "frequency": "OD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "15.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "medium",
+      "prescription_type": "handwritten",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "16.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "PARACETAMOL",
+          "strength": "1g",
+          "frequency": "QDS",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible for all fields."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "17.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Tab. Augmentin",
+          "strength": "625mg",
+          "frequency": "1-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Enzoflam",
+          "strength": "1-0-1",
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. PanD",
+          "strength": "40mg",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Hexigel gum paint",
+          "strength": "1-0-1",
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "18.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Phenytion Sodium Extended",
+          "strength": "100 mg",
+          "frequency": "tid",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible, with no ambiguity in the drug name, strength, or frequency."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "19.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "low",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "illegible",
+          "strength": "null",
+          "frequency": "null",
+          "confidence": "low",
+          "confidence_reason": "The handwriting is too ambiguous to identify the medicine name."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "20.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Shiveshot",
+          "strength": "25 mg",
+          "frequency": "1 qdn",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible for the medicine name, strength, form, frequency, and duration."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "21.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "22.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "low",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "illegible",
+          "strength": "null",
+          "frequency": "null",
+          "confidence": "low",
+          "confidence_reason": "The handwriting is highly illegible and cannot be confidently interpreted."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "23.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "T. Ranitidine",
+          "strength": "150mg",
+          "frequency": "BD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows standard prescription format."
+        },
+        {
+          "name": "T. Paracetamol",
+          "strength": "500mg",
+          "frequency": "TDS",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "24.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "T. Duplet A",
+          "strength": "5mg",
+          "frequency": "1-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "i. Aproton",
+          "strength": "80mg",
+          "frequency": "OD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "i. Nitin contin",
+          "strength": "2.5mg",
+          "frequency": "OD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "25.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "medium",
+      "prescription_type": "handwritten",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "26.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Zendil",
+          "strength": "20mg",
+          "frequency": "BD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Ferrous Sulfate",
+          "strength": "300mg",
+          "frequency": "TID",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Humulin N",
+          "strength": "30 units",
+          "frequency": "SQ OD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "27.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "mixed",
+      "medicines": [
+        {
+          "name": "MINIPRESS (prazosin HCl)",
+          "strength": "1mg, 2mg, 5mg",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly printed and legible."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "28.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Inj. Liposomal Amphotericin B",
+          "strength": "50mg",
+          "frequency": "6 vials/day",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "29.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Tr Belladonna",
+          "strength": "15 ml",
+          "frequency": "5ml tid a.c.",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Amphogel q.s.d",
+          "strength": "120 ml",
+          "frequency": "5ml tid a.c.",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "30.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Cap. Phexin",
+          "strength": "500mg",
+          "frequency": "1-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Zeecadot PT",
+          "strength": "1-0-1",
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Stolin gum paint",
+          "strength": "1-0-1",
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Colgate Plax mouth wash",
+          "strength": null,
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Oral B Pro 2 2000N electric brush",
+          "strength": null,
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "31.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Erythromycin ethylsuccinate",
+          "strength": "400 mg/5 mL",
+          "frequency": "q.i.d.",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible, with no ambiguity in the text."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "32.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "low",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "WRITE OUT ONE THOUSAND TIMES. CAPITALISM IS WONDERFUL",
+          "strength": null,
+          "frequency": null,
+          "confidence": "low",
+          "confidence_reason": "The text is not a standard medicine name or dosage instruction."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "33.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "T. Azee",
+          "strength": "500mg",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Syp. Tusq",
+          "strength": "1 tsp",
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "T. Pan",
+          "strength": "40mg",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "T. Dolo 650",
+          "strength": "650mg",
+          "frequency": "SOS",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "34.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "medium",
+      "prescription_type": "handwritten",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "35.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "36.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "medium",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "cap- doxy-100",
+          "strength": "100",
+          "frequency": "1-0-1",
+          "confidence": "high",
+          "confidence_reason": "The name is partially readable but identifiable as a common medication."
+        },
+        {
+          "name": "montair",
+          "strength": "null",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The name and strength are clearly readable."
+        },
+        {
+          "name": "vit c 500",
+          "strength": "500",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The name is partially readable but identifiable as a common medication."
+        },
+        {
+          "name": "zincert",
+          "strength": "null",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The name and frequency are clearly readable."
+        },
+        {
+          "name": "metoclopramide",
+          "strength": "25",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The name, strength, and frequency are clearly readable."
+        },
+        {
+          "name": "elvas",
+          "strength": "null",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The name and frequency are clearly readable."
+        },
+        {
+          "name": "d-xyteas",
+          "strength": "null",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The name and strength are clearly readable."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "37.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "medium",
+      "prescription_type": "handwritten",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "38.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "39.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Folic Acid",
+          "strength": "5mg",
+          "frequency": "OD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and identifiable."
+        },
+        {
+          "name": "B12 Inj",
+          "strength": "1000mcg",
+          "frequency": "OD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and identifiable."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "40.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Pitrosome (Liposomal Amphotericin)",
+          "strength": "500 mcg",
+          "frequency": "OD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "41.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Amoxicillin",
+          "strength": "50 mg",
+          "frequency": "3 ad 5 val",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible, with no ambiguity in the text."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "42.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "mixed",
+      "medicines": [
+        {
+          "name": "Paracetamol",
+          "strength": "50mg",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows standard prescription format."
+        },
+        {
+          "name": "Ibuprofen",
+          "strength": "150mg",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "43.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Rg. Lq. Simple",
+          "strength": "null",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "Ac. Dil. Acid. Dil",
+          "strength": "null",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "Rg. Chloroform",
+          "strength": "null",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "44.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "45.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Croxinm",
+          "strength": "1/2",
+          "frequency": "1-1-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Cleod",
+          "strength": "1/3",
+          "frequency": "1-1-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Omeprazole",
+          "strength": "20",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Azithromycin",
+          "strength": "500",
+          "frequency": "OD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Polymal",
+          "strength": "10",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Nasif",
+          "strength": "null",
+          "frequency": "6-6",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "46.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "AmbiSome",
+          "strength": "50mg",
+          "frequency": "1-20",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the drug name is a known brand."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "47.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Shiveshrot",
+          "strength": "25 mg",
+          "frequency": "1 tab BD",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "48.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Deflazacort",
+          "strength": "6mg",
+          "frequency": "BD",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible for the medicine name, strength, form, frequency, and duration."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "49.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "50.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "51.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "52.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Potass Brom.",
+          "strength": "3 vi",
+          "frequency": "Two teaspoonfuls every 3 hours",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Spts. Ammon aromat.",
+          "strength": "3 vi",
+          "frequency": "Two teaspoonfuls every 3 hours",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Elix. Simplex q.s. ad",
+          "strength": "3 iii",
+          "frequency": "Two teaspoonfuls every 3 hours",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "53.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "T. CROHAN PR",
+          "strength": "null",
+          "frequency": "1-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "54.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Atenolol",
+          "strength": "25mg",
+          "frequency": "1 po QD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "55.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Syp Augmentin Duo",
+          "strength": "6 ml",
+          "frequency": "BD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "Syp Ambroodil-5",
+          "strength": "4 ml",
+          "frequency": "BD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "NasoClear Nasal drops",
+          "strength": "QID",
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "Tab LCZ (Levocetirizine)",
+          "strength": "5 mg",
+          "frequency": "1/2 tab",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "56.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Zendil",
+          "strength": "20mg",
+          "frequency": "20mg P.O. Q6H",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Ferrous Sulfate",
+          "strength": "300mg",
+          "frequency": "300mg P.O. TID C meals",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Humulin N",
+          "strength": "30 units",
+          "frequency": "SQ QAM",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "57.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Diphenhydramine",
+          "strength": "0.125 mg",
+          "frequency": "1-0-1",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "58.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Syr. Cefelac",
+          "strength": "5ml/100mg",
+          "frequency": "BD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Syr. RB Tone Kid",
+          "strength": "5ml/80mg",
+          "frequency": "OD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Syr. Witargyl",
+          "strength": "3ml",
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "59.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Adv. Iopa",
+          "strength": "null",
+          "frequency": "BD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "warm saline-gargles",
+          "strength": "null",
+          "frequency": "null",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "Clohex plus Mouthwash",
+          "strength": "null",
+          "frequency": "BD",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        },
+        {
+          "name": "Tab Ketord DT",
+          "strength": "null",
+          "frequency": "SOS",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a common prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "60.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "LIPOSOMAL AMPHOTERICIN-B",
+          "strength": "350mg",
+          "frequency": "daily",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "AMPHOTERICIN-B",
+          "strength": "70mg",
+          "frequency": "daily",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "ISAUVUCONAZOLE",
+          "strength": "200mg",
+          "frequency": "1-1-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "ISAUVUCONAZOLE",
+          "strength": "200mg",
+          "frequency": "1-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "61.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Aretaminophen",
+          "strength": "650mg",
+          "frequency": "9th PRN",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible."
+        },
+        {
+          "name": "Aspirin",
+          "strength": "81mg",
+          "frequency": "PO daily",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible."
+        },
+        {
+          "name": "Clopidogrel",
+          "strength": "75mg",
+          "frequency": "PO daily",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "62.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Folic Acid",
+          "strength": "5mg",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Frisium",
+          "strength": "5mg",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tensifon Plus",
+          "strength": "null",
+          "frequency": "1-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "63.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "medium",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "C10 Allergic Rhinitis",
+          "strength": "null",
+          "frequency": "null",
+          "confidence": "low",
+          "confidence_reason": "The text is not a medicine name but a condition, and the handwriting is unclear."
+        },
+        {
+          "name": "C10 severe",
+          "strength": "null",
+          "frequency": "null",
+          "confidence": "low",
+          "confidence_reason": "The text is not a medicine name but a condition, and the handwriting is unclear."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "64.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "65.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Tramadol + Paracetamol tab",
+          "strength": "null",
+          "frequency": "1 tab every 6 hours",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible, with no ambiguity in the medicine name or instructions."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "66.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "67.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Tab. Ramilo 5mg",
+          "strength": "5mg",
+          "frequency": "0-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Arvatsyrp",
+          "strength": "0-0-1",
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Thyrox 75mcg",
+          "strength": "75mcg",
+          "frequency": "0-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Eplex Fort",
+          "strength": "1-0-0",
+          "frequency": null,
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "68.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "69.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "PABLINEX",
+          "strength": "null",
+          "frequency": "TDS",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible for the medicine name, form, frequency, and duration."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "70.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Amoxicillin",
+          "strength": "50 mg",
+          "frequency": "3 ad 5 ml",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible, with no ambiguity in the text."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "71.jpg",
+      "qwen_status": "error",
+      "overall_confidence": "unknown",
+      "prescription_type": "unknown",
+      "medicines": [],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "72.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Tab. Ultrafen-Plus",
+          "strength": "null",
+          "frequency": "0-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Relentus",
+          "strength": "null",
+          "frequency": "0-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Cap. Progynova",
+          "strength": "null",
+          "frequency": "2-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Uthreal-D",
+          "strength": "null",
+          "frequency": "0-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Castilix",
+          "strength": "null",
+          "frequency": "2-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Diclofenac",
+          "strength": "null",
+          "frequency": "0-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Ultrafen-D",
+          "strength": "null",
+          "frequency": "0-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Cap. Omeprazole",
+          "strength": "null",
+          "frequency": "2-0-0",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "73.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Syp. Omezzit",
+          "strength": "null",
+          "frequency": "30min before meals",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "T. Lanzol",
+          "strength": "15mg",
+          "frequency": "1-0-1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Entrogermina",
+          "strength": "5ml",
+          "frequency": "once in a day",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        },
+        {
+          "name": "Syp. Relunt plus",
+          "strength": "2.5ml",
+          "frequency": "0-2.5ml",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and the dosage instructions are straightforward."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "74.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Tab. Lanol-ER",
+          "strength": "null",
+          "frequency": "1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        },
+        {
+          "name": "Tab. Doxiban",
+          "strength": "null",
+          "frequency": "1",
+          "confidence": "high",
+          "confidence_reason": "The text is clearly legible and follows a standard prescription format."
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    },
+    {
+      "image": "75.jpg",
+      "qwen_status": "ok",
+      "overall_confidence": "high",
+      "prescription_type": "handwritten",
+      "medicines": [
+        {
+          "name": "Amoxicillin",
+          "strength": "500mg",
+          "frequency": "3X a day",
+          "confidence": "high",
+          "confidence_reason": "The handwriting is clear and legible, with no ambiguity in the drug name, strength, form, frequency,"
+        }
+      ],
+      "_reconstructed_from": "qwen_vs_llama_comparison.md"
+    }
+  ]
+}
