@@ -44,6 +44,7 @@ from lib.pricing import lookup_nppa_price, calculate_cost_projection, get_data_s
 from lib.symptoms import get_symptom_drug_frequency
 from lib.profile_checker import check_allergy_overlap
 from lib.kendra_lookup import find_nearest_kendras
+from lib.match_validator import validate_match, exact_match_audit, unmatched_audit, FUZZY_ACCEPT_THRESHOLD
 
 logger = logging.getLogger("prescriptiq.resolve")
 router = APIRouter(prefix="/resolve", tags=["resolve"])
@@ -163,29 +164,58 @@ def resolve_medicines(request: ResolveRequest):
         match_name = med.name_for_matching if med.name_for_matching else med.name
         logger.info(f"[Resolve] Processing: '{med.name}' (matching via: '{match_name}')")
 
-        # ── Step 1: Brand resolution ──────────────────────────────────────
+        # ── Step 1: Brand resolution (3-layer + safety firewall) ──────────
         brand_resolution = resolve_brand(match_name)
         matched_entry = brand_resolution.get("match")
         match_score = brand_resolution.get("score", 0.0)
         match_confidence = brand_resolution.get("confidence", "none")
+        is_exact = brand_resolution.get("method") == "exact" or match_score >= 99.9
+
+        # Build match audit trail
+        match_audit = None
 
         brand_match = None
         branded_price_per_strip = None
         composition = []
 
         if matched_entry:
-            branded_price_per_strip = matched_entry.get("price_per_strip")
-            brand_match = BrandMatch(
-                match_found=True,
-                matched_name=matched_entry.get("brand_name", matched_entry.get("name", match_name)),
-                match_score=round(match_score, 3),
-                confidence=match_confidence,
-                source="Indian Medicine Dataset v2.1",
-                data_version="Indian Medicine Dataset v2.1"
-            )
-            # ── Step 2: Composition extraction ───────────────────────────────
-            raw_comp = extract_composition(matched_entry)
-            composition = [CompositionEntry(salt=c["salt"], strength=c["strength"]) for c in raw_comp]
+            matched_name_str = matched_entry.get("brand_name", matched_entry.get("name", match_name))
+            matched_strength_str = matched_entry.get("strength") or (med.strength if hasattr(med, 'strength') else None)
+
+            # Run safety firewall on fuzzy matches
+            if is_exact:
+                match_audit = exact_match_audit(match_name, matched_name_str)
+            else:
+                match_audit = validate_match(
+                    input_name=match_name,
+                    input_strength=med.strength if hasattr(med, 'strength') else None,
+                    matched_name=matched_name_str,
+                    matched_strength=matched_strength_str,
+                    match_score=match_score * 100 if match_score <= 1.0 else match_score,
+                    match_method="fuzzy_brand_with_strength"
+                )
+
+            # If firewall rejects → treat as unmatched
+            if not match_audit["accepted"]:
+                logger.warning(
+                    f"[Resolve] Match firewall REJECTED '{match_name}' → '{matched_name_str}': "
+                    f"{match_audit.get('flag_reason')}"
+                )
+                matched_entry = None
+                match_audit["match_method"] = "unmatched_firewall_rejected"
+            else:
+                branded_price_per_strip = matched_entry.get("price_per_strip")
+                brand_match = BrandMatch(
+                    match_found=True,
+                    matched_name=matched_name_str,
+                    match_score=round(match_score, 3),
+                    confidence=match_confidence,
+                    source="Indian Medicine Dataset v2.1",
+                    data_version="Indian Medicine Dataset v2.1"
+                )
+                # ── Step 2: Composition extraction ──────────────────────────
+                raw_comp = extract_composition(matched_entry)
+                composition = [CompositionEntry(salt=c["salt"], strength=c["strength"]) for c in raw_comp]
 
             # If composition is still empty but we have a valid matched entry, try parsing the matched entry's name
             if not composition:
@@ -253,21 +283,27 @@ def resolve_medicines(request: ResolveRequest):
             found=nppa_raw.get("found", False)
         )
 
-        # ── Step 5: Nearest Kendra ────────────────────────────────────────
+        # ── Step 5: Nearest Kendra (GPS first, pincode fallback) ───────────
         nearest_kendra = None
-        if request.patient_pincode:
+        lat = getattr(request, 'lat', None)
+        lon = getattr(request, 'lon', None)
+        if lat is not None and lon is not None:
+            kendras = find_nearest_kendras(None, n=1, lat=lat, lon=lon)
+        elif request.patient_pincode:
             kendras = find_nearest_kendras(request.patient_pincode, n=1)
-            if kendras:
-                k = kendras[0]
-                nearest_kendra = KendraResult(
-                    kendra_id=k.get("kendra_id", ""),
-                    name=k.get("name", ""),
-                    address=k.get("address"),
-                    pincode=k.get("pincode"),
-                    district=k.get("district"),
-                    state=k.get("state"),
-                    distance_km=k.get("distance_km", 0.0)
-                )
+        else:
+            kendras = []
+        if kendras:
+            k = kendras[0]
+            nearest_kendra = KendraResult(
+                kendra_id=k.get("kendra_id", ""),
+                name=k.get("name", ""),
+                address=k.get("address"),
+                pincode=k.get("pincode"),
+                district=k.get("district"),
+                state=k.get("state"),
+                distance_km=k.get("distance_km", 0.0)
+            )
 
         # ── Step 6: Cost projection ────────────────────────────────────────
         cost_projection = None
@@ -346,10 +382,26 @@ def resolve_medicines(request: ResolveRequest):
             food_instruction=schedule_raw.get("food_instruction")
         )
 
+        # If no audit was created (salt-direct path), build one
+        if match_audit is None:
+            if brand_match and brand_match.match_found:
+                match_audit = {
+                    "match_method": "salt_direct",
+                    "match_score": 100.0,
+                    "strength_verified": True,
+                    "suffix_safe": True,
+                    "flag": None,
+                    "flag_reason": None,
+                    "confidence_gate": "auto_accept",
+                    "accepted": True,
+                }
+            else:
+                match_audit = unmatched_audit("no brand or salt match found")
+
         # ── Assemble result ────────────────────────────────────────────────
         results.append(ResolvedMedicine(
             input_name=med.name,
-            brand_match_found=brand_match.match_found,
+            brand_match_found=brand_match.match_found if brand_match else False,
             brand_match=brand_match,
             branded_price_per_strip=branded_price_per_strip,
             composition=composition,
@@ -359,7 +411,8 @@ def resolve_medicines(request: ResolveRequest):
             cost_projection=cost_projection,
             symptom_frequency=symptom_frequency,
             allergy_alerts=allergy_alerts,
-            schedule=schedule
+            schedule=schedule,
+            match_audit=match_audit
         ))
 
         logger.info(

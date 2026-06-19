@@ -82,18 +82,21 @@ OCR_SYSTEM_PROMPT = """You are a prescription parsing assistant. Your ONLY job i
       "frequency": "e.g. 1-0-1 or OD or BD or TDS or null",
       "duration": "e.g. 5 days or null",
       "confidence": "high|medium|low",
+      "confidence_reason": "one sentence explaining WHY this confidence level — e.g. 'brand name clearly printed', 'handwriting partially obscured on last two letters', 'strength legible but drug name ambiguous'",
       "illegible": false,
       "raw_text": null
     }
   ],
   "diagnostic_tests": [{"name": "string", "confidence": "high|medium|low"}],
-  "prescription_type": "printed|handwritten|mixed"
+  "prescription_type": "printed|handwritten|mixed",
+  "overall_confidence": "high|medium|low"
 }
 MANDATORY RULES:
-- Handwriting can be ambiguous. You must use your clinical knowledge of common Indian brand names and drug terminology to decipher ambiguous text accurately. Match handwritten letter shapes to known real-world drugs where the visual evidence strongly supports it.
+- Handwriting can be ambiguous. Use your clinical knowledge of common Indian brand names and drug terminology to decipher ambiguous text accurately. Match handwritten letter shapes to known real-world drugs where visual evidence strongly supports it.
+- confidence_reason MUST be a specific, factual observation about THIS medicine's legibility — never generic.
 - Set illegible:true and raw_text to the raw characters if a medicine name cannot be confidently read.
 - NEVER add diagnoses, conditions, or clinical recommendations.
-- Confidence: high=clearly readable brand name, medium=partially readable, low=barely readable.
+- Confidence: high=clearly readable brand name and strength, medium=partially readable but identifiable, low=barely readable or ambiguous.
 - Return ONLY valid JSON. No explanations, no markdown, no extra text."""
 
 SYMPTOM_EXTRACT_PROMPT = """You are a symptom extraction assistant. Extract ONLY symptom and complaint mentions from the patient's spoken description. Return strict JSON:

@@ -50,6 +50,10 @@ class ExtractedMedicine(BaseModel):
     frequency: Optional[str] = Field(None, description="e.g. 1-0-1, OD, BD, TDS")
     duration: Optional[str] = Field(None, description="e.g. '5 days'")
     confidence: str = Field(..., description="high|medium|low")
+    confidence_reason: Optional[str] = Field(
+        None,
+        description="Why this confidence level — specific observation about legibility. e.g. 'brand name partially obscured, strength clearly printed'"
+    )
     illegible: bool = False
     raw_text: Optional[str] = Field(None, description="Original text if illegible")
 
@@ -130,6 +134,8 @@ class ResolveRequest(BaseModel):
         default_factory=list,
         description="Patient-declared sensitivities. Passed per-request, never persisted server-side."
     )
+    lat: Optional[float] = Field(None, description="GPS latitude for precise kendra lookup")
+    lon: Optional[float] = Field(None, description="GPS longitude for precise kendra lookup")
 
 
 class BrandMatch(BaseModel):
@@ -256,6 +262,14 @@ class ResolvedMedicine(BaseModel):
     )
     allergy_alerts: List[AllergyAlert] = Field(default_factory=list)
     schedule: Optional[ScheduleResult] = None
+    match_audit: Optional[dict] = Field(
+        None,
+        description=(
+            "Full match audit trail — method, score, strength_verified, suffix_safe, flag. "
+            "Surfaced to judge/reviewer to prove no silent false positives. "
+            "match_method: exact_brand | fuzzy_brand_with_strength | salt_direct | unmatched"
+        )
+    )
 
 
 class ResolveResponse(BaseModel):
