@@ -19,119 +19,21 @@ Model routing:
   handwritten/mixed → llama-4-maverick (higher capacity, 128k context)
   printed/unknown   → llama-4-scout (faster, excellent for clean text)
 """
-import base64
+import asyncio
 import logging
-import numpy as np
-from io import BytesIO
 from fastapi import APIRouter, HTTPException
-from PIL import Image
 
-from schemas import OCRRequest, OCRResponse, ExtractedMedicine, DiagnosticTest
-from lib.groq_client import call_ocr
+from schemas import OCRRequest, OCRResponse, ExtractedMedicine, DiagnosticTest, DualOCRResponse, ConsensedMedicine
+from lib.groq_client import call_ocr, call_ocr_focused
+from lib.qwen_client import call_ocr_qwen
+from lib.consensus import build_consensus
+from lib.ocr_utils import preprocess_image_base64 as _preprocess_image_base64, confidence_reason_from_medicine
 
 logger = logging.getLogger("prescriptiq.ocr")
 router = APIRouter(prefix="/ocr", tags=["ocr"])
 
 
-# ---------------------------------------------------------------------------
-# Image preprocessing (OpenCV pipeline)
-# ---------------------------------------------------------------------------
-
-def _preprocess_image_base64(image_b64: str) -> str:
-    """
-    Applies OpenCV preprocessing to improve OCR accuracy on prescription images.
-
-    Pipeline:
-      1. Decode base64 → PIL Image → numpy array
-      2. Convert to grayscale
-      3. CLAHE (Contrast Limited Adaptive Histogram Equalization) — enhances faded ink
-      4. Otsu's binarization — converts to clean black/white
-      5. Deskew using Hough line transform — corrects tilt up to ±10 degrees
-      6. Re-encode as base64 JPEG
-
-    If preprocessing fails for any reason, returns the original image unchanged.
-    Never raises — OCR must always proceed.
-    """
-    try:
-        import cv2
-
-        # Decode
-        img_bytes = base64.b64decode(image_b64)
-        pil_img = Image.open(BytesIO(img_bytes)).convert("RGB")
-        img_np = np.array(pil_img)
-
-        # Convert to grayscale
-        gray = cv2.cvtColor(img_np, cv2.COLOR_RGB2GRAY)
-
-        # 1. CLAHE contrast enhancement
-        clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-        enhanced = clahe.apply(gray)
-
-        # 2. Otsu binarization
-        _, binary = cv2.threshold(enhanced, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-
-        # 3. Deskew via Hough transform
-        deskewed = _deskew(binary)
-
-        # Re-encode to JPEG base64
-        pil_out = Image.fromarray(deskewed)
-        buffer = BytesIO()
-        pil_out.save(buffer, format="JPEG", quality=95)
-        return base64.b64encode(buffer.getvalue()).decode("utf-8")
-
-    except ImportError:
-        # cv2 not available — use image as-is
-        logger.warning("[OCR] OpenCV not available, skipping preprocessing")
-        return image_b64
-    except Exception as e:
-        logger.warning(f"[OCR] Preprocessing failed ({e}), using original image")
-        return image_b64
-
-
-def _deskew(binary_img: np.ndarray) -> np.ndarray:
-    """
-    Deskews a binary image using the Hough line transform.
-    Corrects rotation angles within ±10 degrees.
-    Returns the corrected image, or the original if no correction needed.
-    """
-    try:
-        import cv2
-
-        # Detect edges
-        edges = cv2.Canny(binary_img, 50, 150, apertureSize=3)
-        lines = cv2.HoughLines(edges, 1, np.pi / 180, threshold=100)
-
-        if lines is None or len(lines) == 0:
-            return binary_img
-
-        # Compute median angle
-        angles = []
-        for line in lines[:20]:  # Use top 20 lines only
-            rho, theta = line[0]
-            angle_deg = np.degrees(theta) - 90
-            if abs(angle_deg) < 10:  # Only correct small skews
-                angles.append(angle_deg)
-
-        if not angles:
-            return binary_img
-
-        median_angle = float(np.median(angles))
-        if abs(median_angle) < 0.5:  # Skip trivial corrections
-            return binary_img
-
-        h, w = binary_img.shape
-        center = (w // 2, h // 2)
-        M = cv2.getRotationMatrix2D(center, median_angle, 1.0)
-        rotated = cv2.warpAffine(
-            binary_img, M, (w, h),
-            flags=cv2.INTER_LINEAR,
-            borderMode=cv2.BORDER_REPLICATE
-        )
-        logger.debug(f"[OCR] Deskewed by {median_angle:.2f} degrees")
-        return rotated
-
-    except Exception:
-        return binary_img
+# Preprocessing logic lives in lib/ocr_utils.py (shared with WhatsApp webhook)
 
 
 # ---------------------------------------------------------------------------
@@ -217,6 +119,7 @@ async def ocr_prescription(request: OCRRequest):
             frequency=m.get("frequency"),
             duration=m.get("duration"),
             confidence=m.get("confidence", "low"),
+            confidence_reason=confidence_reason_from_medicine(m),
             illegible=m.get("illegible", False),
             raw_text=m.get("raw_text")
         ))
@@ -249,4 +152,107 @@ async def ocr_prescription(request: OCRRequest):
         overall_confidence=overall_confidence,
         diagnostic_tests=diagnostic_tests,
         model_used=model_used
+    )
+
+
+# ---------------------------------------------------------------------------
+# Dual-OCR endpoint  — POST /api/ocr/dual
+# ---------------------------------------------------------------------------
+
+@router.post("/dual", response_model=DualOCRResponse)
+async def ocr_dual(request: OCRRequest):
+    """
+    POST /api/ocr/dual
+
+    Runs BOTH Groq Llama-4-Scout AND Qwen2.5-VL-72B simultaneously on the
+    same preprocessed image, then pipes both outputs through the consensus
+    engine to produce a merged, field-level verified result.
+
+    Resolution states per medicine:
+      consensus_verified  — both models resolved to same DB entry
+      consensus_bridged   — neither alone passed resolver, but both point
+                            to same DB entry in relaxed candidate lists
+                            (solves the Andial/ANDML/Andil case)
+      model_a_only        — only Groq found a safe match
+      model_b_only        — only Qwen found a safe match
+      disagreement        — both found matches, different entries
+      unresolved          — no model found a safe match
+    """
+    if not request.image_base64:
+        raise HTTPException(status_code=400, detail="image_base64 is required")
+
+    processed_b64 = _preprocess_image_base64(request.image_base64)
+
+    # Run both models in parallel
+    groq_result, qwen_result = await asyncio.gather(
+        call_ocr(processed_b64, request.prescription_type),
+        call_ocr_qwen(processed_b64, request.prescription_type),
+        return_exceptions=True
+    )
+
+    if isinstance(groq_result, Exception):
+        logger.error(f"[OCR/dual] Groq exception: {groq_result}")
+        groq_result = {"error": True, "medicines": [], "code": "GROQ_EXCEPTION"}
+    if isinstance(qwen_result, Exception):
+        logger.error(f"[OCR/dual] Qwen exception: {qwen_result}")
+        qwen_result = {"error": True, "medicines": [], "code": "QWEN_EXCEPTION"}
+
+    groq_meds = groq_result.get("medicines", []) if not groq_result.get("error") else []
+    qwen_meds  = qwen_result.get("medicines", []) if not qwen_result.get("error") else []
+
+    if not groq_meds and not qwen_meds:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": True,
+                "code": "DUAL_OCR_FAILED",
+                "message": "Both OCR models failed or found no medicines.",
+                "groq_error": groq_result.get("code"),
+                "qwen_error": qwen_result.get("code"),
+                "recoverable": True,
+                "fallback_action": "manual_entry"
+            }
+        )
+
+    consensus_list = build_consensus(groq_meds, qwen_meds)
+
+    consensed = []
+    for item in consensus_list:
+        ja = item.get("jan_aushadhi")
+        ja_name  = (ja.get("salt_normalized") or ja.get("salt_name", "")) if ja else None
+        ja_price = float(ja.get("price") or ja.get("mrp") or 0) if ja else None
+
+        consensed.append(ConsensedMedicine(
+            name=item["name"],
+            raw_groq=item.get("raw_groq"),
+            raw_qwen=item.get("raw_qwen"),
+            resolution_state=item["resolution_state"],
+            consensus_score=item.get("consensus_score", 0.0),
+            composition=item.get("composition_str") or None,
+            price_inr=item.get("price_inr"),
+            jan_aushadhi_name=ja_name,
+            jan_aushadhi_price=ja_price,
+            form=item.get("form"),
+            strength=item.get("strength"),
+            frequency=item.get("frequency"),
+            disagreement_note=item.get("disagreement_note"),
+        ))
+
+    logger.info(
+        f"[OCR/dual] Done: {len(consensed)} medicines | "
+        f"verified={sum(1 for c in consensed if 'consensus' in c.resolution_state)} "
+        f"unresolved={sum(1 for c in consensed if c.resolution_state == 'unresolved')}"
+    )
+
+    return DualOCRResponse(
+        medicines=consensed,
+        prescription_type_detected=(
+            groq_result.get("prescription_type")
+            or qwen_result.get("prescription_type")
+            or request.prescription_type
+        ),
+        groq_model=groq_result.get("_model_used", "llama-4-scout"),
+        qwen_model=qwen_result.get("_model_used", "qwen2.5-vl-72b"),
+        groq_count=len(groq_meds),
+        qwen_count=len(qwen_meds),
     )

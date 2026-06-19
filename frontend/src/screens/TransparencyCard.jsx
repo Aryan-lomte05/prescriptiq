@@ -150,7 +150,11 @@ export const TransparencyCard = () => {
       compositionName: r.composition && r.composition.length > 0 ? r.composition[0].salt : (r.allergy_alerts?.[0]?.composition || "Amoxicillin"),
       declaredSensitivity: r.allergy_alerts?.[0]?.declared_sensitivity || "Penicillin sensitivity",
       isMatched: r.brand_match_found,
-      savings: savings || Math.max(0, brandedTotal - genericTotal)
+      savings: savings || Math.max(0, brandedTotal - genericTotal),
+      // Dual-OCR consensus state (set when /api/ocr/dual was used)
+      consensusState: r.resolution_state || null,
+      rawGroq: r.raw_groq || null,
+      rawQwen: r.raw_qwen || null,
     };
   };
 
@@ -386,7 +390,31 @@ export const TransparencyCard = () => {
                 
                 <div className="med-header" onClick={() => toggleExpand(med.id)}>
                   <div className="med-title-area">
-                    <h3 className="med-name">{med.inputName}</h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <h3 className="med-name">{med.inputName}</h3>
+                      {med.consensusState && (
+                        <span style={{
+                          fontSize: '0.65rem',
+                          fontWeight: 700,
+                          padding: '2px 6px',
+                          borderRadius: 99,
+                          letterSpacing: '0.03em',
+                          ...(med.consensusState.startsWith('consensus')
+                            ? { background: 'var(--color-primary-light, #d1fae5)', color: 'var(--color-primary, #059669)' }
+                            : med.consensusState === 'unresolved'
+                            ? { background: '#fef2f2', color: '#dc2626' }
+                            : { background: '#fffbeb', color: '#b45309' }
+                          )
+                        }}>
+                          {med.consensusState === 'consensus_verified' && '✦ Dual-verified'}
+                          {med.consensusState === 'consensus_bridged' && '✦ Bridged'}
+                          {med.consensusState === 'model_a_only' && '⚑ Groq only'}
+                          {med.consensusState === 'model_b_only' && '⚑ Qwen only'}
+                          {med.consensusState === 'disagreement' && '⚠ Conflict'}
+                          {med.consensusState === 'unresolved' && '✕ Unresolved'}
+                        </span>
+                      )}
+                    </div>
                     <p className="med-comp">{med.composition}</p>
                   </div>
                   <button className="expand-btn">

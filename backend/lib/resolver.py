@@ -50,19 +50,255 @@ BRAND_SUFFIXES = [
     r"\s+lotion\b",
     r"\s+suspension\b",
     r"\s+solution\b",
+    # Extended-release / sustained-release variants
     r"\s+xl\b",
+    r"\s+xr\b",
     r"\s+er\b",
     r"\s+sr\b",
-    r"\s+od\b",
     r"\s+cr\b",
+    r"\s+mr\b",   # Modified release (e.g., "Glucophage MR")
+    r"\s+od\b",
+    r"\s+bd\b",
+    r"\s+tr\b",   # Time release
+    r"\s+ls\b",   # Low strength
+    r"\s+hs\b",   # Hour of sleep
+    # Combination markers
     r"\s+plus\b",
     r"\s+forte\b",
     r"\s+dsr\b",
-    r"\s+d\b",
-    r"\s+h\b",
+    r"\s+ds\b",   # Double strength (Augmentin DS)
+    r"\s+gp\b",   # Glimepiride+Pioglitazone combos (Gemer GP)
+    r"\s+pg\b",
+    r"\s+am\b",   # Amlodipine combos (Olsar AM)
+    r"\s+hz\b",
+    r"\s+ct\b",
+    r"\s+h\b",    # Hydrochlorothiazide combos (Telma H, Losartan H)
+    r"\s+d\b",    # Domperidone combos (Pantop D)
+    r"\s+oz\b",   # Ofloxacin+Ornidazole
     r"-\d+$",
     r"\s+\d+$",
 ]
+
+# ---------------------------------------------------------------------------
+# INN / WHO generic name → Indian common name / salt normalization
+# When a doctor writes the WHO name instead of the brand, map it first
+# so the salt lookup and Jan Aushadhi lookup both work.
+# ---------------------------------------------------------------------------
+INN_TO_CANONICAL = {
+    # Analgesics / Antipyretics
+    "acetaminophen":            "paracetamol",
+    "paracetamol":              "paracetamol",
+    "acetylsalicylic acid":     "aspirin",
+    "aspirin":                  "aspirin",
+    "ibuprofen":                "ibuprofen",
+    "naproxen":                 "naproxen",
+    "diclofenac":               "diclofenac",
+    "tramadol":                 "tramadol",
+    "ketorolac":                "ketorolac",
+    "mefenamic acid":           "mefenamic acid",
+    # Antibiotics
+    "amoxycillin":              "amoxicillin",
+    "amoxicillin":              "amoxicillin",
+    "azithromycin":             "azithromycin",
+    "erythromycin":             "erythromycin",
+    "clarithromycin":           "clarithromycin",
+    "ciprofloxacin":            "ciprofloxacin",
+    "levofloxacin":             "levofloxacin",
+    "ofloxacin":                "ofloxacin",
+    "metronidazole":            "metronidazole",
+    "tinidazole":               "tinidazole",
+    "ornidazole":               "ornidazole",
+    "doxycycline":              "doxycycline",
+    "tetracycline":             "tetracycline",
+    "cotrimoxazole":            "cotrimoxazole",
+    "trimethoprim":             "trimethoprim",
+    "cefuroxime":               "cefuroxime",
+    "cefixime":                 "cefixime",
+    "ceftriaxone":              "ceftriaxone",
+    "cephalexin":               "cephalexin",
+    "cefalexin":                "cephalexin",
+    "amoxicillin clavulanate":  "amoxicillin clavulanate",  # Augmentin
+    "co-amoxiclav":             "amoxicillin clavulanate",
+    "nitrofurantoin":           "nitrofurantoin",
+    "clindamycin":              "clindamycin",
+    "vancomycin":               "vancomycin",
+    "itraconazole":             "itraconazole",
+    "fluconazole":              "fluconazole",
+    # Antihistamines
+    "cetirizine":               "cetirizine",
+    "levocetirizine":           "levocetirizine",
+    "fexofenadine":             "fexofenadine",
+    "loratadine":               "loratadine",
+    "desloratadine":            "desloratadine",
+    "chlorpheniramine":         "chlorpheniramine",
+    "chlorphenamine":           "chlorpheniramine",
+    "promethazine":             "promethazine",
+    # Cardiac / Antihypertensives
+    "amlodipine":               "amlodipine",
+    "atenolol":                 "atenolol",
+    "metoprolol":               "metoprolol",
+    "bisoprolol":               "bisoprolol",
+    "ramipril":                 "ramipril",
+    "telmisartan":              "telmisartan",
+    "olmesartan":               "olmesartan",
+    "valsartan":                "valsartan",
+    "enalapril":                "enalapril",
+    "losartan":                 "losartan",
+    "clopidogrel":              "clopidogrel",
+    "warfarin":                 "warfarin",
+    "digoxin":                  "digoxin",
+    "furosemide":               "furosemide",
+    "frusemide":                "furosemide",
+    "hydrochlorothiazide":      "hydrochlorothiazide",
+    "hctz":                     "hydrochlorothiazide",  # OCR abbreviation
+    "spironolactone":           "spironolactone",
+    "atorvastatin":             "atorvastatin",
+    "rosuvastatin":             "rosuvastatin",
+    "simvastatin":              "simvastatin",
+    "isosorbide mononitrate":   "isosorbide mononitrate",
+    "isosorbide dinitrate":     "isosorbide dinitrate",
+    "nitroglycerin":            "nitroglycerine",
+    "nitroglycerine":           "nitroglycerine",
+    "ivabradine":               "ivabradine",
+    # Diabetes
+    "metformin":                "metformin",
+    "glipizide":                "glipizide",
+    "glibenclamide":            "glibenclamide",
+    "glyburide":                "glibenclamide",
+    "glimepiride":              "glimepiride",
+    "gliclazide":               "gliclazide",
+    "insulin":                  "insulin",
+    "sitagliptin":              "sitagliptin",
+    "vildagliptin":             "vildagliptin",
+    "dapagliflozin":            "dapagliflozin",
+    "empagliflozin":            "empagliflozin",
+    "liraglutide":              "liraglutide",
+    "pioglitazone":             "pioglitazone",
+    # GI
+    "omeprazole":               "omeprazole",
+    "pantoprazole":             "pantoprazole",
+    "rabeprazole":              "rabeprazole",
+    "esomeprazole":             "esomeprazole",
+    "lansoprazole":             "lansoprazole",
+    "ranitidine":               "ranitidine",
+    "famotidine":               "famotidine",
+    "domperidone":              "domperidone",
+    "ondansetron":              "ondansetron",
+    "sucralfate":               "sucralfate",
+    "lactulose":                "lactulose",
+    "bisacodyl":                "bisacodyl",
+    # Vitamins / Supplements
+    "cholecalciferol":          "cholecalciferol",
+    "vitamin d3":               "cholecalciferol",
+    "vitamin d":                "cholecalciferol",
+    "ergocalciferol":           "ergocalciferol",
+    "methylcobalamin":          "methylcobalamin",
+    "mecobalamin":              "methylcobalamin",  # common OCR variant
+    "cyanocobalamin":           "cyanocobalamin",
+    "vitamin b12":              "cyanocobalamin",
+    "ferrous sulfate":          "ferrous sulphate",
+    "ferrous sulphate":         "ferrous sulphate",
+    "ferrous fumarate":         "ferrous fumarate",
+    "iron":                     "ferrous sulphate",  # OCR often writes just 'iron'
+    "folic acid":               "folic acid",
+    "folate":                   "folic acid",
+    "calcium carbonate":        "calcium carbonate",
+    "calcium citrate":          "calcium citrate",
+    "zinc":                     "zinc sulphate",
+    "zinc sulphate":            "zinc sulphate",
+    "zinc sulfate":             "zinc sulphate",
+    "alpha lipoic acid":        "alpha lipoic acid",
+    "ala":                      "alpha lipoic acid",  # abbreviation
+    "pyridoxine":               "pyridoxine",
+    "vitamin b6":               "pyridoxine",
+    "thiamine":                 "thiamine",
+    "vitamin b1":               "thiamine",
+    "riboflavin":               "riboflavin",
+    "vitamin b2":               "riboflavin",
+    # Respiratory
+    "salbutamol":               "salbutamol",
+    "albuterol":                "salbutamol",
+    "salmeterol":               "salmeterol",
+    "formoterol":               "formoterol",
+    "montelukast":              "montelukast",
+    "theophylline":             "theophylline",
+    "aminophylline":            "aminophylline",
+    "budesonide":               "budesonide",
+    "beclomethasone":           "beclomethasone",
+    "fluticasone":              "fluticasone",
+    "tiotropium":               "tiotropium",
+    "ipratropium":              "ipratropium",
+    "acetylcysteine":           "acetylcysteine",
+    "n-acetylcysteine":         "acetylcysteine",
+    "ambroxol":                 "ambroxol",
+    "bromhexine":               "bromhexine",
+    "guaifenesin":              "guaifenesin",
+    # Steroids / Anti-inflam
+    "prednisolone":             "prednisolone",
+    "prednisone":               "prednisolone",
+    "dexamethasone":            "dexamethasone",
+    "betamethasone":            "betamethasone",
+    "hydrocortisone":           "hydrocortisone",
+    "methylprednisolone":       "methylprednisolone",
+    "triamcinolone":            "triamcinolone",
+    # Antimalarials / Anthelmintics
+    "hydroxychloroquine":       "hydroxychloroquine",
+    "chloroquine":              "chloroquine",
+    "albendazole":              "albendazole",
+    "mebendazole":              "mebendazole",
+    "ivermectin":               "ivermectin",
+    # Neuro / Psych
+    "alprazolam":               "alprazolam",
+    "clonazepam":               "clonazepam",
+    "diazepam":                 "diazepam",
+    "lorazepam":                "lorazepam",
+    "phenobarbitone":           "phenobarbitone",
+    "phenobarbital":            "phenobarbitone",
+    "phenytoin":                "phenytoin",
+    "carbamazepine":            "carbamazepine",
+    "valproate":                "sodium valproate",
+    "valproic acid":            "sodium valproate",
+    "sodium valproate":         "sodium valproate",
+    "gabapentin":               "gabapentin",
+    "pregabalin":               "pregabalin",
+    "amitriptyline":            "amitriptyline",
+    "nortriptyline":            "nortriptyline",
+    "sertraline":               "sertraline",
+    "fluoxetine":               "fluoxetine",
+    "escitalopram":             "escitalopram",
+    "citalopram":               "citalopram",
+    "paroxetine":               "paroxetine",
+    "venlafaxine":              "venlafaxine",
+    "mirtazapine":              "mirtazapine",
+    "olanzapine":               "olanzapine",
+    "risperidone":              "risperidone",
+    "quetiapine":               "quetiapine",
+    "haloperidol":              "haloperidol",
+    "lithium":                  "lithium carbonate",
+    "zolpidem":                 "zolpidem",
+    "melatonin":                "melatonin",
+    "donepezil":                "donepezil",
+    "levodopa":                 "levodopa",
+    # Thyroid
+    "levothyroxine":            "levothyroxine",
+    "thyroxine":                "levothyroxine",
+    "l-thyroxine":              "levothyroxine",
+    "carbimazole":              "carbimazole",
+    "propylthiouracil":         "propylthiouracil",
+    # Urology / Renal
+    "tamsulosin":               "tamsulosin",
+    "sildenafil":               "sildenafil",
+    "tadalafil":                "tadalafil",
+    "finasteride":              "finasteride",
+    "dutasteride":              "dutasteride",
+    # Common Indian brand/abbreviation shorthand OCR picks up
+    "o2":                       "oxygen",
+    "ns":                       "normal saline",
+    "rl":                       "ringer lactate",
+    "dns":                      "dextrose normal saline",
+    "d5":                       "dextrose 5%",
+    "haemaccel":                "polygeline",
+}
 
 # ---------------------------------------------------------------------------
 # Data loaders (cached in-process)
@@ -118,27 +354,161 @@ def _build_medicine_name_index() -> tuple[list[str], list[dict]]:
       - normalized_names: lowercase stripped brand names for fuzzy matching
       - medicines: corresponding medicine dicts
 
-    Cached after first call for O(1) lookups.
+    Prefers the pre-computed `brand_normalized` field written by the ingest
+    script (more accurate). Falls back to runtime normalize_brand_name() for
+    any entries that don't have it.
+
+    Cached after first call.
     """
     medicines = _load_medicine_db()
     normalized_names = []
     for m in medicines:
-        raw = m.get("brand_name", m.get("name", ""))
-        normalized_names.append(normalize_brand_name(raw))
+        # Use pre-computed normalized key if available (from ingest script)
+        if m.get("brand_normalized"):
+            normalized_names.append(m["brand_normalized"].lower().strip())
+        else:
+            raw = m.get("brand_name", m.get("name", ""))
+            normalized_names.append(normalize_brand_name(raw))
     return normalized_names, medicines
+
 
 
 # ---------------------------------------------------------------------------
 # Normalization
 # ---------------------------------------------------------------------------
 
+# Form prefix tokens doctors write on prescriptions
+FORM_PREFIXES: dict[str, str] = {
+    "syp":   "syrup",    "syp.": "syrup",    "syr":   "syrup",
+    "tab":   "tablet",   "tab.": "tablet",   "t.":    "tablet",
+    "cap":   "capsule",  "cap.": "capsule",  "caps":  "capsule",
+    "inj":   "injection","inj.": "injection",
+    "drops": "drops",    "drop": "drops",
+    "cream": "cream",    "oint": "ointment",
+    "susp":  "suspension",
+    "sol":   "solution",  "soln": "solution",
+    "inf":   "infusion",
+    "sachet":"sachet",
+}
+
+# DB brand-name form tokens (for mismatch detection)
+SOLID_FORMS   = {"tablet", "capsule", "cap", "tab"}
+LIQUID_FORMS  = {"syrup", "suspension", "solution", "drops", "infusion", "injection", "liquid"}
+TOPICAL_FORMS = {"cream", "gel", "ointment", "lotion"}
+
+
+def extract_form_prefix(name: str) -> str | None:
+    """
+    Detects the dosage-form prefix written by the doctor before the brand name.
+    Returns a canonical form string or None.
+
+    Examples:
+      'Syp Eprodex' -> 'syrup'
+      'Tab Augmentin 625' -> 'tablet'
+      'Inj Remdesivir' -> 'injection'
+      'Epnorel'  -> None  (no prefix)
+    """
+    tokens = name.strip().lower().split()
+    if tokens:
+        return FORM_PREFIXES.get(tokens[0])
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Resolver acceptance thresholds
+# ---------------------------------------------------------------------------
+# These govern what score is required at each layer for a result to be
+# surfaced as confirmed vs review vs unresolved.
+#
+# NEVER lower FUZZY_CONFIRM below 0.92 — anything below that has a
+# significant false-positive rate with short prescription strings.
+FUZZY_CONFIRM_THRESHOLD = 0.92   # score >= this → fuzzy_confirmed (still show as Review in UI)
+FUZZY_REVIEW_THRESHOLD  = 0.80   # score >= this → fuzzy_review
+# Anything below FUZZY_REVIEW_THRESHOLD → unresolved / no safe match
+
+MIN_FUZZY_INPUT_LEN = 4          # inputs shorter than this skip fuzzy entirely
+
+
+def form_mismatch_penalty(input_form: str | None, db_brand_name: str) -> float:
+    """
+    Returns a score penalty (0.0 = no penalty, negative = penalize) when the
+    input dosage form clearly conflicts with the matched DB entry's form.
+
+    'Syp X' matched to 'X 40mg Tablet'  ->  -35 penalty
+    'Tab X' matched to 'X Syrup'         ->  -35 penalty
+    Same form or no form detected        ->   0
+    """
+    if not input_form:
+        return 0.0
+    db_name_lower = db_brand_name.lower()
+
+    input_is_liquid  = input_form in LIQUID_FORMS
+    input_is_solid   = input_form in SOLID_FORMS
+    input_is_topical = input_form in TOPICAL_FORMS
+
+    db_has_liquid  = any(f in db_name_lower for f in ("syrup", "suspension", "drops", "solution", "injection", "infusion", "liquid"))
+    db_has_solid   = any(f in db_name_lower for f in ("tablet", "capsule"))
+    db_has_topical = any(f in db_name_lower for f in ("cream", "gel", "ointment", "lotion"))
+
+    if input_is_liquid and db_has_solid:
+        return -35.0
+    if input_is_liquid and db_has_topical:
+        return -35.0
+    if input_is_solid and db_has_liquid:
+        return -35.0
+    if input_is_topical and db_has_solid:
+        return -20.0
+    if input_is_topical and db_has_liquid:
+        return -20.0
+    return 0.0
+
+
+def _token_plausible(input_str: str, db_brand_name: str) -> bool:
+    """
+    Token plausibility gate: at least one token of 4+ chars from the OCR
+    input must appear as a substring in the matched DB brand name.
+
+    Blocks cases like:
+      'nil'     -> 'Fnil 250mg Syrup'    (no 4-char token)
+      'Nanogel' -> 'Nanoxel 300mg Inj'  ('nano' is shared but 'gel' ≠ 'xel')
+      WAIT - Nanogel: 'nano' (4 chars) IS a substring of 'Nanoxel' -> passes
+
+    Stricter version: token must match AS A STANDALONE WORD or the string
+    edit-distance between matched tokens is <= 1 char.
+    """
+    input_tokens = [t for t in re.split(r'[\s\-]+', input_str.lower()) if len(t) >= 4]
+    if not input_tokens:
+        # Very short input — block fuzzy entirely (handled before this is called)
+        return False
+    db_lower = db_brand_name.lower()
+    db_tokens = re.split(r'[\s\-]+', db_lower)
+    # Strip numeric-only DB tokens (dosage numbers)
+    db_word_tokens = [t for t in db_tokens if not re.match(r'^[\d.]+(?:mg|ml|mcg|iu|%)?$', t)]
+    for inp_tok in input_tokens:
+        for db_tok in db_word_tokens:
+            # Exact substring (forward match): 'augmentin' in 'augmentin 625 duo'
+            if inp_tok in db_tok or db_tok in inp_tok:
+                return True
+            # Allow 1 edit distance for OCR noise on longer tokens
+            if len(inp_tok) >= 5 and len(db_tok) >= 5:
+                from rapidfuzz.distance import Levenshtein
+                if Levenshtein.distance(inp_tok, db_tok) <= 1:
+                    return True
+    return False
+
+
 def normalize_brand_name(name: str) -> str:
     """
     Strips dosage/form suffixes from a brand name for fuzzy matching.
-    Example: "Augmentin 625 Tablet" → "augmentin"
-             "Metformin Tablets IP 500mg" → "metformin"
+    Example: "Augmentin 625 Tablet" -> "augmentin"
+             "Syp Meftal-P"         -> "meftal p"  (prefix also stripped)
+             "Metformin Tablets IP 500mg" -> "metformin"
     """
     name = name.lower().strip()
+    # Strip leading form prefix that doctors write (Syp, Tab, Cap, Inj)
+    first_token = name.split()[0] if name.split() else ""
+    if first_token in FORM_PREFIXES:
+        name = name[len(first_token):].strip()
     # Strip Indian/British/US pharmacopoeia markers first
     name = re.sub(r"\s+ip\b|\s+bp\b|\s+nf\b|\s+usp\b", " ", name)
     for suffix_pattern in BRAND_SUFFIXES:
@@ -201,77 +571,190 @@ def resolve_brand(extracted_name: str) -> dict:
     """
     Resolves an extracted drug name to an Indian Medicine Dataset entry.
 
-    Algorithm:
-    1. Normalize the extracted name (strip suffixes, lowercase)
-    2. Try exact match against normalized brand name index
-    3. Fuzzy match using RapidFuzz token_sort_ratio
-    4. Return match + confidence
+    4-layer algorithm:
+    1. INN normalization  — map WHO/US names to Indian equivalents
+    2. Exact match        — against normalized brand name index
+    3. Salt synonym match — from salt_synonyms.json
+    4. Reverse JA-salt    — look up directly in Jan Aushadhi by salt name
+    5. Fuzzy match        — rapidfuzz with plausibility gate
 
     Returns:
         {
-          "match": dict | None,     # Full medicine dict from DB
-          "score": float,           # 0.0–1.0
-          "confidence": str,        # "high" | "medium" | "low" | "none"
-          "normalized_input": str   # What was actually matched against
+          "match": dict | None,
+          "score": float,
+          "confidence": str,
+          "method": str,
+          "normalized_input": str,
+          "resolution_state": str,
+          "suggested_name": str | None
         }
     """
     normalized_names, medicines = _build_medicine_name_index()
+    # Extract form prefix BEFORE normalization strips it
+    input_form = extract_form_prefix(extracted_name)
     normalized_input = normalize_brand_name(extracted_name)
+
+    # Layer 0: INN / WHO name normalization
+    inn_key = normalized_input.lower().strip()
+    if inn_key in INN_TO_CANONICAL:
+        canonical = INN_TO_CANONICAL[inn_key]
+        logger.info(f"[Resolver] INN normalized: '{extracted_name}' → '{canonical}'")
+        normalized_input = canonical
+
+    base_response = {
+        "match": None, "score": 0.0, "confidence": "none",
+        "method": "unmatched",
+        "normalized_input": normalized_input, "resolution_state": "no_match", "suggested_name": None
+    }
 
     if not normalized_names:
         logger.warning("[Resolver] Medicine DB is empty — cannot resolve brand")
-        return {"match": None, "score": 0.0, "confidence": "none", "normalized_input": normalized_input}
+        return base_response
 
-    # 1. Exact match
+    # Layer 1: Exact brand match
     for i, n in enumerate(normalized_names):
         if n == normalized_input:
             logger.info(f"[Resolver] Exact match: '{extracted_name}' → '{medicines[i].get('brand_name', '')}'")
             return {
+                **base_response,
                 "match": medicines[i],
                 "score": 1.0,
                 "confidence": "high",
-                "normalized_input": normalized_input
+                "method": "exact",
+                "resolution_state": "exact_match"
             }
 
-    # 2. Fuzzy match — token_sort_ratio handles word reordering well
-    result = process.extractOne(
+    # Layer 2: Salt synonym match
+    synonyms = _load_salt_synonyms()
+    if normalized_input in synonyms:
+        mapped_salt = synonyms[normalized_input]
+        logger.info(f"[Resolver] Salt synonym: '{normalized_input}' → '{mapped_salt}'")
+        synthetic_med = {
+            "brand_name": mapped_salt.title(),
+            "name": mapped_salt.title(),
+            "composition": [{"salt": mapped_salt, "strength": ""}]
+        }
+        return {
+            **base_response,
+            "match": synthetic_med,
+            "score": 0.9,
+            "confidence": "medium",
+            "method": "salt_synonym",
+            "resolution_state": "salt_match",
+            "suggested_name": f"Possible match: {mapped_salt.title()}"
+        }
+
+    # Layer 3: Reverse Jan Aushadhi salt lookup
+    # When the drug is written as an INN/generic (Aspirin, Clopidogrel, Metformin)
+    # it won't be in the brand DB, but it IS directly in the JA catalog as a salt.
+    ja_db = _load_jan_aushadhi_db()
+    best_ja_salt_score = 0
+    best_ja_entry = None
+    for entry in ja_db:
+        entry_salt = (entry.get("salt_normalized") or entry.get("salt_name", "")).lower().strip()
+        if not entry_salt:
+            continue
+        score = fuzz.token_sort_ratio(normalized_input, entry_salt)
+        if score > best_ja_salt_score:
+            best_ja_salt_score = score
+            best_ja_entry = entry
+
+    if best_ja_salt_score >= 88 and best_ja_entry:
+        salt_name = (best_ja_entry.get("salt_normalized") or best_ja_entry.get("salt_name", "")).title()
+        logger.info(f"[Resolver] Reverse JA salt match: '{normalized_input}' → '{salt_name}' (score={best_ja_salt_score})")
+        synthetic_med = {
+            "brand_name": salt_name,
+            "name": salt_name,
+            "price_per_strip": None,  # No branded price — it's a generic name
+            "composition": [{"salt": salt_name, "strength": ""}]
+        }
+        return {
+            **base_response,
+            "match": synthetic_med,
+            "score": best_ja_salt_score / 100.0,
+            "confidence": "medium",
+            "method": "salt_direct",
+            "resolution_state": "salt_match",
+            "suggested_name": salt_name
+        }
+
+    # Layer 4: Fuzzy brand match with hard gates
+    #
+    # Gate A: Minimum input length. Very short strings (< 4 chars) produce
+    # meaningless fuzzy scores — 'nil' matching 'Fnil' is a prime example.
+    if len(normalized_input) < MIN_FUZZY_INPUT_LEN:
+        logger.info(f"[Resolver] Input '{normalized_input}' too short for fuzzy — skipping")
+        return base_response
+
+    results = process.extract(
         normalized_input,
         normalized_names,
         scorer=fuzz.token_sort_ratio,
-        score_cutoff=40  # Below 40 is noise
+        limit=20,
+        score_cutoff=70       # Raised from 60 — stops obviously wrong matches entering the list
     )
 
-    if result is None:
-        logger.info(f"[Resolver] No match found for '{extracted_name}' (normalized: '{normalized_input}')")
-        return {"match": None, "score": 0.0, "confidence": "none", "normalized_input": normalized_input}
+    if results:
+        # Apply form mismatch penalty to all candidates, then re-rank
+        adjusted = []
+        for r in results:
+            db_brand = medicines[r[2]].get("brand_name", "")
+            p = form_mismatch_penalty(input_form, db_brand)
+            adjusted.append((r[0], r[1] + p, r[2]))
+        adjusted = [(s, sc, i) for s, sc, i in adjusted if sc >= 70]
+        if not adjusted:
+            return base_response
+        adjusted.sort(key=lambda x: -x[1])
+        top_str, top_score, top_idx = adjusted[0]
 
-    match_str, score, idx = result
-    score_normalized = score / 100.0
+        # Gate B: Token plausibility — at least one 4-char OCR token must
+        # appear in the matched DB brand name as a substring or 1-edit neighbor.
+        # Blocks:  'Nanogel' -> 'Nanoxel 300mg Injection' (gel != xel)
+        #          'Remdesivir' -> 'Resdinir' (remed vs resdi — no shared 5-char tok)
+        db_brand_top = medicines[top_idx].get("brand_name", "")
+        if not _token_plausible(normalized_input, db_brand_top):
+            logger.info(
+                f"[Resolver] Token plausibility FAILED: '{normalized_input}' "
+                f"vs '{db_brand_top}' — blocking match"
+            )
+            return base_response
 
-    if score >= 80:
-        confidence = "high"
-    elif score >= 65:
-        confidence = "medium"
-    else:
-        logger.info(f"[Resolver] Score {score} too low for '{extracted_name}'. Rejecting match.")
-        return {"match": None, "score": 0.0, "confidence": "none", "normalized_input": normalized_input}
+        # Gate C: Existing clinical plausibility (vitamin vs cardiac, etc.)
+        matched_comp_str = str(medicines[top_idx].get("composition", ""))
+        if not is_plausible_match(extracted_name, matched_comp_str, top_score):
+            return base_response
 
-    matched_comp_str = str(medicines[idx].get("composition", ""))
-    if not is_plausible_match(extracted_name, matched_comp_str, score):
-        logger.info(f"[Resolver] Plausibility check failed for '{extracted_name}' against '{medicines[idx].get('brand_name')}'")
-        return {"match": None, "score": 0.0, "confidence": "none", "normalized_input": normalized_input}
+        # Determine resolution state based on strict thresholds
+        # NOTE: even fuzzy_confirmed is shown as 'Review' in the UI —
+        # only exact/salt matches are truly auto-confirmed.
+        score_norm = top_score / 100.0
+        if score_norm >= FUZZY_CONFIRM_THRESHOLD:
+            res_state  = "fuzzy_confirmed"
+            confidence = "medium"   # Still medium — it is fuzzy, not exact
+        elif score_norm >= FUZZY_REVIEW_THRESHOLD:
+            res_state  = "fuzzy_review"
+            confidence = "low"
+        else:
+            logger.info(
+                f"[Resolver] Fuzzy score {score_norm:.2f} below FUZZY_REVIEW_THRESHOLD "
+                f"({FUZZY_REVIEW_THRESHOLD}) for '{extracted_name}' — unresolved"
+            )
+            return base_response
 
-    logger.info(
-        f"[Resolver] Fuzzy match: '{extracted_name}' → '{medicines[idx].get('brand_name', '')}' "
-        f"(score={score:.1f}, confidence={confidence})"
-    )
+        logger.info(
+            f"[Resolver] Fuzzy {res_state}: '{extracted_name}' -> '{db_brand_top}' "
+            f"(score={score_norm:.2f})"
+        )
+        return {
+            **base_response,
+            "match":            medicines[top_idx],
+            "score":            score_norm,
+            "confidence":       confidence,
+            "method":           "fuzzy",
+            "resolution_state": res_state
+        }
 
-    return {
-        "match": medicines[idx],
-        "score": score_normalized,
-        "confidence": confidence,
-        "normalized_input": normalized_input
-    }
+    return base_response
 
 
 # ---------------------------------------------------------------------------

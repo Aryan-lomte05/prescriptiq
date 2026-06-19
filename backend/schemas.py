@@ -50,6 +50,10 @@ class ExtractedMedicine(BaseModel):
     frequency: Optional[str] = Field(None, description="e.g. 1-0-1, OD, BD, TDS")
     duration: Optional[str] = Field(None, description="e.g. '5 days'")
     confidence: str = Field(..., description="high|medium|low")
+    confidence_reason: Optional[str] = Field(
+        None,
+        description="Why this confidence level — specific observation about legibility. e.g. 'brand name partially obscured, strength clearly printed'"
+    )
     illegible: bool = False
     raw_text: Optional[str] = Field(None, description="Original text if illegible")
 
@@ -59,6 +63,24 @@ class DiagnosticTest(BaseModel):
     confidence: str = Field(..., description="high|medium|low")
 
 
+class DiagnosticTestResult(BaseModel):
+    """CGHS rate lookup result for a single diagnostic test."""
+    input_name: str
+    found: bool
+    code: Optional[str] = Field(None, description="CGHS test code e.g. DX014")
+    canonical_name: Optional[str] = Field(None, description="Official CGHS test name")
+    cghs_ceiling_rate: Optional[float] = Field(
+        None,
+        description="Government CGHS ceiling rate in INR. Labs cannot bill CGHS beneficiaries above this."
+    )
+    unit: Optional[str] = Field(None, description="'per test' | 'per panel' | 'per scan'")
+    category: Optional[str] = Field(None, description="Haematology | Biochemistry | Radiology etc.")
+    match_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    source: str = Field(default="CGHS Rate List 2023-24")
+    source_url: Optional[str] = None
+    not_found_reason: Optional[str] = None
+
+
 class OCRResponse(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
     medicines: List[ExtractedMedicine]
@@ -66,6 +88,51 @@ class OCRResponse(BaseModel):
     overall_confidence: str
     diagnostic_tests: List[DiagnosticTest] = []
     model_used: str = Field(..., description="Groq model that processed this image")
+
+
+class ConsensedMedicine(BaseModel):
+    """
+    A single medicine entry produced by the dual-model consensus engine.
+    resolution_state drives the UI display:
+      consensus_verified  -> green (both models agree, DB entry confirmed)
+      consensus_bridged   -> green with asterisk (Andial case — bridged via candidate overlap)
+      model_a_only        -> amber (Groq only)
+      model_b_only        -> amber (Qwen only)
+      disagreement        -> amber with conflict badge
+      unresolved          -> red / manual entry required
+    """
+    model_config = ConfigDict(protected_namespaces=())
+    name: str                                   = Field(..., description="Resolved brand name")
+    raw_groq: Optional[str]                     = Field(None, description="Raw OCR read from Groq")
+    raw_qwen: Optional[str]                     = Field(None, description="Raw OCR read from Qwen")
+    resolution_state: str                       = Field(
+        ...,
+        description="consensus_verified|consensus_bridged|model_a_only|model_b_only|disagreement|unresolved"
+    )
+    consensus_score: float                      = Field(default=0.0, ge=0.0, le=110.0)
+    composition: Optional[str]                  = Field(None, description="Salt composition string")
+    price_inr: Optional[float]                  = Field(None, description="Retail price in INR")
+    jan_aushadhi_name: Optional[str]            = Field(None, description="JA generic salt name")
+    jan_aushadhi_price: Optional[float]         = Field(None, description="JA generic price in INR")
+    form: Optional[str]                         = Field(None, description="tablet|syrup|injection|...")
+    strength: Optional[str]                     = None
+    frequency: Optional[str]                    = None
+    disagreement_note: Optional[str]            = Field(
+        None,
+        description="Set when resolution_state=disagreement: 'Groq: X | Qwen: Y'"
+    )
+
+
+class DualOCRResponse(BaseModel):
+    """Response from POST /api/ocr/dual"""
+    model_config = ConfigDict(protected_namespaces=())
+    medicines: List[ConsensedMedicine]
+    prescription_type_detected: str
+    groq_model: str
+    qwen_model: str
+    groq_count: int = Field(..., description="Medicines extracted by Groq")
+    qwen_count: int = Field(..., description="Medicines extracted by Qwen")
+
 
 
 # ---------------------------------------------------------------------------
@@ -112,6 +179,8 @@ class ResolveRequest(BaseModel):
         default_factory=list,
         description="Patient-declared sensitivities. Passed per-request, never persisted server-side."
     )
+    lat: Optional[float] = Field(None, description="GPS latitude for precise kendra lookup")
+    lon: Optional[float] = Field(None, description="GPS longitude for precise kendra lookup")
 
 
 class BrandMatch(BaseModel):
@@ -238,6 +307,14 @@ class ResolvedMedicine(BaseModel):
     )
     allergy_alerts: List[AllergyAlert] = Field(default_factory=list)
     schedule: Optional[ScheduleResult] = None
+    match_audit: Optional[dict] = Field(
+        None,
+        description=(
+            "Full match audit trail — method, score, strength_verified, suffix_safe, flag. "
+            "Surfaced to judge/reviewer to prove no silent false positives. "
+            "match_method: exact_brand | fuzzy_brand_with_strength | salt_direct | unmatched"
+        )
+    )
 
 
 class ResolveResponse(BaseModel):
@@ -284,3 +361,31 @@ class MerkleAnchor(BaseModel):
         default_factory=list,
         description="Merkle proof path for the first entry — shows judges how verification works"
     )
+
+
+# ---------------------------------------------------------------------------
+# Diagnostics  (/api/diagnostics)
+# ---------------------------------------------------------------------------
+
+class DiagnosticsRequest(BaseModel):
+    tests: List[str] = Field(
+        ...,
+        description="List of diagnostic test names to look up (from OCR or manual entry)"
+    )
+
+
+class DiagnosticsResponse(BaseModel):
+    results: List[DiagnosticTestResult]
+    total_cghs_cost: Optional[float] = Field(
+        None,
+        description="Sum of all found CGHS ceiling rates — total govt-benchmarked cost for the panel"
+    )
+    data_disclaimer: str = Field(
+        default=(
+            "CGHS rates are government ceiling rates for CGHS-empanelled diagnostic labs. "
+            "Private labs may charge more. These rates apply to CGHS beneficiaries. "
+            "Source: Ministry of Health and Family Welfare, Govt. of India."
+        )
+    )
+    data_source: str = Field(default="CGHS Rate List 2023-24")
+    data_source_url: str = Field(default="https://cghs.gov.in")

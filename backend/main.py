@@ -24,7 +24,19 @@ env_mode = os.getenv("ENV", "development")
 if allowed_origins_env:
     origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
 else:
-    origins = ["*"] if env_mode == "development" else []
+    # Development: allow all local ports
+    # Production: allow common Vercel and Railway domains (override with ALLOWED_ORIGINS env var)
+    if env_mode == "development":
+        origins = ["*"]
+    else:
+        origins = [
+            "https://prescriptiq.vercel.app",
+            "https://prescriptiq-frontend.vercel.app",
+            "https://*.vercel.app",
+            "https://rait-acm-kleosicemen-production.up.railway.app",
+            "http://localhost:3000",
+            "http://localhost:5173",
+        ]
 
 
 @asynccontextmanager
@@ -64,6 +76,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -125,6 +138,36 @@ def health():
     }
 
 
+@app.get("/debug/groq")
+def debug_groq():
+    """Temporary: verify Groq API key and model availability."""
+    import os
+    from groq import Groq
+    api_key = os.getenv("GROQ_API_KEY", "")
+    key_present = bool(api_key)
+    key_prefix = api_key[:10] + "..." if api_key else "NOT SET"
+    try:
+        client = Groq(api_key=api_key)
+        response = client.chat.completions.create(
+            model="meta-llama/llama-4-scout-17b-16e-instruct",
+            messages=[{"role": "user", "content": "say hi"}],
+            max_tokens=5
+        )
+        return {
+            "key_present": key_present,
+            "key_prefix": key_prefix,
+            "groq_ok": True,
+            "reply": response.choices[0].message.content
+        }
+    except Exception as e:
+        return {
+            "key_present": key_present,
+            "key_prefix": key_prefix,
+            "groq_ok": False,
+            "error": str(e)
+        }
+
+
 # ---------------------------------------------------------------------------
 # Register all routers
 # ---------------------------------------------------------------------------
@@ -133,7 +176,9 @@ from routers.history import router as history_router
 from routers.ocr import router as ocr_router
 from routers.voice import router as voice_router
 from routers.resolve import router as resolve_router
-from lib.card_generator import generate_transparency_card_pdf, generate_history_export_pdf
+from routers.whatsapp import router as whatsapp_router
+from routers.diagnostics import router as diagnostics_router
+from lib.card_generator import generate_transparency_card_pdf
 from lib.kendra_lookup import find_nearest_kendras
 from lib.merkle import get_anchor
 
@@ -142,6 +187,8 @@ app.include_router(history_router, prefix="/api")
 app.include_router(ocr_router, prefix="/api")
 app.include_router(voice_router, prefix="/api")
 app.include_router(resolve_router, prefix="/api")
+app.include_router(whatsapp_router, prefix="/api")
+app.include_router(diagnostics_router, prefix="/api")
 
 
 # ---------------------------------------------------------------------------
@@ -232,41 +279,6 @@ async def generate_card_image(request: Request):
 
 
 # ---------------------------------------------------------------------------
-# History Export PDF endpoint
-# ---------------------------------------------------------------------------
-@app.post("/api/history/export_pdf")
-async def export_history_pdf(request: Request):
-    """
-    POST /api/history/export_pdf
-    Generates prescription history export report as a PDF.
-    Input: { history_records: [...], patient_name: "..." }
-    Returns: PDF binary
-    """
-    try:
-        body = await request.json()
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid JSON body")
-
-    history_records = body.get("history_records", [])
-    patient_name = body.get("patient_name", "")
-
-    try:
-        pdf_bytes = generate_history_export_pdf({
-            "history_records": history_records,
-            "patient_name": patient_name
-        })
-    except Exception as e:
-        logger.exception("Failed to generate history export PDF")
-        raise HTTPException(status_code=500, detail=f"Failed to generate history report PDF: {str(e)}")
-
-    headers = {
-        "Content-Disposition": 'attachment; filename="prescriptiq-history-report.pdf"',
-        "Content-Type": "application/pdf"
-    }
-    return Response(content=pdf_bytes, headers=headers)
-
-
-# ---------------------------------------------------------------------------
 # Demo prescription endpoint
 # ---------------------------------------------------------------------------
 @app.get("/api/demo/{demo_name}")
@@ -313,7 +325,7 @@ def get_merkle_anchor(dataset_name: str):
     "This price figure is cryptographically verifiable against the dataset
     whose Merkle root was computed from NPPA IPDMS March 2025 data."
     """
-    valid_datasets = ["nppa_prices", "jan_aushadhi", "medicines"]
+    valid_datasets = ["nppa_prices", "jan_aushadhi", "medicines", "cghs_diagnostics"]
     if dataset_name not in valid_datasets:
         raise HTTPException(
             status_code=404,
@@ -352,7 +364,7 @@ def get_dataset_entry_proof(dataset_name: str, key: str, value: str):
     """
     from lib.merkle import get_proof_for_entry
     
-    valid_datasets = ["nppa_prices", "jan_aushadhi", "medicines"]
+    valid_datasets = ["nppa_prices", "jan_aushadhi", "medicines", "cghs_diagnostics"]
     if dataset_name not in valid_datasets:
         raise HTTPException(
             status_code=404,
@@ -386,11 +398,14 @@ def index():
             "POST /api/ocr": "Extract medicines from prescription image",
             "POST /api/voice": "Transcribe patient voice + extract symptoms",
             "POST /api/resolve": "Full brand→generic resolution pipeline",
+            "POST /api/diagnostics": "CGHS ceiling rate lookup for diagnostic tests",
             "POST /api/card/generate": "Generate transparency card PDF",
+            "POST /api/card/image": "Generate transparency card PNG",
             "POST /api/schedule/create": "Parse prescription into medicine schedule",
             "POST /api/history/save": "Save anonymized prescription record",
+            "POST /api/webhook/whatsapp": "WhatsApp prescription bot (Twilio)",
             "GET /api/demo/{name}": "Demo prescription data (fever|hypertension|diabetes)",
-            "GET /api/merkle/{dataset}": "Data integrity Merkle root",
+            "GET /api/merkle/{dataset}": "Data integrity Merkle root (nppa_prices|jan_aushadhi|medicines|cghs_diagnostics)",
             "GET /health": "Health check + system status",
             "GET /docs": "OpenAPI documentation",
         }

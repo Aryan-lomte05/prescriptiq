@@ -144,7 +144,17 @@ export const PrescriptionScan = () => {
     setOcrError(false);
     stopCamera();
     try {
-      const result = await api.processPrescriptionOcr(base64, 'auto');
+      // Try dual-model OCR first (Groq + Qwen consensus → better accuracy)
+      // Falls back to single-model if dual endpoint fails (e.g. key not configured)
+      let result;
+      try {
+        result = await api.processPrescriptionDualOcr(base64, 'auto');
+        // DualOCRResponse.medicines are ConsensedMedicine — add _source flag for CorrectionScreen
+        result = { ...result, medicines: result.medicines.map(m => ({ ...m, _dual: true })) };
+      } catch {
+        // Fallback: single model
+        result = await api.processPrescriptionOcr(base64, 'auto');
+      }
       // Image data is discarded immediately after API resolution
       navigate('/correction', { state: { rawMedicines: result.medicines, symptoms } });
     } catch (e) {

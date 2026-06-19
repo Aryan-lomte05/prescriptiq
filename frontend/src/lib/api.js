@@ -67,12 +67,26 @@ export const api = {
   },
 
   /**
-   * Process prescription image via OCR
+   * Process prescription image via OCR (single model — Groq Llama-4-Scout)
    * @param {string} imageBase64 
    * @param {string} prescriptionType 
    */
   processPrescriptionOcr: async (imageBase64, prescriptionType = 'auto') => {
     return request('/ocr', {
+      method: 'POST',
+      body: JSON.stringify({ image_base64: imageBase64, prescription_type: prescriptionType }),
+    });
+  },
+
+  /**
+   * Process prescription image via dual-model OCR (Groq + Qwen in parallel → consensus)
+   * Returns ConsensedMedicine[] with resolution_state per medicine:
+   *   consensus_verified, consensus_bridged, model_a_only, model_b_only, disagreement, unresolved
+   * @param {string} imageBase64
+   * @param {string} prescriptionType
+   */
+  processPrescriptionDualOcr: async (imageBase64, prescriptionType = 'auto') => {
+    return request('/ocr/dual', {
       method: 'POST',
       body: JSON.stringify({ image_base64: imageBase64, prescription_type: prescriptionType }),
     });

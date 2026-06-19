@@ -9,8 +9,9 @@ import json
 import logging
 from pathlib import Path
 
-DB_PATH = Path("data/prescriptiq.db")
-PINCODE_DATA_PATH = Path("data/pincode_coordinates.json")
+LIB_DIR = Path(__file__).resolve().parent
+DB_PATH = LIB_DIR.parent / "data" / "prescriptiq.db"
+PINCODE_DATA_PATH = LIB_DIR.parent / "data" / "pincode_coordinates.json"
 
 logger = logging.getLogger("prescriptiq.kendra_lookup")
 
