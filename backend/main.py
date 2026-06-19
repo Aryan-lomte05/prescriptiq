@@ -138,6 +138,36 @@ def health():
     }
 
 
+@app.get("/debug/groq")
+def debug_groq():
+    """Temporary: verify Groq API key and model availability."""
+    import os
+    from groq import Groq
+    api_key = os.getenv("GROQ_API_KEY", "")
+    key_present = bool(api_key)
+    key_prefix = api_key[:10] + "..." if api_key else "NOT SET"
+    try:
+        client = Groq(api_key=api_key)
+        response = client.chat.completions.create(
+            model="meta-llama/llama-4-scout-17b-16e-instruct",
+            messages=[{"role": "user", "content": "say hi"}],
+            max_tokens=5
+        )
+        return {
+            "key_present": key_present,
+            "key_prefix": key_prefix,
+            "groq_ok": True,
+            "reply": response.choices[0].message.content
+        }
+    except Exception as e:
+        return {
+            "key_present": key_present,
+            "key_prefix": key_prefix,
+            "groq_ok": False,
+            "error": str(e)
+        }
+
+
 # ---------------------------------------------------------------------------
 # Register all routers
 # ---------------------------------------------------------------------------
