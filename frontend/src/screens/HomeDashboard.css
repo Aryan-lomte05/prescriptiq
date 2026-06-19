@@ -1,4 +1,4 @@
-/* HomeDashboard */
+/* HomeDashboard Redesign */
 .home-dashboard {
   display: flex;
   flex-direction: column;
@@ -23,47 +23,22 @@
 
 .home-subtitle {
   font-size: 0.9rem;
-  color: var(--color-text-muted);
   font-family: var(--font-body);
   margin: 0;
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
+.status-empty {
+  color: var(--color-text-muted) !important;
 }
 
-.lang-select {
-  width: auto;
-  padding: 6px 10px;
-  border-radius: var(--radius-chip);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  border: 1.5px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text-main);
-  cursor: pointer;
+.status-all-done {
+  color: var(--color-primary) !important;
+  font-weight: 600;
 }
 
-.profile-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1rem;
-  font-family: var(--font-body);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform var(--transition-spring);
+.status-pending {
+  color: var(--color-text-main) !important;
 }
-.profile-avatar:hover { transform: scale(1.05); }
 
 /* Dashboard scroll area */
 .dashboard-scroll {
@@ -74,264 +49,354 @@
   gap: 24px;
 }
 
-/* Section labels */
-.section-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 10px;
-}
-
-/* Agenda Card (Today's Doses Calendar Widget) */
-.agenda-card {
-  background: var(--color-primary-deep);
-  color: #ffffff;
-  border-radius: var(--radius-card);
-  padding: 16px 20px;
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: all var(--transition-base);
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.agenda-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1.5px);
-}
-
-.agenda-date-chip {
-  background: #ffffff;
-  color: var(--color-primary);
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  line-height: 1.15;
-}
-
-.agenda-day-letter {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.agenda-date-num {
-  font-size: 1.125rem;
-  font-weight: 800;
-}
-
-.agenda-main-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
-.agenda-list {
+/* Section Containers and Labels */
+.home-section-container {
   display: flex;
   flex-direction: column;
   gap: 8px;
   width: 100%;
 }
 
-.agenda-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 8px 12px;
-  gap: 12px;
-  width: 100%;
-  box-sizing: border-box;
+.home-section-label {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  margin: 0 0 2px 0;
+  line-height: 1;
 }
 
-.agenda-item-details {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.agenda-item-name {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.agenda-item-dosage {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.agenda-item-time-badge {
-  font-size: 0.75rem;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-  padding: 3px 8px;
-  border-radius: var(--radius-chip);
-  text-transform: capitalize;
-  flex-shrink: 0;
-}
-
-.agenda-empty-state {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.agenda-empty-text {
-  font-size: 0.9375rem;
-  color: rgba(255, 255, 255, 0.9);
-  margin: 0;
-}
-
-.agenda-add-btn {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  padding: 6px 14px;
-  background: #ffffff;
-  color: var(--color-primary);
-  border-radius: var(--radius-button);
-  border: none;
-  cursor: pointer;
-  transition: all var(--transition-base);
-}
-
-.agenda-add-btn:hover {
-  background: rgba(255, 255, 255, 0.9);
-  transform: scale(1.03);
-}
-
-/* Savings sparkline card (stacked vertically, full width) */
-.savings-card {
+/* Refill Alert Banner */
+.refill-banner-card {
   background: var(--color-amber-light);
   border: 1px solid rgba(217, 119, 6, 0.15);
   border-radius: var(--radius-card);
-  padding: 20px;
+  padding: 16px;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-amber);
   cursor: pointer;
   transition: all var(--transition-base);
-  height: auto;
-  box-shadow: var(--shadow-sm);
   box-sizing: border-box;
   width: 100%;
 }
 
-.savings-card:hover {
+.refill-banner-card:hover {
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
-.savings-info {
+.refill-banner-icon {
+  flex-shrink: 0;
+  color: var(--color-amber);
+}
+
+.refill-banner-text {
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: var(--font-body);
+  line-height: 1.4;
+  color: var(--color-amber);
+}
+
+.refill-banner-chevron {
+  flex-shrink: 0;
+  color: var(--color-amber);
+}
+
+/* Today's Medicines Card */
+.today-medicines-card {
+  background: var(--color-primary-deep);
+  color: #ffffff;
+  border-radius: var(--radius-card);
+  padding: 20px;
+  border-left: 4px solid var(--color-primary);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-md);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.today-medicines-header {
   display: flex;
   flex-direction: column;
+  gap: 4px;
+  margin-bottom: 20px;
 }
 
-.savings-label {
-  font-size: 0.75rem;
-  color: var(--color-amber);
-  font-weight: 700;
-  margin-bottom: 2px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+.today-medicines-title {
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.2;
 }
 
-.savings-amount {
-  font-family: var(--font-display);
-  font-size: 2.25rem;
-  color: var(--color-amber);
-  line-height: 1;
+.today-medicines-subtitle {
+  font-size: 0.8125rem;
+  color: var(--color-text-light);
+  line-height: 1.35;
 }
 
-.savings-chart-wrap {
+/* Medicines Doses List */
+.home-doses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-dose-row {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 12px 16px;
+  gap: 16px;
+  transition: all var(--transition-base);
+  box-sizing: border-box;
   width: 100%;
-  height: 70px;
-  margin-top: auto;
 }
 
+.home-dose-row.is-locked {
+  opacity: 0.55;
+}
+
+.home-dose-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.home-dose-clock-icon {
+  color: var(--color-text-light);
+  flex-shrink: 0;
+}
+
+.home-dose-time-text {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-text-light);
+}
+
+.home-dose-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-dose-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-dose-sub {
+  font-size: 0.75rem;
+  color: var(--color-text-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-dose-action {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 80px;
+}
+
+.home-dose-due-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-light);
+}
+
+/* Taken Pill Button */
+.home-taken-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  box-sizing: border-box;
+}
+
+.home-taken-btn.is-outlined {
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-primary);
+  background: transparent;
+}
+.home-taken-btn.is-outlined:hover {
+  background: rgba(10, 155, 155, 0.1);
+}
+
+.home-taken-btn.is-filled {
+  background: var(--color-primary);
+  color: #ffffff;
+  border: 1.5px solid var(--color-primary);
+}
+.home-taken-btn.is-filled:hover {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+}
+
+/* States */
+.doses-celebration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.doses-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+  gap: 8px;
+}
+
+.doses-empty-title {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-text-light);
+  margin: 0;
+}
+
+.doses-empty-link {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 /* Recent Prescriptions */
-.recent-list {
+.recent-presc-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.recent-card {
+.recent-presc-card {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 16px;
   padding: 16px;
   cursor: pointer;
   transition: all var(--transition-base);
-  gap: 12px;
-}
-.recent-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
-  border-color: var(--color-primary);
-}
-
-.recent-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  gap: 14px;
+  box-sizing: border-box;
   width: 100%;
 }
 
-.recent-card-title {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--color-text-main);
-  line-height: 1.4;
-  font-family: var(--font-body);
+.recent-presc-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1.5px);
+  border-color: var(--color-primary);
 }
 
-.adherence-timeline {
+.recent-presc-left {
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
   align-items: center;
-}
-
-.adherence-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: var(--color-surface-2);
+  border-radius: 12px;
   flex-shrink: 0;
 }
 
-.adherence-dot--teal {
-  background: var(--color-primary);
+.recent-presc-icon {
+  color: var(--color-primary);
 }
 
-.adherence-dot--grey {
-  background: transparent;
-  border: 1.5px solid var(--color-border);
+.recent-presc-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.adherence-dot--amber {
-  background: var(--color-amber);
+.recent-presc-symptoms {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  line-height: 1.3;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-presc-date {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.recent-presc-chip-container {
+  display: flex;
+  margin-top: 4px;
+}
+
+.recent-presc-chip {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+}
+
+.recent-presc-chevron {
+  color: var(--color-text-light);
+  flex-shrink: 0;
+}
+
+.recent-see-all-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.recent-see-all-link {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: opacity var(--transition-base);
+}
+
+.recent-see-all-link:hover {
+  opacity: 0.8;
 }
 
 .recent-empty {
@@ -346,4 +411,41 @@
   font-size: 0.9375rem;
   color: var(--color-text-muted);
   margin-bottom: 12px;
+}
+
+/* Compact Calendar Strip overrides */
+.adherence-calendar-strip.is-compact {
+  padding: 12px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.adherence-calendar-strip.is-compact .calendar-month-year-btn {
+  font-size: 1.15rem;
+}
+
+.adherence-calendar-strip.is-compact .calendar-scroll-track {
+  margin-top: 6px;
+  padding: 8px 2px;
+}
+
+.adherence-calendar-strip.is-compact .calendar-day-cell {
+  height: 54px;
+  min-width: 40px;
+  border-radius: 12px;
+  padding: 6px 4px;
+}
+
+.adherence-calendar-strip.is-compact .cell-weekday {
+  font-size: 0.625rem;
+}
+
+.adherence-calendar-strip.is-compact .cell-day-num {
+  font-size: 0.875rem;
+}
+
+.adherence-calendar-strip.is-compact .cell-status-dot {
+  width: 4px;
+  height: 4px;
 }
