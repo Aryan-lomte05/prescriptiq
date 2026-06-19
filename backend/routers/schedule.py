@@ -200,3 +200,130 @@ def get_schedule(prescription_id: str):
         return schedules_store["default"]
         
     raise HTTPException(status_code=404, detail=f"Schedule for prescription/session ID {prescription_id} not found.")
+
+
+# ---------------------------------------------------------------------------
+# POST /api/schedule/refill-alert — FR-09e
+# ---------------------------------------------------------------------------
+
+class RefillAlertRequest(BaseModel):
+    session_id: Optional[str] = None
+    patient_pincode: Optional[str] = None
+    check_date: Optional[str] = None  # ISO date — defaults to today
+
+
+@router.post("/refill-alert")
+def check_refill_alerts(request: RefillAlertRequest):
+    """
+    POST /api/schedule/refill-alert
+
+    Checks which active medicine schedules end within 2 days of check_date.
+    Returns a structured alert payload for each course nearing completion.
+
+    This closes the full loop:
+    prescription → transparency → reminders → refill alert → JA Kendra map (FR-09e)
+
+    Notification payload is designed to be forwarded to the PWA push notification
+    service worker (frontend) or shown as an in-app banner.
+
+    Response:
+    {
+      "alerts": [
+        {
+          "medicine_name": "Augmentin 625",
+          "dosage": "1 tablet",
+          "end_date": "2026-06-20",
+          "days_remaining": 2,
+          "refill_message": "Your Augmentin 625 course ends on Jun 20. ...",
+          "nearest_kendra_hint": "Find Jan Aushadhi Kendra near 400028",
+          "helpline": "1800-180-8080"
+        }
+      ],
+      "total_alerts": int,
+      "check_date": str
+    }
+    """
+    id_key = request.session_id or "default"
+    stored = schedules_store.get(id_key)
+
+    # Resolve check_date
+    try:
+        check_dt = date.fromisoformat(request.check_date) if request.check_date else date.today()
+    except ValueError:
+        check_dt = date.today()
+
+    if not stored:
+        return {
+            "alerts": [],
+            "total_alerts": 0,
+            "check_date": check_dt.isoformat(),
+            "message": "No active schedule found for this session."
+        }
+
+    schedule_entries = stored.get("schedule", [])
+    alerts = []
+    seen_medicines = set()  # deduplicate — one alert per medicine name
+
+    for entry in schedule_entries:
+        medicine_name = entry.get("medicine_name", "") if isinstance(entry, dict) else entry.medicine_name
+        end_date_str = entry.get("end_date", "") if isinstance(entry, dict) else entry.end_date
+        dosage = entry.get("dosage", "1 dose") if isinstance(entry, dict) else entry.dosage
+
+        if medicine_name in seen_medicines:
+            continue
+
+        try:
+            end_dt = date.fromisoformat(end_date_str)
+        except (ValueError, TypeError):
+            continue
+
+        days_remaining = (end_dt - check_dt).days
+
+        # Fire alert 2 days before end (or earlier if already past)
+        if 0 <= days_remaining <= 2:
+            seen_medicines.add(medicine_name)
+            end_formatted = end_dt.strftime("%b %d")
+
+            # Hardcoded, calm refill copy (never alarming)
+            refill_message = (
+                f"Your {medicine_name} course ends on {end_formatted}. "
+                f"If your doctor has advised continuation, a Jan Aushadhi Kendra "
+                f"may carry a generic equivalent at a lower price."
+            )
+
+            kendra_hint = None
+            if request.patient_pincode:
+                kendra_hint = (
+                    f"Find nearest Jan Aushadhi Kendra near {request.patient_pincode} "
+                    f"or call 1800-180-8080 for kendra directory assistance."
+                )
+            else:
+                kendra_hint = (
+                    "Call 1800-180-8080 to find your nearest Jan Aushadhi Kendra."
+                )
+
+            alerts.append({
+                "medicine_name": medicine_name,
+                "dosage": dosage,
+                "end_date": end_date_str,
+                "days_remaining": days_remaining,
+                "refill_message": refill_message,
+                "nearest_kendra_hint": kendra_hint,
+                "helpline": "1800-180-8080",
+                "disclaimer": (
+                    "Only continue medication as advised by your doctor. "
+                    "This alert is a scheduling reminder, not a clinical recommendation."
+                )
+            })
+
+    logger.info(
+        f"[Schedule] Refill check for session={id_key} on {check_dt}: "
+        f"{len(alerts)} alerts triggered"
+    )
+
+    return {
+        "alerts": alerts,
+        "total_alerts": len(alerts),
+        "check_date": check_dt.isoformat()
+    }
+

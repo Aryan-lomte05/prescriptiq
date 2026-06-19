@@ -1,0 +1,293 @@
+/* Schedule Screen */
+.schedule-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-bg);
+}
+
+.schedule-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 0;
+  gap: 8px;
+}
+
+.streak-chip {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--color-amber-light);
+  color: var(--color-amber);
+  padding: 4px 12px;
+  border-radius: var(--radius-chip);
+  border: none;
+  cursor: default;
+}
+
+/* 7-day Calendar Strip */
+.calendar-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 20px 12px;
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.calendar-strip::-webkit-scrollbar { display: none; }
+
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  min-width: 46px;
+  transition: all var(--transition-base);
+  border: 1.5px solid transparent;
+}
+.cal-day:hover {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+.cal-day.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.cal-day.active .cal-weekday,
+.cal-day.active .cal-date { color: #fff; }
+
+.cal-weekday {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cal-date {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+  font-family: var(--font-body);
+}
+
+/* Schedule Content */
+.schedule-content {
+  flex: 1;
+  padding: 8px 20px 40px;
+}
+
+.time-group {
+  margin-bottom: 20px;
+}
+
+.time-group-label {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.time-group-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.dose-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  transition: all var(--transition-base);
+}
+.dose-row.taken {
+  opacity: 0.6;
+  border-color: var(--color-success);
+  background: var(--color-success-light, #d1fae5);
+}
+
+.dose-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-spring);
+  flex-shrink: 0;
+  background: transparent;
+}
+.dose-circle.taken {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+.dose-circle:hover:not(.taken) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.dose-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dose-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  transition: all var(--transition-base);
+}
+.dose-name.taken-text {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+.dose-food {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2);
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--radius-chip);
+  width: fit-content;
+}
+
+.med-settings-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-light);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  flex-shrink: 0;
+}
+.med-settings-btn:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+
+/* Settings Drawer */
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 40;
+  backdrop-filter: blur(2px);
+  animation: fadeIn 0.2s ease;
+}
+
+.drawer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: var(--color-surface);
+  border-radius: 24px 24px 0 0;
+  z-index: 50;
+  padding: 12px 20px 32px;
+  animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideUp {
+  from { transform: translateX(-50%) translateY(100%); }
+  to { transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.drawer-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 99px;
+  margin: 0 auto 20px;
+}
+
+.drawer-header { margin-bottom: 20px; }
+.drawer-header h3 { font-size: 1.25rem; margin-bottom: 4px; }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-border);
+  gap: 12px;
+}
+.setting-row:last-child { border-bottom: none; }
+
+.setting-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-text-main);
+}
+
+.toggle {
+  width: 44px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  border-radius: 99px !important;
+  border: none !important;
+  background: var(--color-border) !important;
+  appearance: none !important;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.toggle:checked { background: var(--color-primary) !important; }
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  top: 3px;
+  left: 3px;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle:checked::after { transform: translateX(20px); }
+
+.time-picker {
+  width: auto !important;
+  padding: 6px 10px !important;
+  font-size: 0.9rem;
+}
+
+.schedule-empty {
+  text-align: center;
+  padding: 60px 24px;
+}
+
+.drawer-footer { margin-top: 20px; }

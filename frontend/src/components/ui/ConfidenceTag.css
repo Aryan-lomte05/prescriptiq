@@ -1,0 +1,19 @@
+.confidence-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-chip);
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: var(--color-surface-2);
+}
+
+.confidence-success { color: var(--color-success); }
+.confidence-success svg { color: var(--color-success); }
+
+.confidence-primary { color: var(--color-primary); }
+.confidence-primary svg { color: var(--color-primary); }
+
+.confidence-amber { color: var(--color-amber); }
+.confidence-amber svg { color: var(--color-amber); }

@@ -34,6 +34,13 @@
     "rosuvastatin calcium": "rosuvastatin",
     "pregabalin ip": "pregabalin",
     "gabapentin ip": "gabapentin",
-    "ibuprofen ip": "ibuprofen"
+    "ibuprofen ip": "ibuprofen",
+    "d3": "cholecalciferol",
+    "vitamin d3": "cholecalciferol",
+    "vit d3": "cholecalciferol",
+    "vitamin d": "cholecalciferol",
+    "d3 kind": "cholecalciferol",
+    "vitamin d3 kind": "cholecalciferol",
+    "vit d3 kind": "cholecalciferol"
   }
 }

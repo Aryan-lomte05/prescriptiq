@@ -2,7 +2,7 @@
   "_metadata": {
     "source": "BODHI Ontology 2026 (eka.care)",
     "version": "v1.2",
-    "total_entries": 15,
+    "total_entries": 16,
     "last_updated": "2026-01-10"
   },
   "bodhi_symptom_drug": [
@@ -147,6 +147,17 @@
         { "salt": "naproxen", "frequency_score": 75, "rank": 2 }
       ],
       "source_studies": "IHS Migraine Guidelines 2024"
+    },
+    {
+      "symptom": "weakness tingling numbness in feet leg ache",
+      "condition_cluster": "Vitamin B12/D3 Deficiency",
+      "associated_drugs": [
+        { "salt": "methylcobalamin", "frequency_score": 92, "rank": 1 },
+        { "salt": "cholecalciferol", "frequency_score": 88, "rank": 2 },
+        { "salt": "vitamin b complex", "frequency_score": 85, "rank": 3 },
+        { "salt": "folic acid", "frequency_score": 75, "rank": 4 }
+      ],
+      "source_studies": "BODHI Neuropathy Registry 2026; NHP India"
     }
   ]
 }

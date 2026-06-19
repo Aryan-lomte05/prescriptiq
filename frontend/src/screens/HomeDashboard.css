@@ -1,0 +1,349 @@
+/* HomeDashboard */
+.home-dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-bg);
+}
+
+.home-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 28px 20px 16px;
+  gap: 12px;
+}
+
+.home-greeting {
+  font-size: 2.25rem;
+  line-height: 1.1;
+  color: var(--color-text-main);
+  margin-bottom: 4px;
+}
+
+.home-subtitle {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.lang-select {
+  width: auto;
+  padding: 6px 10px;
+  border-radius: var(--radius-chip);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-main);
+  cursor: pointer;
+}
+
+.profile-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform var(--transition-spring);
+}
+.profile-avatar:hover { transform: scale(1.05); }
+
+/* Dashboard scroll area */
+.dashboard-scroll {
+  flex: 1;
+  padding: 0 20px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Section labels */
+.section-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+/* Agenda Card (Today's Doses Calendar Widget) */
+.agenda-card {
+  background: var(--color-primary-deep);
+  color: #ffffff;
+  border-radius: var(--radius-card);
+  padding: 16px 20px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.agenda-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1.5px);
+}
+
+.agenda-date-chip {
+  background: #ffffff;
+  color: var(--color-primary);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1.15;
+}
+
+.agenda-day-letter {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.agenda-date-num {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.agenda-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.agenda-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 8px 12px;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.agenda-item-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.agenda-item-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.agenda-item-dosage {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.agenda-item-time-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  padding: 3px 8px;
+  border-radius: var(--radius-chip);
+  text-transform: capitalize;
+  flex-shrink: 0;
+}
+
+.agenda-empty-state {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.agenda-empty-text {
+  font-size: 0.9375rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+}
+
+.agenda-add-btn {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  background: #ffffff;
+  color: var(--color-primary);
+  border-radius: var(--radius-button);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.agenda-add-btn:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: scale(1.03);
+}
+
+/* Savings sparkline card (stacked vertically, full width) */
+.savings-card {
+  background: var(--color-amber-light);
+  border: 1px solid rgba(217, 119, 6, 0.15);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  height: auto;
+  box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.savings-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.savings-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.savings-label {
+  font-size: 0.75rem;
+  color: var(--color-amber);
+  font-weight: 700;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.savings-amount {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  color: var(--color-amber);
+  line-height: 1;
+}
+
+.savings-chart-wrap {
+  width: 100%;
+  height: 70px;
+  margin-top: auto;
+}
+
+
+/* Recent Prescriptions */
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recent-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  gap: 12px;
+}
+.recent-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+  border-color: var(--color-primary);
+}
+
+.recent-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.recent-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+  line-height: 1.4;
+  font-family: var(--font-body);
+}
+
+.adherence-timeline {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.adherence-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.adherence-dot--teal {
+  background: var(--color-primary);
+}
+
+.adherence-dot--grey {
+  background: transparent;
+  border: 1.5px solid var(--color-border);
+}
+
+.adherence-dot--amber {
+  background: var(--color-amber);
+}
+
+.recent-empty {
+  text-align: center;
+  padding: 28px 20px;
+  background: var(--color-surface);
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.recent-empty p {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  margin-bottom: 12px;
+}

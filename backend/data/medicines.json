@@ -2,7 +2,7 @@
   "_metadata": {
     "source": "Indian Medicine Dataset v2.1",
     "version": "March 2025",
-    "total_entries": 40,
+    "total_entries": 42,
     "last_updated": "2025-03-25"
   },
   "medicines": [
@@ -532,6 +532,35 @@
       "manufacturer": "Abbott",
       "price_per_strip": 25.00,
       "units_per_strip": 15,
+      "source": "Indian Medicine Dataset v2.1"
+    },
+    {
+      "id": "MED041",
+      "brand_name": "D3 KIND 60K",
+      "brand_name_normalized": "d3 kind 60k",
+      "composition": [
+        { "salt": "Cholecalciferol", "strength": "60000IU" }
+      ],
+      "form": "capsule",
+      "manufacturer": "Mankind Pharma",
+      "price_per_strip": 135.00,
+      "units_per_strip": 4,
+      "source": "Indian Medicine Dataset v2.1"
+    },
+    {
+      "id": "MED042",
+      "brand_name": "NERVITOP",
+      "brand_name_normalized": "nervitop",
+      "composition": [
+        { "salt": "Methylcobalamin", "strength": "500mcg" },
+        { "salt": "Alpha Lipoic Acid", "strength": "100mg" },
+        { "salt": "Pyridoxine", "strength": "3mg" },
+        { "salt": "Folic Acid", "strength": "1.5mg" }
+      ],
+      "form": "capsule",
+      "manufacturer": "Torrent",
+      "price_per_strip": 114.00,
+      "units_per_strip": 10,
       "source": "Indian Medicine Dataset v2.1"
     }
   ]
