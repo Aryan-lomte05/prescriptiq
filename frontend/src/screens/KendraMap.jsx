@@ -5,6 +5,8 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { calculateDistance } from '../lib/kendra/distance';
 import { Skeleton } from '../components/ui/Skeleton';
+import { Card } from '../components/ui/Card';
+import { useAppState } from '../hooks/useAppState';
 import 'leaflet/dist/leaflet.css';
 import './KendraMap.css';
 
@@ -21,6 +23,8 @@ function ChangeMapView({ center }) {
 
 export const KendraMap = () => {
   const navigate = useNavigate();
+  const { profile } = useAppState();
+  const userName = profile?.basicInfo?.name?.split(' ')[0] || '';
 
   // State
   const [allKendras, setAllKendras] = useState([]);
@@ -157,10 +161,18 @@ export const KendraMap = () => {
       {/* Header */}
       <header className="screen-header">
         <button className="back-btn" onClick={() => navigate('/home')} aria-label="Go back">
-          <ChevronLeft size={20} />
+          <ChevronLeft size={22} />
         </button>
-        <h1 className="screen-title font-display text-xl">Jan Aushadhi Kendras</h1>
-        <div style={{ width: 40 }} />
+        <h1 className="screen-title font-display">Jan Aushadhi Kendras</h1>
+        <div className="header-right-avatar">
+          <div
+            className="profile-avatar"
+            onClick={() => navigate('/profile')}
+            title="Health Profile"
+          >
+            {userName ? userName[0].toUpperCase() : 'P'}
+          </div>
+        </div>
       </header>
 
       <div className="kendra-content">
@@ -175,32 +187,34 @@ export const KendraMap = () => {
 
           {locationStatus === 'success' && userCoords && (
             <div className="location-teal-chip">
-              <MapPin size={14} className="pulse-icon" />
+              <MapPin size={14} fill="currentColor" className="pulse-icon" />
               <span>Using your current location</span>
             </div>
           )}
 
           {(locationStatus === 'pincode' || (locationStatus === 'success' && !userCoords) || locationStatus === 'empty') && (
-            <div className="pincode-entry-box">
-              <label className="pincode-label">
-                Enter your pincode to find nearby Jan Aushadhi Kendras.
-              </label>
-              <form onSubmit={handlePincodeSubmit} className="pincode-form">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={pincode}
-                  onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                  placeholder="e.g. 400028"
-                  className="pincode-input"
-                  aria-label="Pincode"
-                />
-                <button type="submit" className="pincode-submit-btn font-semibold" disabled={pincode.length < 3}>
-                  Find Kendras
-                </button>
-              </form>
-            </div>
+            <Card padding="md" className="pincode-card">
+              <div className="pincode-entry-box">
+                <label className="pincode-label">
+                  Enter your pincode to find nearby Jan Aushadhi Kendras.
+                </label>
+                <form onSubmit={handlePincodeSubmit} className="pincode-form">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={pincode}
+                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                    placeholder="e.g. 400028"
+                    className="pincode-input"
+                    aria-label="Pincode"
+                  />
+                  <button type="submit" className="pincode-submit-btn font-semibold" disabled={pincode.length < 3}>
+                    Find Kendras
+                  </button>
+                </form>
+              </div>
+            </Card>
           )}
         </div>
 
@@ -209,39 +223,29 @@ export const KendraMap = () => {
           <div className="kendra-loading-container">
             {/* Skeleton Rail */}
             <div className="rail-skeleton-container">
-              <Skeleton width="180px" height="94px" borderRadius="16px" />
-              <Skeleton width="180px" height="94px" borderRadius="16px" />
-              <Skeleton width="180px" height="94px" borderRadius="16px" />
+              <Skeleton width="160px" height="90px" borderRadius="20px" />
+              <Skeleton width="160px" height="90px" borderRadius="20px" />
+              <Skeleton width="160px" height="90px" borderRadius="20px" />
             </div>
             {/* Skeleton Map */}
             <Skeleton height="60%" className="map-skeleton-box mt-4" borderRadius="16px" />
           </div>
         )}
 
-        {/* Empty state */}
+        {/* Empty state (centered in map area below location bar) */}
         {!loading && locationStatus === 'empty' && (
           <div className="kendra-empty-state font-body">
-            <div className="empty-icon-wrap">
-              <MapPin size={48} color="var(--color-text-light)" />
+            <div className="empty-illustration">
+              <svg viewBox="0 0 120 120" width="96" height="96">
+                <circle cx="60" cy="60" r="56" fill="var(--color-primary-light)" />
+                <path d="M60 25 C45 25, 35 35, 35 50 C35 68, 60 90, 60 90 C60 90, 85 68, 85 50 C85 35, 75 25, 60 25 Z" fill="var(--color-surface)" stroke="var(--color-primary)" strokeWidth="3" />
+                <circle cx="60" cy="50" r="10" fill="var(--color-primary-light)" stroke="var(--color-primary)" strokeWidth="3" />
+              </svg>
             </div>
-            <h3 className="empty-title font-semibold text-lg">No Kendras Found</h3>
-            <p className="empty-desc text-sm">
-              No Jan Aushadhi Kendras found in this area. Try a nearby pincode.
+            <h3 className="font-display" style={{ fontSize: '1.375rem', marginBottom: 8, marginTop: 16 }}>No Kendras Found</h3>
+            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9375rem', maxWidth: '280px', margin: '0 auto' }}>
+              No Jan Aushadhi Kendras found for this pincode. Try a nearby pincode.
             </p>
-            <form onSubmit={handlePincodeSubmit} className="empty-correction-form mt-4">
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                value={pincode}
-                onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                placeholder="Enter nearby pincode"
-                className="pincode-input"
-              />
-              <button type="submit" className="pincode-submit-btn" disabled={pincode.length < 3}>
-                Search
-              </button>
-            </form>
           </div>
         )}
 
@@ -262,12 +266,27 @@ export const KendraMap = () => {
                       role="tab"
                       aria-selected={isSelected}
                     >
-                      <h4 className="card-kendra-name font-semibold">{k.name.replace("Jan Aushadhi Kendra - ", "")}</h4>
-                      <div className="card-meta">
+                      <div className="card-top-content">
+                        <h4 className="card-kendra-name font-semibold" title={k.name}>
+                          {k.name.replace("Jan Aushadhi Kendra - ", "")}
+                        </h4>
                         {k.distance !== null && (
-                          <span className="card-distance font-bold text-primary">{k.distance.toFixed(1)} km</span>
+                          <span className="card-distance font-bold">{k.distance.toFixed(1)} km</span>
                         )}
+                      </div>
+                      
+                      <div className="card-bottom-row">
                         <span className="card-district">{k.district}</span>
+                        <a
+                          href={`https://maps.google.com/?q=${k.lat},${k.lng}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="card-directions-link font-semibold"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span>Directions</span>
+                          <ArrowRight size={10} style={{ marginLeft: 2 }} />
+                        </a>
                       </div>
                     </div>
                   );
@@ -334,10 +353,21 @@ export const KendraMap = () => {
                         <h4 className="popup-kendra-name font-semibold">{selectedKendra.name}</h4>
                         <p className="popup-kendra-address">{selectedKendra.address}</p>
                         {selectedKendra.distance !== null && (
-                          <span className="popup-kendra-distance text-primary font-bold">
-                            {selectedKendra.distance.toFixed(1)} km away
-                          </span>
+                          <div className="popup-distance-row">
+                            <span className="popup-kendra-distance text-primary font-bold">
+                              {selectedKendra.distance.toFixed(1)} km away
+                            </span>
+                          </div>
                         )}
+                        <a
+                          href={`https://maps.google.com/?q=${selectedKendra.lat},${selectedKendra.lng}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="popup-directions-btn"
+                        >
+                          <Navigation size={12} fill="currentColor" style={{ transform: 'rotate(45deg)' }} />
+                          <span>Get Directions</span>
+                        </a>
                       </div>
                     </Popup>
                   )}
@@ -349,7 +379,7 @@ export const KendraMap = () => {
             {showAll && (
               <div className="kendra-expanded-list-section">
                 <div className="expanded-list-header">
-                  <h3 className="expanded-title font-semibold text-lg">Nearby Locations ({filteredKendras.length})</h3>
+                  <span className="month-title">All Kendras Nearby</span>
                   <button className="back-to-rail-btn text-primary font-bold text-sm" onClick={() => setShowAll(false)}>
                     Close List
                   </button>
@@ -378,11 +408,11 @@ export const KendraMap = () => {
                             href={`https://maps.google.com/?q=${k.lat},${k.lng}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="directions-link text-primary font-semibold text-xs"
+                            className="btn-outline-primary mt-2"
                             onClick={(e) => e.stopPropagation()}
                           >
+                            <Navigation size={12} fill="currentColor" />
                             <span>Get Directions</span>
-                            <ExternalLink size={12} />
                           </a>
                         </div>
                       </div>
