@@ -173,6 +173,30 @@ class JanAushadhiResult(BaseModel):
     )
 
 
+class TrustBadge(BaseModel):
+    who_gmp_certified: bool = Field(..., description="Always true for PMBJP generic medicines")
+    cdsco_be_exempt: bool = Field(..., description="True if BE waiver is granted under BCS Class I/III")
+    cdsco_be_status: str = Field(..., description="CDSCO BE exemption or bioequivalence status")
+    manufacturer_certification_basis: Optional[str] = Field(None, description="Regulatory basis of certification")
+    badge_tier: str = Field(..., description="who_gmp_cdsco_approved or who_gmp_certified")
+    trust_copy: str = Field(..., description="Patient-facing trust message")
+    source: str = Field(..., description="Regulatory citation source")
+    version: str = Field(..., description="Data version date/code")
+
+
+class MarketContext(BaseModel):
+    weighted_average_price: float = Field(..., description="Weighted average price of matching brand medicines")
+    median_price: float = Field(..., description="Median price of matching brand medicines")
+    sample_size: int = Field(..., description="Number of matching brands compared")
+    prescribed_price: float = Field(..., description="Prescribed brand's price per strip")
+    price_ratio: float = Field(..., description="Ratio of prescribed price to typical price")
+    is_outlier: bool = Field(..., description="True if price_ratio >= 3.0")
+    outlier_severity: str = Field(..., description="'none' | 'moderate' | 'high'")
+    context_copy: str = Field(..., description="Patient-facing explanation copy")
+    methodology_note: str = Field(..., description="Listed retail price basis disclosure")
+    sample_brands: List[str] = Field(..., description="Sample of brands included in the comparison")
+
+
 class KendraResult(BaseModel):
     kendra_id: str
     name: str
@@ -254,6 +278,8 @@ class ResolvedMedicine(BaseModel):
     composition: List[CompositionEntry] = Field(default_factory=list)
     nppa: NPPAResult
     jan_aushadhi: JanAushadhiResult
+    trust_badge: Optional[TrustBadge] = None
+    market_context: Optional[MarketContext] = None
     nearest_kendra: Optional[KendraResult] = None
     cost_projection: Optional[CostProjection] = None
     symptom_frequency: Optional[SymptomFrequency] = Field(
@@ -272,8 +298,26 @@ class ResolvedMedicine(BaseModel):
     )
 
 
+class DrugInteraction(BaseModel):
+    salt_a: str = Field(..., description="First interacting salt name")
+    salt_b: str = Field(..., description="Second interacting salt name")
+    severity: str = Field(..., description="minor | moderate | major")
+    description: str = Field(..., description="Patient-friendly non-alarmist warning text")
+    source: str = Field(..., description="Interaction data source citation")
+    data_tier: str = Field(..., description="live_rxnorm | offline_fallback")
+
+
+class InteractionCheckResult(BaseModel):
+    checked_pairs: int = Field(..., description="Number of drug pairs analyzed")
+    interactions_found: List[DrugInteraction] = Field(default_factory=list, description="Found interactions list")
+    unresolved_salts: List[str] = Field(default_factory=list, description="List of salts that could not be checked")
+    data_tier: str = Field(..., description="live_rxnorm | offline_fallback | mixed")
+    methodology_note: str = Field(..., description="Patient-facing methodology disclosure note")
+
+
 class ResolveResponse(BaseModel):
     results: List[ResolvedMedicine]
+    interaction_check: Optional[InteractionCheckResult] = None
     data_disclaimer: str = Field(
         default=(
             "This information is derived from publicly available government data sources. "
@@ -344,3 +388,12 @@ class DiagnosticsResponse(BaseModel):
     )
     data_source: str = Field(default="CGHS Rate List 2023-24")
     data_source_url: str = Field(default="https://cghs.gov.in")
+
+
+# ---------------------------------------------------------------------------
+# Interactions Standalone Request
+# ---------------------------------------------------------------------------
+
+class InteractionsCheckRequest(BaseModel):
+    salts: List[str] = Field(..., description="List of normalized salt names to check for interactions")
+

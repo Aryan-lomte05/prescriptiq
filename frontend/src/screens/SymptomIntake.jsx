@@ -16,6 +16,7 @@ export const SymptomIntake = () => {
   const [recording, setRecording] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showNotice, setShowNotice] = useState(false);
   const mediaRecorderRef = useRef(null);
   const chunksRef = useRef([]);
 
@@ -92,11 +93,31 @@ export const SymptomIntake = () => {
     setSymptoms(s => s.filter((_, i) => i !== idx));
   };
 
-  const handleContinue = () => {
-    const finalSymptoms = symptoms.length > 0
-      ? symptoms
-      : (textInput ? parseTextSymptoms(textInput) : []);
-    navigate('/scan', { state: { symptoms: finalSymptoms, symptomText: textInput || transcript } });
+  const handleContinue = async () => {
+    if (mode === 'text' && textInput.trim() && symptoms.length === 0) {
+      setLoading(true);
+      setError('');
+      setShowNotice(false);
+      try {
+        const response = await api.extractSymptomsFromText(textInput);
+        const extracted = response.symptoms || [];
+        setSymptoms(extracted);
+        setLoading(false);
+        navigate('/scan', { state: { symptoms: extracted, symptomText: textInput } });
+      } catch (err) {
+        console.error("LLM extraction failed, falling back to basic parsing:", err);
+        const fallback = parseTextSymptoms(textInput);
+        setSymptoms(fallback);
+        setShowNotice(true);
+        setLoading(false);
+        return;
+      }
+    } else {
+      const finalSymptoms = symptoms.length > 0
+        ? symptoms
+        : (textInput ? parseTextSymptoms(textInput) : []);
+      navigate('/scan', { state: { symptoms: finalSymptoms, symptomText: textInput || transcript } });
+    }
   };
 
   return (
@@ -163,6 +184,11 @@ export const SymptomIntake = () => {
               value={textInput}
               onChange={e => setTextInput(e.target.value)}
             />
+            {showNotice && (
+              <p className="notice-text" style={{ color: 'var(--color-amber)', fontSize: '0.825rem', marginTop: 8, fontWeight: 600 }}>
+                Using basic parsing — check your connection
+              </p>
+            )}
           </div>
         )}
 
@@ -195,9 +221,16 @@ export const SymptomIntake = () => {
         <button
           className="btn btn-primary btn-full"
           onClick={handleContinue}
-          style={{ fontSize: '1rem', padding: '16px' }}
+          style={{ fontSize: '1rem', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+          disabled={loading}
         >
-          {t('intake.continueBtn')} <ArrowRight size={18} />
+          {loading ? (
+            <Loader2 className="spinner" size={18} />
+          ) : (
+            <>
+              {t('intake.continueBtn')} <ArrowRight size={18} />
+            </>
+          )}
         </button>
       </div>
     </div>

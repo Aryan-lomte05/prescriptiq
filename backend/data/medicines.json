@@ -1,7 +1,9 @@
 {
   "_metadata": {
     "source": "Indian Medicine Dataset v2.1",
-    "version": "March 2025",
+    "description": "Indian Medicine Dataset (normalized) with synthetic regional popularity weighting for market outlier analysis",
+    "regional_popularity_note": "regional_popularity_weight is an illustrative weighting (0.1-1.0) approximating relative retail listing frequency. It is NOT derived from real prescription or sales volume data, and must never be presented to users as actual prescribing statistics.",
+    "version": "1.1",
     "total_entries": 42,
     "last_updated": "2025-03-25"
   },
@@ -11,557 +13,758 @@
       "brand_name": "Crocin 500",
       "brand_name_normalized": "crocin 500",
       "composition": [
-        { "salt": "Paracetamol", "strength": "500mg" }
+        {
+          "salt": "Paracetamol",
+          "strength": "500mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Haleon India",
-      "price_per_strip": 30.00,
+      "price_per_strip": 30.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.9
     },
     {
       "id": "MED002",
       "brand_name": "Dolo 650",
       "brand_name_normalized": "dolo 650",
       "composition": [
-        { "salt": "Paracetamol", "strength": "650mg" }
+        {
+          "salt": "Paracetamol",
+          "strength": "650mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Micro Labs",
-      "price_per_strip": 34.00,
+      "price_per_strip": 34.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.95
     },
     {
       "id": "MED003",
       "brand_name": "Combiflam",
       "brand_name_normalized": "combiflam",
       "composition": [
-        { "salt": "Ibuprofen", "strength": "400mg" },
-        { "salt": "Paracetamol", "strength": "325mg" }
+        {
+          "salt": "Ibuprofen",
+          "strength": "400mg"
+        },
+        {
+          "salt": "Paracetamol",
+          "strength": "325mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Sanofi India",
-      "price_per_strip": 45.00,
+      "price_per_strip": 45.0,
       "units_per_strip": 20,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.85
     },
     {
       "id": "MED004",
       "brand_name": "Augmentin 625",
       "brand_name_normalized": "augmentin 625",
       "composition": [
-        { "salt": "Amoxicillin", "strength": "500mg" },
-        { "salt": "Clavulanic Acid", "strength": "125mg" }
+        {
+          "salt": "Amoxicillin",
+          "strength": "500mg"
+        },
+        {
+          "salt": "Clavulanic Acid",
+          "strength": "125mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "GSK India",
-      "price_per_strip": 220.00,
+      "price_per_strip": 220.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.9
     },
     {
       "id": "MED005",
       "brand_name": "Azithral 500",
       "brand_name_normalized": "azithral 500",
       "composition": [
-        { "salt": "Azithromycin", "strength": "500mg" }
+        {
+          "salt": "Azithromycin",
+          "strength": "500mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Alembic",
-      "price_per_strip": 130.00,
+      "price_per_strip": 130.0,
       "units_per_strip": 5,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED006",
       "brand_name": "Ciplox 500",
       "brand_name_normalized": "ciplox 500",
       "composition": [
-        { "salt": "Ciprofloxacin", "strength": "500mg" }
+        {
+          "salt": "Ciprofloxacin",
+          "strength": "500mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Cipla",
-      "price_per_strip": 48.00,
+      "price_per_strip": 48.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED007",
       "brand_name": "Glycomet 500",
       "brand_name_normalized": "glycomet 500",
       "composition": [
-        { "salt": "Metformin", "strength": "500mg" }
+        {
+          "salt": "Metformin",
+          "strength": "500mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "USV",
-      "price_per_strip": 60.00,
+      "price_per_strip": 60.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.85
     },
     {
       "id": "MED008",
       "brand_name": "Glucophage 850",
       "brand_name_normalized": "glucophage 850",
       "composition": [
-        { "salt": "Metformin", "strength": "850mg" }
+        {
+          "salt": "Metformin",
+          "strength": "850mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Merck",
-      "price_per_strip": 72.00,
+      "price_per_strip": 72.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED009",
       "brand_name": "Amaryl 2",
       "brand_name_normalized": "amaryl 2",
       "composition": [
-        { "salt": "Glimepiride", "strength": "2mg" }
+        {
+          "salt": "Glimepiride",
+          "strength": "2mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Sanofi",
-      "price_per_strip": 115.00,
+      "price_per_strip": 115.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.75
     },
     {
       "id": "MED010",
       "brand_name": "Amlokind 5",
       "brand_name_normalized": "amlokind 5",
       "composition": [
-        { "salt": "Amlodipine", "strength": "5mg" }
+        {
+          "salt": "Amlodipine",
+          "strength": "5mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Mankind",
-      "price_per_strip": 45.00,
+      "price_per_strip": 45.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED011",
       "brand_name": "Atorva 20",
       "brand_name_normalized": "atorva 20",
       "composition": [
-        { "salt": "Atorvastatin", "strength": "20mg" }
+        {
+          "salt": "Atorvastatin",
+          "strength": "20mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Zydus",
-      "price_per_strip": 160.00,
+      "price_per_strip": 160.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED012",
       "brand_name": "Metosartan 50",
       "brand_name_normalized": "metosartan 50",
       "composition": [
-        { "salt": "Telmisartan", "strength": "50mg" }
+        {
+          "salt": "Telmisartan",
+          "strength": "50mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Sun Pharma",
-      "price_per_strip": 145.00,
+      "price_per_strip": 145.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.75
     },
     {
       "id": "MED013",
       "brand_name": "Pan 40",
       "brand_name_normalized": "pan 40",
       "composition": [
-        { "salt": "Pantoprazole", "strength": "40mg" }
+        {
+          "salt": "Pantoprazole",
+          "strength": "40mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Alkem",
-      "price_per_strip": 155.00,
+      "price_per_strip": 155.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.9
     },
     {
       "id": "MED014",
       "brand_name": "Omez 20",
       "brand_name_normalized": "omez 20",
       "composition": [
-        { "salt": "Omeprazole", "strength": "20mg" }
+        {
+          "salt": "Omeprazole",
+          "strength": "20mg"
+        }
       ],
       "form": "capsule",
       "manufacturer": "Dr. Reddy's",
-      "price_per_strip": 65.00,
+      "price_per_strip": 65.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.85
     },
     {
       "id": "MED015",
       "brand_name": "Nexpro 40",
       "brand_name_normalized": "nexpro 40",
       "composition": [
-        { "salt": "Esomeprazole", "strength": "40mg" }
+        {
+          "salt": "Esomeprazole",
+          "strength": "40mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Torrent",
-      "price_per_strip": 140.00,
+      "price_per_strip": 140.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED016",
       "brand_name": "Motilium 10",
       "brand_name_normalized": "motilium 10",
       "composition": [
-        { "salt": "Domperidone", "strength": "10mg" }
+        {
+          "salt": "Domperidone",
+          "strength": "10mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Janssen",
-      "price_per_strip": 70.00,
+      "price_per_strip": 70.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.75
     },
     {
       "id": "MED017",
       "brand_name": "Montek LC",
       "brand_name_normalized": "montek lc",
       "composition": [
-        { "salt": "Montelukast", "strength": "10mg" },
-        { "salt": "Levocetirizine", "strength": "5mg" }
+        {
+          "salt": "Montelukast",
+          "strength": "10mg"
+        },
+        {
+          "salt": "Levocetirizine",
+          "strength": "5mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Cipla",
-      "price_per_strip": 210.00,
+      "price_per_strip": 210.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.85
     },
     {
       "id": "MED018",
       "brand_name": "Foracort 200",
       "brand_name_normalized": "foracort 200",
       "composition": [
-        { "salt": "Budesonide", "strength": "200mcg" },
-        { "salt": "Formoterol", "strength": "6mcg" }
+        {
+          "salt": "Budesonide",
+          "strength": "200mcg"
+        },
+        {
+          "salt": "Formoterol",
+          "strength": "6mcg"
+        }
       ],
       "form": "inhaler",
       "manufacturer": "Cipla",
-      "price_per_strip": 350.00,
+      "price_per_strip": 350.0,
       "units_per_strip": 1,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED019",
       "brand_name": "Asthalin 2",
       "brand_name_normalized": "asthalin 2",
       "composition": [
-        { "salt": "Salbutamol", "strength": "2mg" }
+        {
+          "salt": "Salbutamol",
+          "strength": "2mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Cipla",
-      "price_per_strip": 12.00,
+      "price_per_strip": 12.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.85
     },
     {
       "id": "MED020",
       "brand_name": "Shelcal 500",
       "brand_name_normalized": "shelcal 500",
       "composition": [
-        { "salt": "Calcium", "strength": "500mg" },
-        { "salt": "Vitamin D3", "strength": "250IU" }
+        {
+          "salt": "Calcium",
+          "strength": "500mg"
+        },
+        {
+          "salt": "Vitamin D3",
+          "strength": "250IU"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Torrent",
-      "price_per_strip": 120.00,
+      "price_per_strip": 120.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.9
     },
     {
       "id": "MED021",
       "brand_name": "Becosules",
       "brand_name_normalized": "becosules",
       "composition": [
-        { "salt": "Vitamin B Complex", "strength": "100mg" }
+        {
+          "salt": "Vitamin B Complex",
+          "strength": "100mg"
+        }
       ],
       "form": "capsule",
       "manufacturer": "Pfizer",
-      "price_per_strip": 50.00,
+      "price_per_strip": 50.0,
       "units_per_strip": 20,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.85
     },
     {
       "id": "MED022",
       "brand_name": "Chymoral Forte",
       "brand_name_normalized": "chymoral forte",
       "composition": [
-        { "salt": "Trypsin-Chymotrypsin", "strength": "100000AU" }
+        {
+          "salt": "Trypsin-Chymotrypsin",
+          "strength": "100000AU"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Torrent",
-      "price_per_strip": 450.00,
+      "price_per_strip": 450.0,
       "units_per_strip": 20,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.7
     },
     {
       "id": "MED023",
       "brand_name": "Calpol 500",
       "brand_name_normalized": "calpol 500",
       "composition": [
-        { "salt": "Paracetamol", "strength": "500mg" }
+        {
+          "salt": "Paracetamol",
+          "strength": "500mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "GSK",
-      "price_per_strip": 28.00,
+      "price_per_strip": 28.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.9
     },
     {
       "id": "MED024",
       "brand_name": "Taxim-O 200",
       "brand_name_normalized": "taxim-o 200",
       "composition": [
-        { "salt": "Cefixime", "strength": "200mg" }
+        {
+          "salt": "Cefixime",
+          "strength": "200mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Alkem",
-      "price_per_strip": 105.00,
+      "price_per_strip": 105.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED025",
       "brand_name": "Monocef-O 200",
       "brand_name_normalized": "monocef-o 200",
       "composition": [
-        { "salt": "Cefpodoxime Proxetil", "strength": "200mg" }
+        {
+          "salt": "Cefpodoxime Proxetil",
+          "strength": "200mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Aristo",
-      "price_per_strip": 170.00,
+      "price_per_strip": 170.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.75
     },
     {
       "id": "MED026",
       "brand_name": "Galvus Met 50/500",
       "brand_name_normalized": "galvus met 50/500",
       "composition": [
-        { "salt": "Vildagliptin", "strength": "50mg" },
-        { "salt": "Metformin", "strength": "500mg" }
+        {
+          "salt": "Vildagliptin",
+          "strength": "50mg"
+        },
+        {
+          "salt": "Metformin",
+          "strength": "500mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Novartis",
-      "price_per_strip": 280.00,
+      "price_per_strip": 280.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED027",
       "brand_name": "Janumet 50/500",
       "brand_name_normalized": "janumet 50/500",
       "composition": [
-        { "salt": "Sitagliptin", "strength": "50mg" },
-        { "salt": "Metformin", "strength": "500mg" }
+        {
+          "salt": "Sitagliptin",
+          "strength": "50mg"
+        },
+        {
+          "salt": "Metformin",
+          "strength": "500mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "MSD",
-      "price_per_strip": 320.00,
+      "price_per_strip": 320.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.85
     },
     {
       "id": "MED028",
       "brand_name": "Lipvas 10",
       "brand_name_normalized": "lipvas 10",
       "composition": [
-        { "salt": "Atorvastatin", "strength": "10mg" }
+        {
+          "salt": "Atorvastatin",
+          "strength": "10mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Cipla",
-      "price_per_strip": 85.00,
+      "price_per_strip": 85.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.75
     },
     {
       "id": "MED029",
       "brand_name": "Telma 40",
       "brand_name_normalized": "telma 40",
       "composition": [
-        { "salt": "Telmisartan", "strength": "40mg" }
+        {
+          "salt": "Telmisartan",
+          "strength": "40mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Glenmark",
-      "price_per_strip": 110.00,
+      "price_per_strip": 110.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED030",
       "brand_name": "Metolar 50",
       "brand_name_normalized": "metolar 50",
       "composition": [
-        { "salt": "Metoprolol", "strength": "50mg" }
+        {
+          "salt": "Metoprolol",
+          "strength": "50mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Cipla",
-      "price_per_strip": 95.00,
+      "price_per_strip": 95.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.75
     },
     {
       "id": "MED031",
       "brand_name": "Pantocid 40",
       "brand_name_normalized": "pantocid 40",
       "composition": [
-        { "salt": "Pantoprazole", "strength": "40mg" }
+        {
+          "salt": "Pantoprazole",
+          "strength": "40mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Sun Pharma",
-      "price_per_strip": 150.00,
+      "price_per_strip": 150.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.85
     },
     {
       "id": "MED032",
       "brand_name": "Rabicip 20",
       "brand_name_normalized": "rabicip 20",
       "composition": [
-        { "salt": "Rabeprazole", "strength": "20mg" }
+        {
+          "salt": "Rabeprazole",
+          "strength": "20mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Cipla",
-      "price_per_strip": 95.00,
+      "price_per_strip": 95.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED033",
       "brand_name": "Domstal 10",
       "brand_name_normalized": "domstal 10",
       "composition": [
-        { "salt": "Domperidone", "strength": "10mg" }
+        {
+          "salt": "Domperidone",
+          "strength": "10mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Torrent",
-      "price_per_strip": 35.00,
+      "price_per_strip": 35.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.85
     },
     {
       "id": "MED034",
       "brand_name": "Allegra 120",
       "brand_name_normalized": "allegra 120",
       "composition": [
-        { "salt": "Fexofenadine", "strength": "120mg" }
+        {
+          "salt": "Fexofenadine",
+          "strength": "120mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Sanofi",
-      "price_per_strip": 210.00,
+      "price_per_strip": 210.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED035",
       "brand_name": "Cetzip 10",
       "brand_name_normalized": "cetzip 10",
       "composition": [
-        { "salt": "Cetirizine", "strength": "10mg" }
+        {
+          "salt": "Cetirizine",
+          "strength": "10mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Cipla",
-      "price_per_strip": 20.00,
+      "price_per_strip": 20.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.75
     },
     {
       "id": "MED036",
       "brand_name": "Zifi 200",
       "brand_name_normalized": "zifi 200",
       "composition": [
-        { "salt": "Cefixime", "strength": "200mg" }
+        {
+          "salt": "Cefixime",
+          "strength": "200mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "FDC",
-      "price_per_strip": 110.00,
+      "price_per_strip": 110.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED037",
       "brand_name": "Arkamin",
       "brand_name_normalized": "arkamin",
       "composition": [
-        { "salt": "Clonidine", "strength": "0.1mg" }
+        {
+          "salt": "Clonidine",
+          "strength": "0.1mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Unichem",
-      "price_per_strip": 65.00,
+      "price_per_strip": 65.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.7
     },
     {
       "id": "MED038",
       "brand_name": "Cremaffin",
       "brand_name_normalized": "cremaffin",
       "composition": [
-        { "salt": "Liquid Paraffin", "strength": "1.25ml" },
-        { "salt": "Milk of Magnesia", "strength": "3.75ml" }
+        {
+          "salt": "Liquid Paraffin",
+          "strength": "1.25ml"
+        },
+        {
+          "salt": "Milk of Magnesia",
+          "strength": "3.75ml"
+        }
       ],
       "form": "syrup",
       "manufacturer": "Abbott",
-      "price_per_strip": 180.00,
+      "price_per_strip": 180.0,
       "units_per_strip": 1,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED039",
       "brand_name": "Neurobion Forte",
       "brand_name_normalized": "neurobion forte",
       "composition": [
-        { "salt": "Vitamin B Complex", "strength": "100mg" }
+        {
+          "salt": "Vitamin B Complex",
+          "strength": "100mg"
+        }
       ],
       "form": "tablet",
       "manufacturer": "Procter & Gamble",
-      "price_per_strip": 38.00,
+      "price_per_strip": 38.0,
       "units_per_strip": 30,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.9
     },
     {
       "id": "MED040",
       "brand_name": "Limcee",
       "brand_name_normalized": "limcee",
       "composition": [
-        { "salt": "Vitamin C", "strength": "500mg" }
+        {
+          "salt": "Vitamin C",
+          "strength": "500mg"
+        }
       ],
       "form": "chewable",
       "manufacturer": "Abbott",
-      "price_per_strip": 25.00,
+      "price_per_strip": 25.0,
       "units_per_strip": 15,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.85
     },
     {
       "id": "MED041",
       "brand_name": "D3 KIND 60K",
       "brand_name_normalized": "d3 kind 60k",
       "composition": [
-        { "salt": "Cholecalciferol", "strength": "60000IU" }
+        {
+          "salt": "Cholecalciferol",
+          "strength": "60000IU"
+        }
       ],
       "form": "capsule",
       "manufacturer": "Mankind Pharma",
-      "price_per_strip": 135.00,
+      "price_per_strip": 135.0,
       "units_per_strip": 4,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.8
     },
     {
       "id": "MED042",
       "brand_name": "NERVITOP",
       "brand_name_normalized": "nervitop",
       "composition": [
-        { "salt": "Methylcobalamin", "strength": "500mcg" },
-        { "salt": "Alpha Lipoic Acid", "strength": "100mg" },
-        { "salt": "Pyridoxine", "strength": "3mg" },
-        { "salt": "Folic Acid", "strength": "1.5mg" }
+        {
+          "salt": "Methylcobalamin",
+          "strength": "500mcg"
+        },
+        {
+          "salt": "Alpha Lipoic Acid",
+          "strength": "100mg"
+        },
+        {
+          "salt": "Pyridoxine",
+          "strength": "3mg"
+        },
+        {
+          "salt": "Folic Acid",
+          "strength": "1.5mg"
+        }
       ],
       "form": "capsule",
       "manufacturer": "Torrent",
-      "price_per_strip": 114.00,
+      "price_per_strip": 114.0,
       "units_per_strip": 10,
-      "source": "Indian Medicine Dataset v2.1"
+      "source": "Indian Medicine Dataset v2.1",
+      "regional_popularity_weight": 0.6
     }
   ]
 }

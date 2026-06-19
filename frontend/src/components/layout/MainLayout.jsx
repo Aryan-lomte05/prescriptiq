@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './MainLayout.css';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, ChevronDown } from 'lucide-react';
+import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, ChevronDown, Activity } from 'lucide-react';
 import * as idb from 'idb-keyval';
 import Lenis from 'lenis';
 import { useTranslation } from '../../lib/i18n';
@@ -9,6 +9,7 @@ import { useTranslation } from '../../lib/i18n';
 const NAV_ITEMS = [
   { id: 'home', icon: Home, label: 'Home', path: '/home' },
   { id: 'history', icon: Clock, label: 'History', path: '/history' },
+  { id: 'diagnostics', icon: Activity, label: 'Diag', path: '/diagnostics' },
   { id: 'scan', icon: ScanLine, label: 'Scan', path: '/intake', isPrimary: true },
   { id: 'schedule', icon: Calendar, label: 'Schedule', path: '/schedule' },
   { id: 'profile', icon: User, label: 'Profile', path: '/profile' }

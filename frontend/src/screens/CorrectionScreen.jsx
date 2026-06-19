@@ -104,6 +104,7 @@ export const CorrectionScreen = () => {
         state: { 
           symptoms, 
           resolvedResults: response.results,
+          interactionCheck: response.interaction_check,
           dataSources: response.data_sources
         } 
       });

@@ -250,3 +250,320 @@ async def test_health_endpoint():
         assert "version" in data
         assert "env" in data
         assert "db_ready" in data
+
+# Test 9: test_badge_lookup_known_salt
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+def test_badge_lookup_known_salt():
+    from lib.badge_lookup import get_badge_for_salt
+    badge = get_badge_for_salt("paracetamol")
+    assert badge is not None
+    assert badge["who_gmp_certified"] is True
+    assert len(badge["trust_copy"]) > 0
+
+# Test 10: test_badge_lookup_unknown_salt
+def test_badge_lookup_unknown_salt():
+    from lib.badge_lookup import get_badge_for_salt
+    badge = get_badge_for_salt("nonexistent_salt_xyz")
+    assert badge is None
+
+# Test 11: test_batch_badge_lookup
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+def test_batch_badge_lookup():
+    from lib.badge_lookup import get_badges_for_salts
+    badges = get_badges_for_salts(["paracetamol", "metformin", "nonexistent_salt_xyz"])
+    assert len(badges) == 2
+    assert "paracetamol" in badges
+    assert "metformin" in badges
+    assert "nonexistent_salt_xyz" not in badges
+
+
+# Test 12: test_market_context_normal_price
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+def test_market_context_normal_price():
+    from lib.market_outlier import get_market_context
+    # Let's query paracetamol. Weighted average price should be around 31-32.
+    # Crocin is 30, Dolo is 34, Calpol is 28.
+    # If we pass price = 30.0, it should not be an outlier.
+    res = get_market_context("paracetamol", 30.0)
+    assert res is not None
+    assert res["is_outlier"] is False
+    assert res["outlier_severity"] == "none"
+
+
+# Test 13: test_market_context_outlier_price
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+def test_market_context_outlier_price():
+    from lib.market_outlier import get_market_context
+    # If we pass a 5x price (e.g. 180.0), it should be a high outlier.
+    res = get_market_context("paracetamol", 180.0)
+    assert res is not None
+    assert res["is_outlier"] is True
+    assert res["outlier_severity"] == "high"
+
+
+# Test 14: test_market_context_insufficient_data
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+def test_market_context_insufficient_data():
+    from lib.market_outlier import get_market_context
+    # Pick a salt that has 0 or 1 branded medicine, e.g. glimepiride (has only Amaryl 2).
+    res = get_market_context("glimepiride", 115.0)
+    assert res is None
+
+
+# Test 15: test_no_kickback_language_in_output
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+def test_no_kickback_language_in_output():
+    from lib.market_outlier import get_market_context
+    # Generate high severity outlier case
+    res = get_market_context("paracetamol", 180.0)
+    assert res is not None
+    
+    # Assert that no banned words are in context_copy or methodology_note
+    banned_words = ["kickback", "bribe", "incentive", "commission", "corrupt"]
+    for text in [res["context_copy"], res["methodology_note"]]:
+        for word in banned_words:
+            assert word not in text.lower(), f"Banned word '{word}' found in user-facing copy: '{text}'"
+
+
+# Test 16: test_market_context_null_serialization
+@pytest.mark.asyncio
+async def test_market_context_null_serialization():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # Check endpoint GET /api/market-context/{salt} for insufficient data (glimepiride)
+        response = await client.get("/api/market-context/glimepiride?price=115.0")
+        assert response.status_code == 200
+        data = response.json()
+        assert "market_context" in data
+        assert data["market_context"] is None
+
+
+# Test 17: test_resolve_market_context_null_serialization
+@pytest.mark.asyncio
+async def test_resolve_market_context_null_serialization():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # Send a resolve request for Amaryl 2 (Glimepiride 2mg), which has insufficient outlier data
+        payload = {
+            "medicines": [
+                {
+                    "name": "Amaryl 2",
+                    "strength": "2mg",
+                    "form": "tablet",
+                    "frequency": "OD",
+                    "duration": "5 days"
+                }
+            ],
+            "symptoms": [],
+            "patient_pincode": "400028",
+            "allergy_profile": []
+        }
+        response = await client.post("/api/resolve", json=payload)
+        assert response.status_code == 200
+        res_data = response.json()
+        
+        # Verify first result's market_context is null (serialized explicitly)
+        first_med = res_data["results"][0]
+        assert "market_context" in first_med
+        assert first_med["market_context"] is None
+
+
+# Test 18: test_offline_pair_check_both_orderings
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+def test_offline_pair_check_both_orderings():
+    from lib.rxnorm_client import _check_offline_pairs
+    # Check forward order
+    res1 = _check_offline_pairs(["metformin", "glimepiride"])
+    assert len(res1) == 1
+    assert res1[0]["salt_a"] == "metformin" or res1[0]["salt_b"] == "metformin"
+    assert res1[0]["severity"] == "moderate"
+    assert "low blood sugar" in res1[0]["description"]
+
+    # Check reverse order
+    res2 = _check_offline_pairs(["glimepiride", "metformin"])
+    assert len(res2) == 1
+    assert res2[0]["salt_a"] == "glimepiride" or res2[0]["salt_b"] == "glimepiride"
+    assert res2[0]["severity"] == "moderate"
+    assert "low blood sugar" in res2[0]["description"]
+
+# Test 19: test_check_interactions_trivial_case
+@pytest.mark.asyncio
+async def test_check_interactions_trivial_case(monkeypatch):
+    from lib.rxnorm_client import check_interactions
+    import httpx
+
+    # Mock the AsyncClient to verify no live call is made
+    called = False
+    class MockClient:
+        async def get(self, *args, **kwargs):
+            nonlocal called
+            called = True
+            raise Exception("Should not call API for single salt")
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *args):
+            pass
+
+    monkeypatch.setattr(httpx, "AsyncClient", MockClient)
+
+    res = await check_interactions(["paracetamol"])
+    assert res["checked_pairs"] == 0
+    assert len(res["interactions_found"]) == 0
+    assert called is False
+
+# Test 20: test_check_interactions_empty_list
+@pytest.mark.asyncio
+async def test_check_interactions_empty_list():
+    from lib.rxnorm_client import check_interactions
+    res = await check_interactions([])
+    assert res["checked_pairs"] == 0
+    assert len(res["interactions_found"]) == 0
+    assert res["data_tier"] == "live_rxnorm"
+
+# Test 21: test_live_api_failure_triggers_fallback
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+@pytest.mark.asyncio
+async def test_live_api_failure_triggers_fallback(monkeypatch):
+    from lib.rxnorm_client import check_interactions
+    import httpx
+
+    # Mock AsyncClient to throw connection error
+    class MockClient:
+        async def get(self, *args, **kwargs):
+            raise httpx.ConnectError("Connection refused")
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *args):
+            pass
+
+    monkeypatch.setattr(httpx, "AsyncClient", MockClient)
+
+    res = await check_interactions(["metformin", "glimepiride"])
+    assert res["checked_pairs"] == 1
+    assert len(res["interactions_found"]) == 1
+    assert res["interactions_found"][0]["data_tier"] == "offline_fallback"
+    assert res["data_tier"] == "offline_fallback"
+
+# Test 22: test_no_unsafe_language_in_interaction_output
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+@pytest.mark.asyncio
+async def test_no_unsafe_language_in_interaction_output():
+    from lib.rxnorm_client import check_interactions
+    res = await check_interactions(["metformin", "glimepiride"])
+    assert len(res["interactions_found"]) > 0
+    
+    banned_words = ["dangerous", "do not take", "stop taking", "unsafe", "contraindicated"]
+    for item in res["interactions_found"]:
+        for word in banned_words:
+            assert word not in item["description"].lower()
+            assert word not in item["source"].lower()
+    
+    for word in banned_words:
+        assert word not in res["methodology_note"].lower()
+
+# Test 23: test_rxcui_cache_negative_result_caching
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+@pytest.mark.asyncio
+async def test_rxcui_cache_negative_result_caching(monkeypatch):
+    import sqlite3
+    from lib.rxnorm_client import resolve_rxcui, _get_db_path
+    import httpx
+
+    nonsense_salt = "nonsense_salt_abc123"
+
+    # Make sure cache doesn't have it first
+    db_file = _get_db_path()
+    conn = sqlite3.connect(db_file)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM rxcui_cache WHERE salt_normalized = ?", (nonsense_salt,))
+    conn.commit()
+    conn.close()
+
+    # Mock AsyncClient to return empty/None
+    call_count = 0
+    class MockClient:
+        async def get(self, *args, **kwargs):
+            nonlocal call_count
+            call_count += 1
+            return httpx.Response(200, json={"idGroup": {}})
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *args):
+            pass
+
+    monkeypatch.setattr(httpx, "AsyncClient", MockClient)
+
+    # First call - should invoke live API
+    res1 = await resolve_rxcui(nonsense_salt)
+    assert res1 is None
+    assert call_count == 1
+
+    # Check cache table has resolved = 0 row
+    conn = sqlite3.connect(db_file)
+    cursor = conn.cursor()
+    cursor.execute("SELECT resolved FROM rxcui_cache WHERE salt_normalized = ?", (nonsense_salt,))
+    row = cursor.fetchone()
+    conn.close()
+    assert row is not None
+    assert row[0] == 0
+
+    # Second call - should hit cache (resolved = 0) and NOT invoke live API
+    res2 = await resolve_rxcui(nonsense_salt)
+    assert res2 is None
+    assert call_count == 1
+
+# Test 24: test_interaction_check_null_serialization
+@pytest.mark.asyncio
+async def test_interaction_check_null_serialization():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # Check endpoint POST /api/interactions/check with empty list
+        response = await client.post("/api/interactions/check", json={"salts": []})
+        assert response.status_code == 200
+        data = response.json()
+        assert data["checked_pairs"] == 0
+        assert data["interactions_found"] == []
+        assert data["unresolved_salts"] == []
+        assert data["data_tier"] == "live_rxnorm"
+        assert "US National Library" in data["methodology_note"] or "U.S. National Library" in data["methodology_note"]
+
+        # Validate with actual list of salts
+        response2 = await client.post("/api/interactions/check", json={"salts": ["metformin", "glimepiride"]})
+        assert response2.status_code == 200
+        data2 = response2.json()
+        assert data2["checked_pairs"] == 1
+        assert len(data2["interactions_found"]) == 1
+        assert data2["interactions_found"][0]["severity"] == "moderate"
+        assert "metformin" in data2["interactions_found"][0]["salt_a"].lower() or "metformin" in data2["interactions_found"][0]["salt_b"].lower()
+
+
+# Test 25: test_unresolved_salts_excludes_known_salts_with_no_pairing
+@pytest.mark.skipif(not DB_PATH.exists(), reason="Database not seeded — run setup_db.py and seed_data.py first")
+@pytest.mark.asyncio
+async def test_unresolved_salts_excludes_known_salts_with_no_pairing(monkeypatch):
+    from lib.rxnorm_client import check_interactions
+    import httpx
+
+    # Mock AsyncClient to fail so we fall back to offline checker
+    class MockClient:
+        async def get(self, *args, **kwargs):
+            raise httpx.ConnectError("Forced offline")
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *args):
+            pass
+
+    monkeypatch.setattr(httpx, "AsyncClient", MockClient)
+
+    # Paracetamol is a known/valid salt, but has no documented pairing with pantoprazole in known_interactions
+    res = await check_interactions(["paracetamol", "pantoprazole"])
+    
+    # Assert checked_pairs is 1, no interactions found, and unresolved_salts is empty!
+    assert res["checked_pairs"] == 1
+    assert len(res["interactions_found"]) == 0
+    assert res["unresolved_salts"] == []
+    assert res["data_tier"] == "offline_fallback"
+
+
+
+

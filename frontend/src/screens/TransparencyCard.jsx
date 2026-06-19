@@ -7,6 +7,9 @@ import { db } from '../lib/db';
 import { useAppState } from '../hooks/useAppState';
 import { SourceTag } from '../components/ui/SourceTag';
 import { AllergyBanner } from '../components/ui/AllergyBanner';
+import { TrustBadge } from '../components/medicine/TrustBadge';
+import { MarketOutlierFlag } from '../components/medicine/MarketOutlierFlag';
+import { InteractionSummary } from '../components/medicine/InteractionSummary';
 import { useTranslation } from '../lib/i18n';
 import './TransparencyCard.css';
 
@@ -97,6 +100,10 @@ export const TransparencyCard = () => {
 
   const isFromHistory = !!location.state?.prescriptionData;
   
+  const interactionCheck = isFromHistory
+    ? location.state.prescriptionData.interaction_check
+    : (location.state?.interactionCheck || null);
+  
   const symptoms = isFromHistory 
     ? (location.state.prescriptionData.symptoms ? location.state.prescriptionData.symptoms.split(', ') : [])
     : (location.state?.symptoms || []);
@@ -150,7 +157,9 @@ export const TransparencyCard = () => {
       compositionName: r.composition && r.composition.length > 0 ? r.composition[0].salt : (r.allergy_alerts?.[0]?.composition || "Amoxicillin"),
       declaredSensitivity: r.allergy_alerts?.[0]?.declared_sensitivity || "Penicillin sensitivity",
       isMatched: r.brand_match_found,
-      savings: savings || Math.max(0, brandedTotal - genericTotal)
+      savings: savings || Math.max(0, brandedTotal - genericTotal),
+      trust_badge: r.trust_badge || null,
+      market_context: r.market_context || null
     };
   };
 
@@ -184,7 +193,8 @@ export const TransparencyCard = () => {
         date: new Date().toISOString(),
         symptoms: symptoms.join(', '),
         medicines: medicines,
-        savings: totalSavings
+        savings: totalSavings,
+        interaction_check: interactionCheck
       };
       
       await db.addHistoryRecord(record);
@@ -367,6 +377,8 @@ export const TransparencyCard = () => {
           </div>
         </div>
 
+        <InteractionSummary interactionCheck={interactionCheck} />
+
         <div className="med-list">
           {medicines.map((med) => {
             const isExpanded = expandedMeds[med.id];
@@ -405,6 +417,7 @@ export const TransparencyCard = () => {
                           <span className="price-label">{t('card.brandedStrip')}</span>
                           <span className="price-val">₹{med.brandedPrice.toFixed(2)}</span>
                           <SourceTag source={med.priceSource.name} date={med.priceSource.date} />
+                          <MarketOutlierFlag marketContext={med.market_context} />
                         </div>
                       ) : (
                         /* DESIGNED MINIMUM STATE: No NPPA ceiling found */
@@ -424,6 +437,7 @@ export const TransparencyCard = () => {
                           <span className="price-label">{t('card.listedGeneric')}</span>
                           <span className="price-val text-primary">₹{med.genericPrice.toFixed(2)}</span>
                           <SourceTag source={t('card.sourcePmbjp')} date={t('card.priceSourceDate')} />
+                          <TrustBadge trustBadge={med.trust_badge} />
                         </div>
                       ) : (
                         /* DESIGNED MINIMUM STATE: No generic equivalent found */

@@ -33,6 +33,9 @@ import os
 import time
 import base64
 import logging
+import json
+import sqlite3
+from pathlib import Path
 
 import httpx
 from fastapi import APIRouter, Form, Response
@@ -50,30 +53,64 @@ logger = logging.getLogger("prescriptiq.whatsapp")
 router = APIRouter(prefix="/webhook/whatsapp", tags=["whatsapp"])
 
 # ---------------------------------------------------------------------------
-# In-memory session store  {from_number: {"resolved": [...], "ts": float}}
-# Sufficient for hackathon demo — no Redis dependency needed.
+# Database session store (SQLite) — replaces the previous in-memory dict
 # ---------------------------------------------------------------------------
 
-_SESSIONS: dict[str, dict] = {}
-_SESSION_TTL_SECONDS = 300  # 5 minutes
+DB_PATH = Path(__file__).resolve().parent.parent / "data" / "prescriptiq.db"
+
+
+def _cleanup_sessions() -> None:
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM whatsapp_sessions WHERE updated_at < datetime('now', '-24 hours')")
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        logger.warning(f"Failed to cleanup whatsapp_sessions: {e}")
 
 
 def _get_session(from_number: str) -> dict | None:
-    entry = _SESSIONS.get(from_number)
-    if not entry:
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT context FROM whatsapp_sessions 
+            WHERE phone_number = ? AND updated_at >= datetime('now', '-300 seconds')
+        """, (from_number,))
+        row = cursor.fetchone()
+        conn.close()
+        if not row:
+            return None
+        return json.loads(row[0])
+    except Exception as e:
+        logger.error(f"Error in _get_session: {e}")
         return None
-    if time.time() - entry["ts"] > _SESSION_TTL_SECONDS:
-        _SESSIONS.pop(from_number, None)
-        return None
-    return entry["data"]
 
 
 def _set_session(from_number: str, data: dict) -> None:
-    _SESSIONS[from_number] = {"data": data, "ts": time.time()}
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT OR REPLACE INTO whatsapp_sessions (phone_number, context, updated_at)
+            VALUES (?, ?, datetime('now'))
+        """, (from_number, json.dumps(data)))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        logger.error(f"Error in _set_session: {e}")
 
 
 def _clear_session(from_number: str) -> None:
-    _SESSIONS.pop(from_number, None)
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM whatsapp_sessions WHERE phone_number = ?", (from_number,))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        logger.error(f"Error in _clear_session: {e}")
 
 
 # ---------------------------------------------------------------------------
@@ -390,6 +427,7 @@ async def whatsapp_webhook(
     Twilio sends this when a WhatsApp message arrives.
     Must respond with TwiML XML (not JSON).
     """
+    _cleanup_sessions()
     fields = {
         "From": From,
         "Body": Body,

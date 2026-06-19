@@ -6,21 +6,6 @@ import { api } from '../lib/api';
 import { useTranslation } from '../lib/i18n';
 import './PrescriptionScan.css';
 
-// TODO: replace with medicines.json once available from backend team
-const COMMON_MEDICINES = [
-  "Augmentin 625 Duo Tablet",
-  "Dolo 650 Tablet",
-  "Metformin HCl 500mg",
-  "Amlopin 5 Tablet",
-  "Pantocid 40mg Tablet",
-  "Amoxicillin 500mg Capsule",
-  "Crocin Pain Relief Tablet",
-  "Limcee 500mg Vitamin C",
-  "Montek LC Tablet",
-  "Atorva 10mg Tablet",
-  "Pan-D Capsule",
-  "Zifi 200mg Tablet"
-];
 
 export const PrescriptionScan = () => {
   const navigate = useNavigate();
@@ -53,6 +38,13 @@ export const PrescriptionScan = () => {
   const [manualMeds, setManualMeds] = useState([{ name: '', strength: '', frequency: '', duration: '' }]);
   const [activeSuggestionRow, setActiveSuggestionRow] = useState(null);
   const [filteredSuggestions, setFilteredSuggestions] = useState([]);
+  const debounceTimer = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    };
+  }, []);
 
   // GSAP animation refs
   const scannerBeamRef = useRef(null);
@@ -377,13 +369,21 @@ export const PrescriptionScan = () => {
                         setManualMeds(newMeds);
                         
                         if (val.trim().length > 1) {
-                          const filtered = COMMON_MEDICINES.filter(m => 
-                            m.toLowerCase().includes(val.toLowerCase())
-                          );
-                          setFilteredSuggestions(filtered);
                           setActiveSuggestionRow(i);
+                          if (debounceTimer.current) clearTimeout(debounceTimer.current);
+                          debounceTimer.current = setTimeout(async () => {
+                            try {
+                              const res = await api.searchMedicines(val);
+                              setFilteredSuggestions(res.results || []);
+                            } catch (err) {
+                              console.error(err);
+                              setFilteredSuggestions([]);
+                            }
+                          }, 300);
                         } else {
                           setActiveSuggestionRow(null);
+                          setFilteredSuggestions([]);
+                          if (debounceTimer.current) clearTimeout(debounceTimer.current);
                         }
                       }} 
                       style={{ fontWeight: 600, width: '100%' }} 

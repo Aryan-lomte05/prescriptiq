@@ -12,3 +12,5 @@ export { HistoryScreen } from './HistoryScreen';
 export { ScheduleScreen } from './ScheduleScreen';
 export { ProfileVault } from './ProfileVault';
 export { CaretakerAccess } from './CaretakerAccess';
+export { DiagnosticsScreen } from './DiagnosticsScreen';
+export { NotFoundScreen } from './NotFoundScreen';

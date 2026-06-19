@@ -21,8 +21,8 @@ def seed_data():
     for med in medicines_data.get("medicines", []):
         cursor.execute("""
         INSERT OR REPLACE INTO medicines (
-            id, brand_name, brand_name_normalized, composition_json, form, manufacturer, price_per_strip, units_per_strip, source
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            id, brand_name, brand_name_normalized, composition_json, form, manufacturer, price_per_strip, units_per_strip, source, regional_popularity_weight
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             med["id"],
             med["brand_name"],
@@ -32,7 +32,8 @@ def seed_data():
             med.get("manufacturer"),
             med.get("price_per_strip"),
             med.get("units_per_strip", 10),
-            med.get("source", "Indian Medicine Dataset v2.1")
+            med.get("source", "Indian Medicine Dataset v2.1"),
+            med.get("regional_popularity_weight", 0.5)
         ))
         med_count += 1
         
@@ -133,6 +134,31 @@ def seed_data():
         ))
         bodhi_count += 1
         
+    # 6. Seed bioequivalence_badges
+    badges_file = Path("data/bioequivalence_badges.json")
+    with open(badges_file, "r") as f:
+        badges_data = json.load(f)
+        
+    badge_count = 0
+    for badge in badges_data.get("badges", []):
+        cursor.execute("""
+        INSERT OR REPLACE INTO bioequivalence_badges (
+            salt_normalized, who_gmp_certified, cdsco_be_exempt, cdsco_be_status,
+            manufacturer_certification_basis, badge_tier, trust_copy, source, version
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            badge["salt_normalized"],
+            1 if badge["who_gmp_certified"] else 0,
+            1 if badge["cdsco_be_exempt"] else 0,
+            badge["cdsco_be_status"],
+            badge.get("manufacturer_certification_basis"),
+            badge["badge_tier"],
+            badge["trust_copy"],
+            badge["source"],
+            badge["version"]
+        ))
+        badge_count += 1
+        
     conn.commit()
     conn.close()
     
@@ -141,6 +167,36 @@ def seed_data():
     print(f"[seed_data] nppa_prices: {nppa_count} rows inserted")
     print(f"[seed_data] kendra_locations: {kendra_count} rows inserted")
     print(f"[seed_data] bodhi_symptom_drug: {bodhi_count} rows inserted")
+    print(f"[seed_data] bioequivalence_badges: {badge_count} rows inserted")
+    
+    # 7. Seed known_interactions
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    
+    interactions_file = Path("data/known_interactions.json")
+    with open(interactions_file, "r") as f:
+        interactions_data = json.load(f)
+        
+    interaction_count = 0
+    for inter in interactions_data.get("interactions", []):
+        cursor.execute("""
+        INSERT OR REPLACE INTO known_interactions (
+            salt_a, salt_b, severity, description, source
+        ) VALUES (?, ?, ?, ?, ?)
+        """, (
+            inter["salt_a"],
+            inter["salt_b"],
+            inter["severity"],
+            inter["description"],
+            inter["source"]
+        ))
+        interaction_count += 1
+        
+    conn.commit()
+    conn.close()
+    
+    print(f"[seed_data] known_interactions: {interaction_count} rows inserted")
+    print("[seed_data] rxcui_cache: 0 rows (populated at runtime)")
     print("[seed_data] Done. Database is ready for demo.")
     
     # 7. Load and validate the three demo files

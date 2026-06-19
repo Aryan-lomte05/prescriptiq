@@ -51,6 +51,15 @@ def init_db():
         FOREIGN KEY(session_id) REFERENCES call_sessions(session_id)
     )
     """)
+
+    # 3. voice_audio_cache: caches ElevenLabs TTS output by session/call_sid
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS voice_audio_cache (
+        call_sid   TEXT PRIMARY KEY,
+        audio_data BLOB NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
     
     conn.commit()
     conn.close()

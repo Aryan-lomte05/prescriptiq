@@ -24,10 +24,18 @@ def setup_db():
         manufacturer TEXT,
         price_per_strip REAL,
         units_per_strip INTEGER DEFAULT 10,
-        source TEXT DEFAULT 'Indian Medicine Dataset v2.1'
+        source TEXT DEFAULT 'Indian Medicine Dataset v2.1',
+        regional_popularity_weight REAL DEFAULT 0.5
     );
     """)
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_medicines_normalized ON medicines(brand_name_normalized);")
+    
+    # Idempotent migration for existing database instances
+    try:
+        cursor.execute("ALTER TABLE medicines ADD COLUMN regional_popularity_weight REAL DEFAULT 0.5")
+    except sqlite3.OperationalError:
+        pass  # column already exists, safe to ignore
+
     
     # 2. Table: jan_aushadhi
     cursor.execute("""
@@ -95,11 +103,70 @@ def setup_db():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_bodhi_symptom ON bodhi_symptom_drug(symptom);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_bodhi_cluster ON bodhi_symptom_drug(condition_cluster);")
     
+    # 6. Table: bioequivalence_badges
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS bioequivalence_badges (
+        salt_normalized TEXT PRIMARY KEY,
+        who_gmp_certified INTEGER NOT NULL DEFAULT 1,
+        cdsco_be_exempt INTEGER NOT NULL,
+        cdsco_be_status TEXT NOT NULL,
+        manufacturer_certification_basis TEXT,
+        badge_tier TEXT NOT NULL,
+        trust_copy TEXT NOT NULL,
+        source TEXT NOT NULL,
+        version TEXT NOT NULL
+    );
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_badges_salt ON bioequivalence_badges(salt_normalized);")
+    
+    # 7. Table: rxcui_cache
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS rxcui_cache (
+        salt_normalized TEXT PRIMARY KEY,
+        rxcui TEXT,
+        resolved INTEGER NOT NULL DEFAULT 0,
+        last_checked TEXT NOT NULL
+    );
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_rxcui_salt ON rxcui_cache(salt_normalized);")
+
+    # 8. Table: known_interactions
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS known_interactions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        salt_a TEXT NOT NULL,
+        salt_b TEXT NOT NULL,
+        severity TEXT NOT NULL,
+        description TEXT NOT NULL,
+        source TEXT NOT NULL
+    );
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_interactions_salt_a ON known_interactions(salt_a);")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_interactions_salt_b ON known_interactions(salt_b);")
+
+    # 9. Table: whatsapp_sessions
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS whatsapp_sessions (
+        phone_number TEXT PRIMARY KEY,
+        context      TEXT NOT NULL,
+        updated_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    """)
+
+    # 10. Table: voice_audio_cache
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS voice_audio_cache (
+        call_sid   TEXT PRIMARY KEY,
+        audio_data BLOB NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    """)
+
     conn.commit()
     conn.close()
     
     print("[setup_db] Database initialized at data/prescriptiq.db")
-    print("[setup_db] Tables: medicines, jan_aushadhi, nppa_prices, kendra_locations, bodhi_symptom_drug")
+    print("[setup_db] Tables: medicines, jan_aushadhi, nppa_prices, kendra_locations, bodhi_symptom_drug, bioequivalence_badges, rxcui_cache, known_interactions")
     print("[setup_db] All indexes created.")
     print("[setup_db] Done. Run seed_data.py next.")
 

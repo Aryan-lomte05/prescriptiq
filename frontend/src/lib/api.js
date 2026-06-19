@@ -148,5 +148,35 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ tests }),
     });
+  },
+
+  /**
+   * Extract symptoms from text input using backend LLM
+   * @param {string} text
+   */
+  extractSymptomsFromText: async (text) => {
+    return request('/voice/extract-symptoms-text', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    });
+  },
+
+  /**
+   * Check drug-drug interactions for a list of salt names
+   * @param {Array<string>} salts
+   */
+  checkInteractions: async (salts) => {
+    return request('/interactions/check', {
+      method: 'POST',
+      body: JSON.stringify({ salts }),
+    });
+  },
+
+  /**
+   * Search medicines autocomplete
+   * @param {string} query
+   */
+  searchMedicines: async (query) => {
+    return request(`/medicines/autocomplete?q=${encodeURIComponent(query)}`);
   }
 };
