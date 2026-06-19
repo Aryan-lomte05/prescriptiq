@@ -1,0 +1,456 @@
+# lib/resolver.py
+"""
+Brand → Composition → Generic resolution pipeline.
+
+This is the intelligence core of PrescriptIQ. Given a drug name extracted
+from a prescription (possibly OCR'd, possibly with typos), resolve it to:
+  1. The exact brand entry in the Indian Medicine Dataset
+  2. Its normalized salt composition
+  3. Jan Aushadhi generic equivalent (by salt + strength + form)
+
+Confidence thresholds (Requirements.md FR-03b/c):
+  ≥ 80% → high  (auto-accepted)
+  60–79% → medium (flagged for user confirmation)
+  < 60%  → low   (requires user correction)
+  0%     → none  (no match — "Drug not found in dataset")
+
+All data is loaded from JSON files seeded by Hussain's setup_db / seed_data scripts.
+Lookups are done entirely from in-memory dicts for sub-millisecond performance.
+"""
+import json
+import re
+import logging
+from functools import lru_cache
+from pathlib import Path
+from typing import Optional
+from rapidfuzz import process, fuzz
+
+logger = logging.getLogger("prescriptiq.resolver")
+
+DB_DIR = Path("data")
+
+# ---------------------------------------------------------------------------
+# Brand name suffixes to strip before fuzzy matching
+# Handles: "Metformin 500mg Tablet", "Augmentin 625", "Pantop-40", etc.
+# ---------------------------------------------------------------------------
+BRAND_SUFFIXES = [
+    r"\s+\d+\.?\d*\s*mg",
+    r"\s+\d+\.?\d*\s*mcg",
+    r"\s+\d+\.?\d*\s*ml",
+    r"\s+\d+\.?\d*\s*g\b",
+    r"\s+\d+\.?\d*\s*iu\b",
+    r"\s+tablet[s]?\b",
+    r"\s+cap[sule]*[s]?\b",
+    r"\s+syrup\b",
+    r"\s+injection[s]?\b",
+    r"\s+drops?\b",
+    r"\s+cream\b",
+    r"\s+gel\b",
+    r"\s+ointment\b",
+    r"\s+lotion\b",
+    r"\s+suspension\b",
+    r"\s+solution\b",
+    r"\s+xl\b",
+    r"\s+er\b",
+    r"\s+sr\b",
+    r"\s+od\b",
+    r"\s+cr\b",
+    r"\s+plus\b",
+    r"\s+forte\b",
+    r"\s+dsr\b",
+    r"\s+d\b",
+    r"\s+h\b",
+    r"-\d+$",
+    r"\s+\d+$",
+]
+
+# ---------------------------------------------------------------------------
+# Data loaders (cached in-process)
+# ---------------------------------------------------------------------------
+
+@lru_cache(maxsize=1)
+def _load_medicine_db() -> list[dict]:
+    """Loads and caches the Indian Medicine Dataset from data/medicines.json."""
+    path = DB_DIR / "medicines.json"
+    if not path.exists():
+        logger.error(f"Medicine DB not found at {path}")
+        return []
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    medicines = data.get("medicines", data) if isinstance(data, dict) else data
+    logger.info(f"[Resolver] Loaded {len(medicines)} medicines from DB")
+    return medicines
+
+
+@lru_cache(maxsize=1)
+def _load_jan_aushadhi_db() -> list[dict]:
+    """Loads and caches the Jan Aushadhi PMBJP catalog."""
+    path = DB_DIR / "jan_aushadhi.json"
+    if not path.exists():
+        logger.error(f"Jan Aushadhi DB not found at {path}")
+        return []
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    entries = data.get("jan_aushadhi", data) if isinstance(data, dict) else data
+    logger.info(f"[Resolver] Loaded {len(entries)} Jan Aushadhi entries")
+    return entries
+
+
+@lru_cache(maxsize=1)
+def _load_salt_synonyms() -> dict[str, str]:
+    """Loads and caches the salt synonym normalization dictionary."""
+    path = DB_DIR / "salt_synonyms.json"
+    if not path.exists():
+        logger.warning(f"Salt synonyms not found at {path}, using empty dict")
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    # Support both flat dict and {synonyms: {...}} format
+    if isinstance(data, dict) and "synonyms" in data:
+        return {k.lower().strip(): v.lower().strip() for k, v in data["synonyms"].items()}
+    return {k.lower().strip(): v.lower().strip() for k, v in data.items()}
+
+
+@lru_cache(maxsize=1)
+def _build_medicine_name_index() -> tuple[list[str], list[dict]]:
+    """
+    Builds two parallel lists:
+      - normalized_names: lowercase stripped brand names for fuzzy matching
+      - medicines: corresponding medicine dicts
+
+    Cached after first call for O(1) lookups.
+    """
+    medicines = _load_medicine_db()
+    normalized_names = []
+    for m in medicines:
+        raw = m.get("brand_name", m.get("name", ""))
+        normalized_names.append(normalize_brand_name(raw))
+    return normalized_names, medicines
+
+
+# ---------------------------------------------------------------------------
+# Normalization
+# ---------------------------------------------------------------------------
+
+def normalize_brand_name(name: str) -> str:
+    """
+    Strips dosage/form suffixes from a brand name for fuzzy matching.
+    Example: "Augmentin 625 Tablet" → "augmentin"
+             "Metformin Tablets IP 500mg" → "metformin"
+    """
+    name = name.lower().strip()
+    # Strip Indian/British/US pharmacopoeia markers first
+    name = re.sub(r"\s+ip\b|\s+bp\b|\s+nf\b|\s+usp\b", " ", name)
+    for suffix_pattern in BRAND_SUFFIXES:
+        name = re.sub(suffix_pattern, "", name, flags=re.IGNORECASE)
+    # Remove any remaining trailing punctuation/whitespace
+    name = re.sub(r"[^\w\s]", " ", name)
+    return name.strip()
+
+
+
+def normalize_salt(salt: str) -> str:
+    """
+    Resolves salt name synonyms to canonical INN names.
+    Example: "Amoxycillin Trihydrate" → "amoxicillin"
+             "Metformin HCl" → "metformin"
+             "Acetaminophen" → "paracetamol"
+    """
+    synonyms = _load_salt_synonyms()
+    key = salt.lower().strip()
+    # Try full string first
+    if key in synonyms:
+        return synonyms[key]
+    # Try stripping common suffixes (IP, BP, HCl, Hydrochloride, etc.)
+    for suffix in (" ip", " bp", " hcl", " hydrochloride", " trihydrate",
+                   " sodium", " potassium", " calcium", " magnesium",
+                   " phosphate", " maleate", " tartrate", " succinate"):
+        stripped = key.replace(suffix, "").strip()
+        if stripped in synonyms:
+            return synonyms[stripped]
+    return key  # Return as-is if no synonym found
+
+
+# ---------------------------------------------------------------------------
+# Brand Resolution
+# ---------------------------------------------------------------------------
+
+def is_plausible_match(input_name: str, matched_composition: str, score: float) -> bool:
+    """
+    Rejects matches that are high-score string matches but clinically implausible.
+    Uses simple keyword cross-check before accepting any match below score 90.
+    """
+    if score >= 90:
+        return True  # High confidence — trust it
+    
+    # For scores 70-89, check if any token from input appears in composition or vice versa
+    input_tokens = set(input_name.lower().split())
+    comp_tokens = set(matched_composition.lower().split())
+    
+    # Known vitamin/supplement keywords
+    vitamin_keywords = {"d3", "d-3", "cholecalciferol", "vitamin", "vit", "60k", "60000", "iu", "methylcobalamin"}
+    cardiac_keywords = {"amlodipine", "atenolol", "metoprolol", "ramipril", "telmisartan"}
+    
+    # If input looks like a vitamin but match is a cardiac drug — reject
+    if input_tokens & vitamin_keywords and comp_tokens & cardiac_keywords:
+        return False
+    
+    return True
+
+def resolve_brand(extracted_name: str) -> dict:
+    """
+    Resolves an extracted drug name to an Indian Medicine Dataset entry.
+
+    Algorithm:
+    1. Normalize the extracted name (strip suffixes, lowercase)
+    2. Try exact match against normalized brand name index
+    3. Direct Salt Match fallback
+    4. Fuzzy match using RapidFuzz (detecting ambiguous variants)
+    5. Return match + confidence + resolution_state
+
+    Returns:
+        {
+          "match": dict | None,
+          "score": float,
+          "confidence": str,
+          "normalized_input": str,
+          "resolution_state": "exact_match" | "salt_match" | "variant_ambiguous" | "no_match",
+          "suggested_name": str | None
+        }
+    """
+    normalized_names, medicines = _build_medicine_name_index()
+    normalized_input = normalize_brand_name(extracted_name)
+    base_response = {
+        "match": None, "score": 0.0, "confidence": "none", 
+        "normalized_input": normalized_input, "resolution_state": "no_match", "suggested_name": None
+    }
+
+    if not normalized_names:
+        logger.warning("[Resolver] Medicine DB is empty — cannot resolve brand")
+        return base_response
+
+    # 1. Exact match
+    for i, n in enumerate(normalized_names):
+        if n == normalized_input:
+            logger.info(f"[Resolver] Exact match: '{extracted_name}' → '{medicines[i].get('brand_name', '')}'")
+            return {
+                **base_response,
+                "match": medicines[i],
+                "score": 1.0,
+                "confidence": "high",
+                "resolution_state": "exact_match"
+            }
+
+    # 2. Direct Salt Match
+    synonyms = _load_salt_synonyms()
+    if normalized_input in synonyms:
+        mapped_salt = synonyms[normalized_input]
+        logger.info(f"[Resolver] Salt match: '{normalized_input}' -> '{mapped_salt}'")
+        synthetic_med = {
+            "brand_name": mapped_salt.title(),
+            "name": mapped_salt.title(),
+            "composition": [{"salt": mapped_salt, "strength": ""}]
+        }
+        return {
+            **base_response,
+            "match": synthetic_med,
+            "score": 0.9,
+            "confidence": "medium",
+            "resolution_state": "salt_match",
+            "suggested_name": f"Possible match: {mapped_salt.title()}"
+        }
+
+    # 3. Fuzzy match — detect ambiguous variants
+    results = process.extract(
+        normalized_input,
+        normalized_names,
+        scorer=fuzz.token_sort_ratio,
+        limit=5,
+        score_cutoff=60
+    )
+
+    if results:
+        top_str, top_score, top_idx = results[0]
+        
+        # Check for variant ambiguity: multiple matches within 10 points with different compositions
+        ambiguous_candidates = [r for r in results if top_score - r[1] <= 10]
+        compositions = {str(medicines[r[2]].get("composition", "")) for r in ambiguous_candidates}
+        
+        if len(ambiguous_candidates) > 1 and len(compositions) > 1:
+            logger.info(f"[Resolver] Ambiguous variant detected for '{extracted_name}'")
+            return {
+                **base_response,
+                "match": medicines[top_idx],
+                "score": top_score / 100.0,
+                "confidence": "medium",
+                "resolution_state": "variant_ambiguous",
+                "suggested_name": f"Ambiguous variant. Did you mean {medicines[top_idx].get('brand_name')} or something else?"
+            }
+
+        # Plausibility check for the best match
+        matched_comp_str = str(medicines[top_idx].get("composition", ""))
+        if top_score >= 65 and is_plausible_match(extracted_name, matched_comp_str, top_score):
+            confidence = "high" if top_score >= 80 else "medium"
+            return {
+                **base_response,
+                "match": medicines[top_idx],
+                "score": top_score / 100.0,
+                "confidence": confidence,
+                "resolution_state": "exact_match" # Confident enough to treat as exact
+            }
+
+    return base_response
+
+
+# ---------------------------------------------------------------------------
+# Composition extraction
+# ---------------------------------------------------------------------------
+
+def extract_composition(medicine_entry: dict) -> list[dict]:
+    """
+    Extracts and normalizes the composition array from a medicine DB entry.
+
+    Returns list of {"salt": str, "strength": str} dicts with normalized salt names.
+    """
+    raw_composition = medicine_entry.get("composition_json", medicine_entry.get("composition", "[]"))
+
+    # Handle both JSON string and list
+    if isinstance(raw_composition, str):
+        try:
+            composition = json.loads(raw_composition)
+        except json.JSONDecodeError:
+            # Fallback: parse "Salt 500mg + Salt2 125mg" style strings
+            composition = _parse_composition_string(raw_composition)
+    elif isinstance(raw_composition, list):
+        composition = raw_composition
+    else:
+        composition = []
+
+    # Normalize each salt
+    normalized = []
+    for entry in composition:
+        if isinstance(entry, dict):
+            salt = entry.get("salt", entry.get("name", ""))
+            strength = entry.get("strength", entry.get("dose", ""))
+            normalized.append({
+                "salt": normalize_salt(salt).title(),
+                "strength": strength
+            })
+        elif isinstance(entry, str):
+            # Try to parse "Amoxicillin 500mg" format
+            parts = entry.rsplit(" ", 1)
+            if len(parts) == 2 and re.match(r"\d", parts[1]):
+                normalized.append({"salt": normalize_salt(parts[0]).title(), "strength": parts[1]})
+            else:
+                normalized.append({"salt": normalize_salt(entry).title(), "strength": ""})
+
+    return normalized
+
+
+def _parse_composition_string(comp_str: str) -> list[dict]:
+    """
+    Parses composition strings like "Amoxicillin 500mg + Clavulanic Acid 125mg".
+    Fallback parser for non-JSON composition data.
+    """
+    parts = re.split(r"\s*\+\s*", comp_str.strip())
+    result = []
+    for part in parts:
+        # Match "Salt Name 500mg" pattern
+        m = re.match(r"^(.*?)\s+(\d+\.?\d*\s*(?:mg|mcg|g|ml|iu|%))$", part.strip(), re.IGNORECASE)
+        if m:
+            result.append({"salt": m.group(1).strip(), "strength": m.group(2).strip()})
+        else:
+            result.append({"salt": part.strip(), "strength": ""})
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Jan Aushadhi lookup
+# ---------------------------------------------------------------------------
+
+def lookup_jan_aushadhi(composition: list[dict], form: Optional[str] = None) -> dict:
+    """
+    Finds the best Jan Aushadhi generic equivalent for a given composition.
+
+    Matching strategy:
+    1. For single-salt drugs: match by salt_normalized + strength
+    2. For combination drugs: match primary salt (first entry)
+    3. Form matching: prefer same form (tablet→tablet) but allow any
+
+    Returns dict with found=True/False and all relevant fields.
+    """
+    ja_db = _load_jan_aushadhi_db()
+    if not ja_db or not composition:
+        return _ja_not_found()
+
+    # Get normalized salts from composition
+    query_salts = [normalize_salt(c["salt"]).lower() for c in composition]
+    primary_salt = query_salts[0] if query_salts else ""
+    primary_strength = composition[0].get("strength", "") if composition else ""
+
+    best_match = None
+    best_score = 0
+
+    for entry in ja_db:
+        entry_salt = (entry.get("salt_normalized") or entry.get("salt_name", "")).lower().strip()
+        entry_strength = (entry.get("strength") or "").lower().strip()
+        entry_form = (entry.get("form") or "").lower().strip()
+
+        if not entry_salt:
+            continue
+
+        # Salt match score
+        if entry_salt == primary_salt:
+            salt_score = 100
+        else:
+            salt_score = fuzz.token_sort_ratio(primary_salt, entry_salt)
+
+        if salt_score < 70:
+            continue
+
+        # Strength match bonus
+        primary_strength_clean = re.sub(r"[^0-9.]", "", primary_strength)
+        entry_strength_clean = re.sub(r"[^0-9.]", "", entry_strength)
+        strength_bonus = 20 if (primary_strength_clean and entry_strength_clean and
+                                primary_strength_clean == entry_strength_clean) else 0
+
+        # Form match bonus
+        form_bonus = 10 if (form and entry_form and form.lower() in entry_form) else 0
+
+        total_score = salt_score + strength_bonus + form_bonus
+
+        if total_score > best_score:
+            best_score = total_score
+            best_match = entry
+
+    if best_match and best_score >= 70:
+        logger.info(
+            f"[Resolver] JA match: {primary_salt} → {best_match.get('generic_name')} "
+            f"(score={best_score})"
+        )
+        return {
+            "found": True,
+            "generic_name": best_match.get("generic_name"),
+            "drug_code": best_match.get("drug_code"),
+            "mrp_per_strip": best_match.get("mrp_per_strip"),
+            "units_per_strip": best_match.get("units_per_strip", 10),
+            "availability_status": best_match.get("availability_status", "available"),
+            "source": best_match.get("source", "PMBJP Catalog 2025")
+        }
+
+    logger.info(f"[Resolver] No JA match for salt='{primary_salt}' (best_score={best_score})")
+    return _ja_not_found()
+
+
+def _ja_not_found() -> dict:
+    """Returns the standard 'not found' JA response per Requirements.md FR-04e."""
+    return {
+        "found": False,
+        "generic_name": None,
+        "drug_code": None,
+        "mrp_per_strip": None,
+        "units_per_strip": None,
+        "availability_status": None,
+        "source": "PMBJP Catalog 2025",
+        "not_found_reason": "No public generic listed in PMBJP catalog for this formulation."
+    }
