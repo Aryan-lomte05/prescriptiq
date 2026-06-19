@@ -287,9 +287,8 @@ def resolve_medicines(request: ResolveRequest):
         nearest_kendra = None
         lat = getattr(request, 'lat', None)
         lon = getattr(request, 'lon', None)
-        if lat is not None and lon is not None:
-            kendras = find_nearest_kendras(None, n=1, lat=lat, lon=lon)
-        elif request.patient_pincode:
+        # GPS-based kendra lookup not yet implemented — fall back to pincode
+        if request.patient_pincode:
             kendras = find_nearest_kendras(request.patient_pincode, n=1)
         else:
             kendras = []

@@ -3,7 +3,7 @@
     "dataset_name": "nppa_prices",
     "root_hash": "efe75377f3eeb2f3a44e400ff6c56f9b1c9260874d12dbfce3dd74b3c0921bfd",
     "entry_count": 25,
-    "computed_at": "2026-06-19T11:22:32.236829+00:00",
+    "computed_at": "2026-06-19T20:46:03.791477+00:00",
     "source_version": "NPPA IPDMS Schedule-I March 2025",
     "sample_leaf_hash": "b0aebf1a307553415a3a34b5935e7288f8759e43196917d16915c0badad43ef2",
     "sample_entry_index": 0,
@@ -35,7 +35,7 @@
     "dataset_name": "jan_aushadhi",
     "root_hash": "97cfdb1d86294c60eda99441d1830c765d92f0b9650f58d5fe519a31d3bdb0a3",
     "entry_count": 2089,
-    "computed_at": "2026-06-19T11:22:32.287167+00:00",
+    "computed_at": "2026-06-19T20:46:03.845721+00:00",
     "source_version": "PMBJP Catalog 2025",
     "sample_leaf_hash": "f9064ace861b725a71c8f2c05a0f010e618dc236cc2be64251f1f83db6717f67",
     "sample_entry_index": 0,
@@ -93,45 +93,93 @@
   },
   "medicines": {
     "dataset_name": "medicines",
-    "root_hash": "652aa9d99ed4ad70b5cf5c50115fb68520d448a5c8931ebf0a65b1ec73a44fb1",
-    "entry_count": 42,
-    "computed_at": "2026-06-19T11:22:32.288791+00:00",
+    "root_hash": "576fb9626f6504da41c85947a90087483a4bc57ed8dc837ce2c8045c2a3ce966",
+    "entry_count": 246068,
+    "computed_at": "2026-06-19T20:46:08.350127+00:00",
     "source_version": "Indian Medicine Dataset v2.1",
-    "sample_leaf_hash": "c259407a0b4f572f9d36d272a57c08fba0529e7cadd9a02a030ba7c584124962",
+    "sample_leaf_hash": "14a934b91a702aef2f3391dd61fe9b9b50d0f0364680acd7d76789dced23f6db",
     "sample_entry_index": 0,
     "sample_proof": [
       {
-        "hash": "34e27885801c5a8dfe588082ddfba848f41fbdfd7cc1b3f00ff7093159941fda",
+        "hash": "45090cf2ddd184e4dbc6ef13bf8ad14e3ccf85615119b418f9e4f9aae9c77987",
         "direction": "right"
       },
       {
-        "hash": "0b8caf5d9d92a4ab4dc8ac3253e4293a9ad757eaec2378f876733efd0b795575",
+        "hash": "0fd0bc4e68f340d369f7325223bf437b2b013a81cfb0ae7eac8d050fe89c2024",
         "direction": "right"
       },
       {
-        "hash": "4022aab48adea342f6e93ad1aafe63372811e4a854bba9ddfd68022e154ca910",
+        "hash": "02bfdd6c7d2043da50b1afa2649fc89c95af9e756593f07270900eba5d6d9967",
         "direction": "right"
       },
       {
-        "hash": "aa99bfe82e8ad44c9e118f11a2663e2125be5bc64011878c423b83790de7d3c0",
+        "hash": "09222c2864406d1ae35a97fa90757d4ab1dd8ee289013cca9b6bb8f37d1c1e49",
         "direction": "right"
       },
       {
-        "hash": "4e5515ccf9a51d73e9b637b67863bd5eaf5b80ced6371bcf6c498fec79cfc620",
+        "hash": "70c7f85067091d9f27fa1b6e5ce413a4e817f0df38051f9f2ac443bfba80435d",
         "direction": "right"
       },
       {
-        "hash": "3f00db927b43b8353f692858b944b06bd7cf486ce35375e7a5818127ce985305",
+        "hash": "4707e64e0251b9f9d925fe1150af3f8e97bfd7303fa56c93d10e5de81bc11cad",
+        "direction": "right"
+      },
+      {
+        "hash": "3ef649fdc1c0ae82754ab93e0e4ad03f0548d343925c858c7952e87150799630",
+        "direction": "right"
+      },
+      {
+        "hash": "c51b270cb167a2f7519f09bf00a5e257403a7c8460876000101ff31c2e347d04",
+        "direction": "right"
+      },
+      {
+        "hash": "25ed4204dff9f1dd0142226bda96af5996743f1686db59d418ac7dd42181be63",
+        "direction": "right"
+      },
+      {
+        "hash": "9298f40a72326c5e5334c697c3516fd38392a4a5a5bb0386690fc03159c8e6c9",
+        "direction": "right"
+      },
+      {
+        "hash": "f717bcdfbe6ddf91e3f4c715471dd9bf0a41e7116238332adef47a1905893146",
+        "direction": "right"
+      },
+      {
+        "hash": "528498d5c98dbc22287062c5515ff1ffc35ed69d1dd1d1d107eb864f5b5cc3af",
+        "direction": "right"
+      },
+      {
+        "hash": "79f64778a68d53801a4541b320da2615c16303661c74b3a9f5d0660b167cd4c3",
+        "direction": "right"
+      },
+      {
+        "hash": "32c9782cf9e6513cab43796b928961491fe51c4b059dfc4213e6b7190d7079fb",
+        "direction": "right"
+      },
+      {
+        "hash": "7671f93cb8da52abe8043bee4df611f6f94273c83f2d7273bdf846d26d403f89",
+        "direction": "right"
+      },
+      {
+        "hash": "dae07c093f65713903514610acc29698175753e3ec6d2f0d9bc3834586443ff8",
+        "direction": "right"
+      },
+      {
+        "hash": "5702192b3530ecfbaf5d036ccb4cf3c1f8a3173d317e045e9554e485e345dd95",
+        "direction": "right"
+      },
+      {
+        "hash": "0097c4d6eeb8e6e6dd7f3518488f82d0ca6156b7863df53281297d9d66528da2",
         "direction": "right"
       }
     ],
-    "verification_note": "To verify entry[0]: hash it with SHA-256(json.dumps(entry, sort_keys=True)), apply the proof path, and confirm the result equals root_hash '652aa9d99ed4ad70...'"
+    "verification_note": "To verify entry[0]: hash it with SHA-256(json.dumps(entry, sort_keys=True)), apply the proof path, and confirm the result equals root_hash '576fb9626f6504da...'"
   },
   "cghs_diagnostics": {
     "dataset_name": "cghs_diagnostics",
     "root_hash": "b81c53f4726685f70ccc10d72c0777c42ca044f95fc9b273b55668f39f37a292",
     "entry_count": 85,
-    "computed_at": "2026-06-19T11:22:32.290269+00:00",
+    "computed_at": "2026-06-19T20:46:08.423947+00:00",
     "source_version": "CGHS Rate List 2023-24 (MoHFW)",
     "sample_leaf_hash": "16ccaee06d1d17f48d2fff57709931ea19d839f430ae990ac08d2c494328ae99",
     "sample_entry_index": 0,
