@@ -5,6 +5,7 @@ import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, ChevronDown } from 'l
 import * as idb from 'idb-keyval';
 import Lenis from 'lenis';
 import { useTranslation } from '../../lib/i18n';
+import { useAppState } from '../../hooks/useAppState';
 
 const NAV_ITEMS = [
   { id: 'home', icon: Home, label: 'Home', path: '/home' },
@@ -29,6 +30,8 @@ export const MainLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { lang, setLang } = useTranslation();
+  const { profile } = useAppState();
+  const userName = profile?.basicInfo?.name?.split(' ')[0] || '';
   const [theme, setTheme] = useState('dark');
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -133,14 +136,23 @@ export const MainLayout = () => {
           )}
         </div>
 
-        <button 
-          className="header-theme-toggle" 
-          onClick={cycleTheme} 
-          aria-label={`Cycle theme: current ${theme}`}
-          title={`Theme: ${theme}`}
-        >
-          {getThemeIcon()}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', zIndex: 40 }}>
+          <button 
+            className="header-theme-toggle" 
+            onClick={cycleTheme} 
+            aria-label={`Cycle theme: current ${theme}`}
+            title={`Theme: ${theme}`}
+          >
+            {getThemeIcon()}
+          </button>
+          <div
+            className="profile-avatar"
+            onClick={() => navigate('/profile')}
+            title="Health Profile"
+          >
+            {userName ? userName[0].toUpperCase() : 'P'}
+          </div>
+        </div>
       </header>
       <main className="layout-content" ref={contentRef}>
         <Outlet />

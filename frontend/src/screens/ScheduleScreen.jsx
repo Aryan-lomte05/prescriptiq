@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Check, Bell, Settings, RefreshCw, Flame, Phone } from 'lucide-react';
 import gsap from 'gsap';
@@ -7,6 +7,7 @@ import { useAppState } from '../hooks/useAppState';
 import { db } from '../lib/db';
 import { calculateStreak, getStreakLabel } from '../lib/schedule/streak';
 import { wireScheduleEntryNotifications, requestNotificationPermission } from '../lib/notifications/push';
+import { calculateAdherenceState } from '../lib/adherence';
 import './ScheduleScreen.css';
 
 const TIME_LABELS = {
@@ -20,24 +21,7 @@ const TIME_LABELS = {
 const TIME_ORDER = ['morning', 'afternoon', 'evening', 'bedtime', 'night', 'as_needed'];
 const TAKEN_KEY = 'prescriptiq_taken_doses';
 
-function getWeekDays() {
-  const today = new Date();
-  const days = [];
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  for (let i = -2; i <= 4; i++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() + i);
-    days.push({
-      day: dayNames[d.getDay()],
-      date: d.getDate(),
-      isToday: i === 0,
-      isPast: i < 0,
-      isFuture: i > 0,
-      isoDate: d.toISOString().split('T')[0],
-    });
-  }
-  return days;
-}
+// Dynamic date generation is now handled inside the component with useMemo.
 
 export const ScheduleScreen = () => {
   const navigate = useNavigate();
@@ -51,7 +35,58 @@ export const ScheduleScreen = () => {
   const [snoozeOption, setSnoozeOption] = useState('15');
   const [streak, setStreak] = useState(0);
 
-  const weekDays = useMemo(() => getWeekDays(), []);
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayRef = useRef(null);
+  const scrollContainerRef = useRef(null);
+
+  const calendarDays = useMemo(() => {
+    const days = [];
+    const today = new Date();
+    for (let i = -30; i <= 60; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const isoString = d.toISOString().split('T')[0];
+      const weekday = d.toLocaleDateString('en-US', { weekday: 'short' });
+      const dayNum = d.getDate();
+      const monthYear = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      days.push({
+        isoDate: isoString,
+        weekday,
+        dayNum,
+        monthYear,
+        isToday: isoString === todayStr,
+        isPast: isoString < todayStr,
+        isFuture: isoString > todayStr
+      });
+    }
+    return days;
+  }, [todayStr]);
+
+  const selectedDayData = useMemo(() => {
+    return calendarDays.find(d => d.isoDate === selectedDay) || {
+      isoDate: selectedDay,
+      monthYear: new Date(selectedDay).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    };
+  }, [selectedDay, calendarDays]);
+
+  const dayStates = useMemo(() => {
+    const states = {};
+    calendarDays.forEach(day => {
+      states[day.isoDate] = calculateAdherenceState(day.isoDate, schedule, takenIds);
+    });
+    return states;
+  }, [calendarDays, schedule, takenIds]);
+
+  const statusSubtitle = useMemo(() => {
+    const state = dayStates[selectedDay];
+    if (state === 'adherent') return 'All doses completed for this day';
+    if (state === 'overdue') return 'Doses not marked as taken';
+    if (state === 'pending') {
+      const dayDoses = schedule.filter(s => s.start_date <= selectedDay && s.end_date >= selectedDay);
+      return dayDoses.length > 0 ? 'Dose details pending' : 'No doses scheduled';
+    }
+    return 'No doses scheduled';
+  }, [selectedDay, dayStates, schedule]);
 
   // Load taken IDs from IndexedDB
   useEffect(() => {
@@ -62,6 +97,17 @@ export const ScheduleScreen = () => {
     };
     load();
   }, [schedule]);
+
+  // Scroll to today on initial mount
+  useEffect(() => {
+    if (todayRef.current) {
+      todayRef.current.scrollIntoView({
+        behavior: 'auto',
+        block: 'nearest',
+        inline: 'center'
+      });
+    }
+  }, []);
 
   const daySchedule = useMemo(() => {
     return schedule.filter(s => {
@@ -79,32 +125,6 @@ export const ScheduleScreen = () => {
     });
     return groups;
   }, [daySchedule]);
-
-  // Calculate which days have all doses taken (for calendar indicators)
-  const dayCompletionStatus = useMemo(() => {
-    const status = {};
-    weekDays.forEach(wd => {
-      const isoDate = wd.isoDate;
-      const dayDoses = schedule.filter(s => {
-        if (!s.start_date || !s.end_date) return true;
-        return s.start_date <= isoDate && s.end_date >= isoDate;
-      });
-      if (dayDoses.length === 0) {
-        status[isoDate] = 'none';
-        return;
-      }
-      const allTaken = dayDoses.every(d => {
-        const id = `${d.medicine_name}-${d.time_of_day}-${isoDate}`;
-        return takenIds.includes(id);
-      });
-      const anyTaken = dayDoses.some(d => {
-        const id = `${d.medicine_name}-${d.time_of_day}-${isoDate}`;
-        return takenIds.includes(id);
-      });
-      status[isoDate] = allTaken ? 'complete' : anyTaken ? 'partial' : 'pending';
-    });
-    return status;
-  }, [weekDays, schedule, takenIds]);
 
   const handleToggle = async (dose, event) => {
     const id = `${dose.medicine_name}-${dose.time_of_day}-${selectedDay}`;
@@ -161,32 +181,60 @@ export const ScheduleScreen = () => {
         )}
       </div>
 
-      {/* 7-Day Strip */}
-      <div className="calendar-strip" role="tablist" aria-label="Select day">
-        {weekDays.map((d, i) => {
-          const status = dayCompletionStatus[d.isoDate];
-          return (
-            <div
-              key={i}
-              className={`cal-day ${d.isoDate === selectedDay ? 'active' : ''} ${d.isPast ? 'past' : ''} ${d.isFuture ? 'future' : ''}`}
-              onClick={() => setSelectedDay(d.isoDate)}
-              role="tab"
-              aria-selected={d.isoDate === selectedDay}
-              aria-label={`${d.day} ${d.date}${d.isToday ? ' (today)' : ''}`}
-            >
-              <span className="cal-weekday">{d.day}</span>
-              <span className="cal-date">{d.date}</span>
-              {status === 'complete' && (
-                <span className="cal-indicator cal-indicator--complete" aria-label="All doses taken">
-                  <Check size={9} strokeWidth={3} />
-                </span>
-              )}
-              {status === 'partial' && (
-                <span className="cal-indicator cal-indicator--partial" aria-label="Some doses taken" />
-              )}
-            </div>
-          );
-        })}
+      {/* Dynamic Scrolling Calendar Strip */}
+      <div className="calendar-strip">
+        {/* Header Info Area */}
+        <div className="calendar-header-row">
+          <div className="calendar-meta-info">
+            <span className="calendar-month-year font-display">
+              {selectedDayData.monthYear}
+            </span>
+            <span className="calendar-status-subtitle">
+              {statusSubtitle}
+            </span>
+          </div>
+        </div>
+
+        {/* Horizontal Scroll Track */}
+        <div className="calendar-scroll-track" ref={scrollContainerRef} role="tablist" aria-label="Select day">
+          {calendarDays.map((day) => {
+            const state = dayStates[day.isoDate];
+            const isSelected = selectedDay === day.isoDate;
+            
+            let stateClass = 'state-pending';
+            let titleText = 'Doses pending';
+            
+            if (state === 'adherent') {
+              stateClass = 'state-adherent';
+              titleText = 'All doses completed';
+            } else if (state === 'overdue') {
+              stateClass = 'state-overdue';
+              titleText = 'Not marked as taken';
+            } else if (state === 'empty') {
+              stateClass = 'state-empty';
+              titleText = 'No doses scheduled';
+            }
+
+            return (
+              <div
+                key={day.isoDate}
+                ref={day.isToday ? todayRef : null}
+                className={`calendar-day-cell ${isSelected ? 'is-selected' : ''} ${day.isToday ? 'is-today' : ''} ${day.isFuture ? 'is-future' : ''} ${day.isPast ? 'is-past' : ''}`}
+                onClick={() => setSelectedDay(day.isoDate)}
+                role="tab"
+                aria-selected={isSelected}
+                aria-label={`${day.weekday} ${day.dayNum}${day.isToday ? ' (today)' : ''}, ${titleText}`}
+                title={`${day.weekday} ${day.dayNum} - ${titleText}`}
+                tabIndex={0}
+                onKeyDown={e => e.key === 'Enter' && setSelectedDay(day.isoDate)}
+              >
+                <span className="cell-weekday">{day.weekday}</span>
+                <span className="cell-day-num">{day.dayNum}</span>
+                <span className={`cell-status-dot ${stateClass}`} />
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       <div className="schedule-content">

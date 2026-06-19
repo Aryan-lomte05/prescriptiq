@@ -245,15 +245,6 @@ export const HomeDashboard = () => {
               : 'No active prescriptions'}
           </p>
         </div>
-        <div className="header-actions">
-          <div
-            className="profile-avatar"
-            onClick={() => navigate('/profile')}
-            title="Health Profile"
-          >
-            {userName ? userName[0].toUpperCase() : 'P'}
-          </div>
-        </div>
       </header>
 
       <div className="dashboard-scroll">
