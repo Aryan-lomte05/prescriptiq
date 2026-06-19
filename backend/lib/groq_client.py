@@ -259,10 +259,105 @@ async def call_ocr(image_base64: str, prescription_type: str = "unknown") -> dic
     }
 
 
+# ---------------------------------------------------------------------------
+# Focused re-read — second pass for low-confidence medicines
+# ---------------------------------------------------------------------------
 
-# ---------------------------------------------------------------------------
-# Voice — Audio → Transcript → Symptoms
-# ---------------------------------------------------------------------------
+FOCUSED_OCR_PROMPT = """You are a medical prescription reading specialist.
+A previous read of this prescription was UNCERTAIN for some medicine names.
+Look very carefully at this prescription image and try to identify the EXACT text written.
+
+For EACH medicine listed below that was uncertain, tell me:
+1. What you can now see clearly
+2. Your best reading of the medicine name
+3. The strength if visible
+
+Uncertain medicines to re-examine: {uncertain_list}
+
+Return strict JSON:
+{{
+  "clarified_medicines": [
+    {{
+      "original_read": "what was previously read",
+      "clarified_name": "your best reading now",
+      "strength": "strength if visible or null",
+      "confidence": "high|medium|low",
+      "confidence_reason": "specific observation about this name's legibility"
+    }}
+  ]
+}}
+Return ONLY valid JSON. No markdown, no explanations."""
+
+
+async def call_ocr_focused(image_base64: str, uncertain_medicines: list[str]) -> dict:
+    """
+    Second-pass OCR for low-confidence medicine names.
+
+    When the main OCR pass returns low-confidence medicines, this function
+    re-queries Groq with a focused prompt that explicitly asks it to re-examine
+    those specific names.
+
+    This is the two-pass OCR system:
+      Pass 1: call_ocr() — full prescription extraction
+      Pass 2: call_ocr_focused() — targeted re-read of ambiguous names
+
+    Args:
+        image_base64: The SAME preprocessed image from pass 1
+        uncertain_medicines: List of medicine names that were low/medium confidence
+
+    Returns:
+        dict with 'clarified_medicines' list, or empty on failure
+    """
+    if not uncertain_medicines:
+        return {"clarified_medicines": []}
+
+    uncertain_str = ", ".join(f'"{m}"' for m in uncertain_medicines)
+    focused_prompt = FOCUSED_OCR_PROMPT.format(uncertain_list=uncertain_str)
+
+    try:
+        client = _get_client()
+        response = client.chat.completions.create(
+            model=MODEL_VISION_STRONG,
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{image_base64}"
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": focused_prompt
+                        }
+                    ]
+                }
+            ],
+            temperature=0.0,
+            max_tokens=1024
+        )
+
+        raw = response.choices[0].message.content or "{}"
+        cleaned = raw.strip()
+        if cleaned.startswith("```json"):
+            cleaned = cleaned[7:]
+        elif cleaned.startswith("```"):
+            cleaned = cleaned[3:]
+        if cleaned.endswith("```"):
+            cleaned = cleaned[:-3]
+
+        parsed = json.loads(cleaned.strip())
+        clarified = parsed.get("clarified_medicines", [])
+        logger.info(f"[OCR-Focused] Re-read {len(clarified)} uncertain medicines")
+        return {"clarified_medicines": clarified}
+
+    except Exception as e:
+        logger.warning(f"[OCR-Focused] Second pass failed: {e}")
+        return {"clarified_medicines": []}
+
+
 
 async def transcribe_audio(audio_base64: str, language: str = "auto") -> dict:
     """

@@ -23,8 +23,8 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from schemas import OCRRequest, OCRResponse, ExtractedMedicine, DiagnosticTest
-from lib.groq_client import call_ocr
-from lib.ocr_utils import preprocess_image_base64 as _preprocess_image_base64
+from lib.groq_client import call_ocr, call_ocr_focused
+from lib.ocr_utils import preprocess_image_base64 as _preprocess_image_base64, confidence_reason_from_medicine
 
 logger = logging.getLogger("prescriptiq.ocr")
 router = APIRouter(prefix="/ocr", tags=["ocr"])
@@ -116,6 +116,7 @@ async def ocr_prescription(request: OCRRequest):
             frequency=m.get("frequency"),
             duration=m.get("duration"),
             confidence=m.get("confidence", "low"),
+            confidence_reason=confidence_reason_from_medicine(m),
             illegible=m.get("illegible", False),
             raw_text=m.get("raw_text")
         ))
