@@ -235,15 +235,16 @@ export const TransparencyCard = () => {
 
   const handleDownloadPdf = async () => {
     try {
-      const blob = await api.downloadCardPdf({ medicines, symptoms, savings: totalSavings, date }, [], Date.now().toString());
-      const url = window.URL.createObjectURL(blob);
+      const pdfData = await api.downloadCardPdf({ medicines, symptoms, savings: totalSavings, date }, [], Date.now().toString());
+      const pdfBlob = new Blob([pdfData], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `PrescriptIQ-Card-${Date.now()}.pdf`;
+      a.download = `PrescriptIQ_Card_${date}.pdf`;
       document.body.appendChild(a);
       a.click();
-      a.remove();
       window.URL.revokeObjectURL(url);
+      a.remove();
     } catch (err) {
       alert(t('card.downloadError') + err.message);
     }
@@ -251,8 +252,9 @@ export const TransparencyCard = () => {
 
   const handleShareImage = async () => {
     try {
-      const blob = await api.downloadCardImage({ medicines, symptoms, savings: totalSavings, date }, [], Date.now().toString());
-      const file = new File([blob], 'prescriptiq-card.png', { type: 'image/png' });
+      const imageData = await api.downloadCardImage({ medicines, symptoms, savings: totalSavings, date }, [], Date.now().toString());
+      const imageBlob = new Blob([imageData], { type: 'image/png' });
+      const file = new File([imageBlob], `PrescriptIQ_Card_${date}.png`, { type: 'image/png' });
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
@@ -260,14 +262,14 @@ export const TransparencyCard = () => {
           text: t('card.shareText'),
         });
       } else {
-        const url = window.URL.createObjectURL(blob);
+        const url = window.URL.createObjectURL(imageBlob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `PrescriptIQ-Card-${Date.now()}.png`;
+        a.download = `PrescriptIQ_Card_${date}.png`;
         document.body.appendChild(a);
         a.click();
-        a.remove();
         window.URL.revokeObjectURL(url);
+        a.remove();
       }
     } catch (err) {
       alert(t('card.shareError') + err.message);

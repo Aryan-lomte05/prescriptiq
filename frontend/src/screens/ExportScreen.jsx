@@ -17,15 +17,17 @@ export const ExportScreen = () => {
     setDownloading(true);
     try {
       const patientName = profile?.basicInfo?.name || '';
-      const blob = await api.exportHistoryPdf(history, patientName);
-      const url = window.URL.createObjectURL(blob);
+      const pdfData = await api.exportHistoryPdf(history, patientName);
+      const pdfBlob = new Blob([pdfData], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `PrescriptIQ-History-Report.pdf`;
+      const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+      a.download = `PrescriptIQ_History_${date}.pdf`;
       document.body.appendChild(a);
       a.click();
-      a.remove();
       window.URL.revokeObjectURL(url);
+      a.remove();
       
       setToast({ show: true, message: 'PDF downloaded successfully.' });
       setTimeout(() => {
