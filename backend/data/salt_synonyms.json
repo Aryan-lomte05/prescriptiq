@@ -1,0 +1,39 @@
+{
+  "_metadata": {
+    "description": "Salt synonym dictionary for normalization",
+    "version": "1.0",
+    "entries": 30
+  },
+  "synonyms": {
+    "paracetamol ip": "paracetamol",
+    "acetaminophen": "paracetamol",
+    "amoxycillin": "amoxicillin",
+    "amoxycillin trihydrate": "amoxicillin",
+    "metformin hcl": "metformin",
+    "metformin hydrochloride": "metformin",
+    "atorvastatin calcium": "atorvastatin",
+    "amlodipine besylate": "amlodipine",
+    "amlodipine besilate": "amlodipine",
+    "omeprazole magnesium": "omeprazole",
+    "pantoprazole sodium": "pantoprazole",
+    "pantoprazole sodium sesquihydrate": "pantoprazole",
+    "metoprolol succinate": "metoprolol",
+    "metoprolol tartrate": "metoprolol",
+    "glimepiride ip": "glimepiride",
+    "domperidone maleate": "domperidone",
+    "cetirizine hydrochloride": "cetirizine",
+    "cetirizine hcl": "cetirizine",
+    "clopidogrel bisulphate": "clopidogrel",
+    "losartan potassium": "losartan",
+    "montelukast sodium": "montelukast",
+    "rabeprazole sodium": "rabeprazole",
+    "levofloxacin hemihydrate": "levofloxacin",
+    "azithromycin dihydrate": "azithromycin",
+    "doxycycline hyclate": "doxycycline",
+    "telmisartan ip": "telmisartan",
+    "rosuvastatin calcium": "rosuvastatin",
+    "pregabalin ip": "pregabalin",
+    "gabapentin ip": "gabapentin",
+    "ibuprofen ip": "ibuprofen"
+  }
+}
