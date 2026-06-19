@@ -6,6 +6,16 @@ import { useAppState } from '../hooks/useAppState';
 import { useTranslation } from '../lib/i18n';
 import './HomeDashboard.css';
 
+function getTimeGreeting(lang) {
+  const hour = new Date().getHours();
+  const greetings = {
+    en: hour < 12 ? 'Good morning,' : hour < 17 ? 'Good afternoon,' : 'Good evening,',
+    hi: hour < 12 ? 'सुप्रभात,' : hour < 17 ? 'नमस्कार,' : 'शुभ संध्या,',
+    mr: hour < 12 ? 'शुभ प्रभात,' : hour < 17 ? 'नमस्कार,' : 'शुभ संध्याकाळ,',
+  };
+  return greetings[lang] || greetings.en;
+}
+
 export const HomeDashboard = () => {
   const navigate = useNavigate();
   const { t, lang, setLang } = useTranslation();
@@ -85,7 +95,7 @@ export const HomeDashboard = () => {
       <header className="home-header">
         <div>
           <h1 className="home-greeting font-display">
-            {t('greeting')}{userName ? `, ${userName}` : ','}
+            {getTimeGreeting(lang)}{userName ? ` ${userName}` : ''}
           </h1>
           <p className="home-subtitle">
             {activePrescriptions > 0

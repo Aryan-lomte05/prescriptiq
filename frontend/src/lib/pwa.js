@@ -75,3 +75,37 @@ export const pwa = {
     }
   }
 };
+
+// ─── Post-scan install banner trigger ────────────────────────────────────────
+// The install banner should only appear after the patient completes their
+// first scan — not on first visit. This is the natural "I want this again" moment.
+const FIRST_SCAN_KEY = 'prescriptiq_first_scan_done';
+
+let installBannerCallback = null;
+
+/**
+ * Register a callback that fires when the install banner should show.
+ * Called by InstallBanner component on mount.
+ */
+export function onInstallBannerReady(cb) {
+  installBannerCallback = cb;
+}
+
+/**
+ * Call this after the patient's first successful scan completes.
+ * Triggers the install banner if the PWA hasn't been installed yet.
+ */
+export function notifyFirstScanComplete() {
+  const alreadyDone = localStorage.getItem(FIRST_SCAN_KEY);
+  if (alreadyDone) return;
+  localStorage.setItem(FIRST_SCAN_KEY, '1');
+
+  // Show install banner if prompt is available
+  if (deferredPrompt && installBannerCallback) {
+    installBannerCallback();
+  }
+}
+
+export function hasCompletedFirstScan() {
+  return !!localStorage.getItem(FIRST_SCAN_KEY);
+}

@@ -6,6 +6,7 @@ import { db } from '../lib/db';
 import { useAppState } from '../hooks/useAppState';
 import { SourceTag } from '../components/ui/SourceTag';
 import { AlertBanner } from '../components/ui/AlertBanner';
+import { notifyFirstScanComplete } from '../lib/pwa';
 import './TransparencyCard.css';
 
 export const TransparencyCard = () => {
@@ -102,6 +103,9 @@ export const TransparencyCard = () => {
       const updatedSchedule = [...currentSchedule, ...newScheduleEntries];
       await db.saveSchedule(updatedSchedule);
       setSchedule(updatedSchedule);
+
+      // Trigger install banner + notification permission after first scan
+      notifyFirstScanComplete();
     };
     
     saveToHistory();

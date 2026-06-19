@@ -10,6 +10,8 @@ export default defineConfig({
       manifest: {
         name: 'PrescriptIQ',
         short_name: 'PrescriptIQ',
+        description: 'Your prescription, explained. Public information layer for post-consultation transparency.',
+        start_url: '/',
         theme_color: '#01696f',
         background_color: '#f7f6f2',
         display: 'standalone',
@@ -17,14 +19,14 @@ export default defineConfig({
         categories: ['health', 'medical'],
         icons: [
           {
-            src: '/icon-192x192.png',
+            src: '/icons/icon-192.svg',
             sizes: '192x192',
-            type: 'image/png'
+            type: 'image/svg+xml'
           },
           {
-            src: '/icon-512x512.png',
+            src: '/icons/icon-512.svg',
             sizes: '512x512',
-            type: 'image/png',
+            type: 'image/svg+xml',
             purpose: 'any maskable'
           }
         ]

@@ -6,117 +6,241 @@
   background: var(--color-bg);
 }
 
-.cost-content {
-  flex: 1;
-  padding: 16px 20px 100px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+.cost-title {
+  font-size: 1.5rem;
 }
 
+.cost-content {
+  flex: 1;
+  padding: 0 20px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Period tabs */
 .period-tabs {
   display: flex;
-  background: var(--color-surface-2);
-  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-chip);
   padding: 4px;
-  gap: 4px;
+  gap: 2px;
 }
 
 .period-tab {
   flex: 1;
-  padding: 12px 8px;
   font-size: 0.8125rem;
   font-weight: 600;
+  padding: 8px 4px;
+  border-radius: var(--radius-chip);
   color: var(--color-text-muted);
-  border: none;
-  background: transparent;
-  border-radius: calc(var(--radius-card) - 4px);
-  cursor: pointer;
   transition: all var(--transition-base);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .period-tab.active {
-  background: var(--color-surface);
-  color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
+  background: var(--color-primary);
+  color: #fff;
 }
 
+/* Savings Hero */
 .savings-hero-large {
+  text-align: center;
+  padding: 24px 16px 20px;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 32px 20px;
-  background: var(--color-primary-light);
-  border-radius: var(--radius-card);
-  border: 1px solid rgba(1, 105, 111, 0.15);
-  text-align: center;
+  gap: 4px;
 }
 
-.savings-hero-large .text-muted {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--color-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 8px;
+.savings-hero-label {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .savings-number {
-  font-size: 4rem;
+  font-size: 3.25rem;
   line-height: 1;
-  margin-bottom: 8px;
+  margin: 4px 0;
 }
 
+.savings-subtext {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  text-transform: none;
+  margin: 0;
+}
+
+.real-world-note {
+  font-size: 0.8125rem;
+  color: var(--color-amber);
+  font-weight: 600;
+  background: var(--color-amber-light);
+  padding: 4px 14px;
+  border-radius: var(--radius-chip);
+  margin-top: 6px;
+}
+
+/* KPI Row */
 .kpi-row {
   display: flex;
-  gap: 16px;
+  gap: 12px;
+  align-items: stretch;
 }
 
 .kpi-card {
   flex: 1;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 6px;
-  background: var(--color-surface);
-  border-radius: var(--radius-card);
-  padding: 20px;
   box-shadow: var(--shadow-sm);
-  border: 1px solid var(--color-border);
+}
+
+.kpi-card--divider {
+  display: none;
 }
 
 .kpi-label {
   font-size: 0.75rem;
   font-weight: 600;
-  text-transform: uppercase;
   color: var(--color-text-muted);
-  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .kpi-val {
-  font-family: var(--font-body);
   font-size: 1.5rem;
   font-weight: 700;
+  font-family: var(--font-body);
+  line-height: 1.1;
 }
 
+.kpi-branded { color: #f87171; }
+.kpi-generic { color: var(--color-primary); }
+
+/* Chart */
 .chart-container {
-  height: 280px;
   background: var(--color-surface);
-  border-radius: var(--radius-card);
-  padding: 20px;
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  height: 220px;
   box-shadow: var(--shadow-sm);
 }
 
-@keyframes countUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Breakdown Table */
+.breakdown-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
 }
 
-.savings-number {
-  animation: countUp 0.6s ease-out;
+.breakdown-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+}
+
+.breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  min-width: 360px;
+}
+
+.breakdown-table thead tr {
+  background: var(--color-surface-2);
+  border-bottom: 1.5px solid var(--color-border);
+}
+
+.breakdown-table th {
+  padding: 10px 10px;
+  text-align: right;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.breakdown-table th.col-medicine {
+  text-align: left;
+}
+
+.breakdown-table th.sortable {
+  cursor: pointer;
+  transition: color var(--transition-base);
+  display: table-cell;
+  align-items: center;
+  gap: 3px;
+}
+
+.breakdown-table th.sortable:hover,
+.breakdown-table th.sorted {
+  color: var(--color-primary);
+}
+
+.sort-icon-neutral { color: var(--color-text-light); opacity: 0.5; vertical-align: middle; }
+.sort-icon-active { color: var(--color-primary); vertical-align: middle; }
+
+.breakdown-row {
+  border-bottom: 1px solid var(--color-border);
+  transition: background var(--transition-base);
+}
+
+.breakdown-row:last-child { border-bottom: none; }
+.breakdown-row:hover { background: var(--color-surface-2); }
+
+.breakdown-table td {
+  padding: 11px 10px;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.col-medicine { text-align: left !important; }
+
+.med-name-cell {
+  font-weight: 600;
+  color: var(--color-text-main);
+  font-size: 0.875rem;
+}
+
+.branded-price { color: #f87171; font-weight: 600; }
+.generic-price { color: var(--color-primary); font-weight: 600; }
+.saving-cell {
+  color: var(--color-amber);
+  font-weight: 700;
+}
+
+.table-footnote {
+  font-size: 0.75rem;
+  color: var(--color-text-light);
+  margin-top: 10px;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+/* Section label shared */
+.section-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
