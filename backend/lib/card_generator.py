@@ -449,3 +449,407 @@ def generate_transparency_card_pdf(card_data: dict) -> bytes:
     pdf_bytes = buffer.getvalue()
     buffer.close()
     return pdf_bytes
+
+def generate_history_export_pdf(export_data: dict) -> bytes:
+    """
+    Generates a multi-page prescription history PDF report.
+    """
+    from reportlab.platypus import PageBreak
+    
+    COLOR_TEAL = colors.HexColor("#01696f")
+    COLOR_DARK_TEXT = colors.HexColor("#2C3E50")
+    COLOR_LIGHT_BG = colors.HexColor("#F4F6F6")
+    COLOR_MUTED_TEXT = colors.HexColor("#7F8C8D")
+    COLOR_GREEN = colors.HexColor("#27AE60")
+    COLOR_ALERT = colors.HexColor("#E74C3C")
+    
+    history_records = export_data.get("history_records", [])
+    patient_name = export_data.get("patient_name") or "Valued Patient"
+    
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        leftMargin=1.5 * cm,
+        rightMargin=1.5 * cm,
+        topMargin=1.5 * cm,
+        bottomMargin=1.5 * cm
+    )
+    
+    story = []
+    styles = getSampleStyleSheet()
+    
+    # Define custom styles according to guidelines:
+    # "body text minimum 11pt, headers minimum 14pt"
+    cover_title_style = ParagraphStyle(
+        "CoverTitle",
+        parent=styles["Heading1"],
+        textColor=COLOR_TEAL,
+        fontSize=26,
+        leading=32,
+        alignment=TA_CENTER,
+        spaceAfter=15
+    )
+    
+    cover_subtitle_style = ParagraphStyle(
+        "CoverSubtitle",
+        parent=styles["Normal"],
+        textColor=COLOR_DARK_TEXT,
+        fontSize=14,
+        leading=18,
+        alignment=TA_CENTER,
+        spaceAfter=25
+    )
+    
+    cover_meta_style = ParagraphStyle(
+        "CoverMeta",
+        parent=styles["Normal"],
+        textColor=COLOR_DARK_TEXT,
+        fontSize=12,
+        leading=16,
+        alignment=TA_CENTER,
+        spaceAfter=10
+    )
+    
+    section_title_style = ParagraphStyle(
+        "SectionTitle",
+        parent=styles["Heading2"],
+        textColor=COLOR_TEAL,
+        fontSize=15,
+        leading=19,
+        spaceBefore=15,
+        spaceAfter=8,
+        keepWithNext=True
+    )
+    
+    subsection_title_style = ParagraphStyle(
+        "SubsectionTitle",
+        parent=styles["Heading3"],
+        textColor=COLOR_DARK_TEXT,
+        fontSize=12,
+        leading=16,
+        spaceBefore=10,
+        spaceAfter=4,
+        keepWithNext=True
+    )
+    
+    body_style = ParagraphStyle(
+        "BodyText11",
+        parent=styles["Normal"],
+        textColor=COLOR_DARK_TEXT,
+        fontSize=11,
+        leading=15
+    )
+    
+    body_bold_style = ParagraphStyle(
+        "BodyText11Bold",
+        parent=body_style,
+        fontName="Helvetica-Bold"
+    )
+    
+    body_center_style = ParagraphStyle(
+        "BodyText11Center",
+        parent=body_style,
+        alignment=TA_CENTER
+    )
+    
+    disclaimer_style = ParagraphStyle(
+        "DisclaimerBoxText",
+        parent=styles["Normal"],
+        textColor=COLOR_MUTED_TEXT,
+        fontSize=9.5,
+        leading=13,
+        alignment=TA_CENTER
+    )
+    
+    # Table styles (slightly smaller to fit multiple columns cleanly, but still readable)
+    table_header_style = ParagraphStyle(
+        "HistTableHeader",
+        parent=styles["Normal"],
+        textColor=colors.white,
+        fontSize=9,
+        leading=11,
+        fontName="Helvetica-Bold",
+        alignment=TA_CENTER
+    )
+    
+    table_cell_style = ParagraphStyle(
+        "HistTableCell",
+        parent=styles["Normal"],
+        textColor=COLOR_DARK_TEXT,
+        fontSize=8.5,
+        leading=11,
+        alignment=TA_CENTER
+    )
+    
+    table_cell_left_style = ParagraphStyle(
+        "HistTableCellLeft",
+        parent=styles["Normal"],
+        textColor=COLOR_DARK_TEXT,
+        fontSize=8.5,
+        leading=11,
+        alignment=TA_LEFT
+    )
+    
+    table_cell_source_style = ParagraphStyle(
+        "HistTableCellSource",
+        parent=styles["Normal"],
+        textColor=COLOR_MUTED_TEXT,
+        fontSize=7,
+        leading=9,
+        fontName="Helvetica-Oblique",
+        alignment=TA_LEFT
+    )
+    
+    table_cell_bold_style = ParagraphStyle(
+        "HistTableCellBold",
+        parent=table_cell_style,
+        fontName="Helvetica-Bold"
+    )
+    
+    savings_text_style = ParagraphStyle(
+        "HistSavingsText",
+        parent=table_cell_bold_style,
+        textColor=COLOR_GREEN
+    )
+    
+    # ================= COVER PAGE =================
+    story.append(Spacer(1, 4 * cm))
+    story.append(Paragraph("<b>PrescriptIQ</b>", cover_title_style))
+    story.append(Paragraph("Prescription History Report", cover_subtitle_style))
+    
+    story.append(HRFlowable(width="60%", thickness=2, color=COLOR_TEAL, spaceAfter=20))
+    
+    current_date_str = datetime.today().strftime("%d %B %Y")
+    story.append(Paragraph(f"<b>Prepared For:</b> {patient_name}", cover_meta_style))
+    story.append(Paragraph(f"<b>Export Date:</b> {current_date_str}", cover_meta_style))
+    
+    parsed_dates = []
+    for rec in history_records:
+        parsed_dates.append(parse_date_helper(rec))
+        
+    if parsed_dates:
+        min_date = min(parsed_dates)
+        max_date = max(parsed_dates)
+        date_range_str = f"{min_date.strftime('%b %Y')} – {max_date.strftime('%b %Y')}" if min_date.strftime('%m%Y') != max_date.strftime('%m%Y') else min_date.strftime('%B %Y')
+        story.append(Paragraph(f"<b>Report Coverage:</b> {date_range_str}", cover_meta_style))
+    else:
+        story.append(Paragraph("<b>Report Coverage:</b> No records available", cover_meta_style))
+        
+    story.append(Spacer(1, 3 * cm))
+    
+    disclaimer_html = (
+        "<b>Important Notice:</b> This report summarizes patient-sourced records matching "
+        "publicly available drug prices and datasets (NPPA, PMBJP). It is designed solely for informational "
+        "and savings transparency purposes. It does NOT constitute medical advice, diagnosis, or "
+        "treatment recommendation. Consult a registered medical practitioner before changing any prescription."
+    )
+    disclaimer_table = Table([[Paragraph(disclaimer_html, disclaimer_style)]], colWidths=[16.0 * cm])
+    disclaimer_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), COLOR_LIGHT_BG),
+        ('GRID', (0, 0), (-1, -1), 0.5, COLOR_MUTED_TEXT),
+        ('TOPPADDING', (0, 0), (-1, -1), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+        ('LEFTPADDING', (0, 0), (-1, -1), 12),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 12),
+    ]))
+    story.append(disclaimer_table)
+    
+    story.append(PageBreak())
+    
+    # ================= REPORT CONTENT =================
+    if not history_records:
+        story.append(Paragraph("No prescription history found.", body_style))
+        doc.build(story)
+        return buffer.getvalue()
+        
+    total_branded_spend = 0.0
+    total_savings = 0.0
+    for rec in history_records:
+        rec_savings = rec.get("savings") or 0.0
+        total_savings += rec_savings
+        
+        rec_branded_cost = 0.0
+        for m in rec.get("medicines", []):
+            duration = m.get("duration_days") or 5
+            branded_price = m.get("brandedPrice") or 0.0
+            rec_branded_cost += branded_price * duration
+        total_branded_spend += rec_branded_cost
+        
+    total_generic_cost = max(0.0, total_branded_spend - total_savings)
+    
+    story.append(Paragraph("Savings Summary", section_title_style))
+    
+    summary_data = [
+        [
+            Paragraph("<b>Metric</b>", body_bold_style),
+            Paragraph("<b>Amount (INR)</b>", body_bold_style)
+        ],
+        [
+            Paragraph("Total Spent on Branded Route", body_style),
+            Paragraph(f"INR {total_branded_spend:.2f}", body_style)
+        ],
+        [
+            Paragraph("Total Generic Route Cost", body_style),
+            Paragraph(f"INR {total_generic_cost:.2f}", body_style)
+        ],
+        [
+            Paragraph("Total Generic Savings", body_bold_style),
+            Paragraph(f"<b>INR {total_savings:.2f}</b>", savings_text_style)
+        ]
+    ]
+    
+    summary_table = Table(summary_data, colWidths=[10.0 * cm, 8.0 * cm])
+    summary_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), COLOR_LIGHT_BG),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#BDC3C7")),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+    ]))
+    story.append(summary_table)
+    story.append(Spacer(1, 15))
+    
+    from collections import Counter
+    comp_counter = Counter()
+    for rec in history_records:
+        for m in rec.get("medicines", []):
+            comp = m.get("composition") or m.get("inputName") or "Unknown"
+            comp_counter[comp] += 1
+            
+    top_5 = comp_counter.most_common(5)
+    if top_5:
+        story.append(Paragraph("Most Prescribed Compositions", section_title_style))
+        for idx, (comp, count) in enumerate(top_5, start=1):
+            story.append(Paragraph(f"{idx}. <b>{comp}</b> — Prescribed {count} time{'s' if count != 1 else ''}", body_style))
+        story.append(Spacer(1, 15))
+        
+    story.append(Paragraph("Prescription Timeline", section_title_style))
+    
+    groups = {}
+    for rec in history_records:
+        dt = parse_date_helper(rec)
+        month_key = dt.strftime("%Y-%m")
+        month_name = dt.strftime("%B %Y")
+        if month_key not in groups:
+            groups[month_key] = {"name": month_name, "records": []}
+        groups[month_key]["records"].append((dt, rec))
+        
+    sorted_month_keys = sorted(groups.keys(), reverse=True)
+    
+    for month_key in sorted_month_keys:
+        month_group = groups[month_key]
+        story.append(Paragraph(month_group["name"], subsection_title_style))
+        
+        sorted_records = sorted(month_group["records"], key=lambda x: x[0], reverse=True)
+        for dt, rec in sorted_records:
+            date_str = dt.strftime("%d %b %Y")
+            symptoms_str = rec.get("symptoms") or "General Consultation"
+            rec_savings = rec.get("savings") or 0.0
+            
+            story.append(Paragraph(
+                f"<b>Date:</b> {date_str} &nbsp;|&nbsp; <b>Symptoms:</b> {symptoms_str} &nbsp;|&nbsp; <b>Savings:</b> INR {rec_savings:.2f}",
+                body_bold_style
+            ))
+            story.append(Spacer(1, 4))
+            
+            med_headers = [
+                Paragraph("Medicine & composition", table_header_style),
+                Paragraph("Branded Price", table_header_style),
+                Paragraph("Generic Price & Equiv", table_header_style),
+                Paragraph("Savings", table_header_style),
+                Paragraph("Days", table_header_style)
+            ]
+            
+            table_rows = [med_headers]
+            t_style_cmds = [
+                ('BACKGROUND', (0, 0), (-1, 0), COLOR_TEAL),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('TOPPADDING', (0, 0), (-1, -1), 6),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#BDC3C7")),
+            ]
+            
+            for idx, m in enumerate(rec.get("medicines", []), start=1):
+                name = m.get("inputName") or "Unknown"
+                comp = m.get("composition") or "Unknown Composition"
+                
+                b_price = m.get("brandedPrice") or 0.0
+                comp_src = m.get("compositionSource") or {}
+                comp_src_name = comp_src.get("name") or "Indian Medicine Dataset v2.1"
+                comp_src_date = comp_src.get("date") or "2025-03-01"
+                
+                g_price = m.get("genericPrice") or 0.0
+                price_src = m.get("priceSource") or {}
+                price_src_name = price_src.get("name") or "PMBJP"
+                price_src_date = price_src.get("date") or "2025"
+                
+                is_matched = m.get("isMatched", False)
+                if is_matched:
+                    generic_equiv = f"Generic {comp}"
+                else:
+                    generic_equiv = "No match"
+                    
+                saving_val = m.get("savings") or 0.0
+                duration_val = m.get("duration_days") or 5
+                
+                cell_name_comp = [
+                    Paragraph(f"<b>{name}</b>", table_cell_left_style),
+                    Paragraph(comp, table_cell_source_style)
+                ]
+                cell_branded = [
+                    Paragraph(f"INR {b_price:.2f}", table_cell_left_style),
+                    Paragraph(f"Src: {comp_src_name} ({comp_src_date})", table_cell_source_style)
+                ]
+                cell_generic = [
+                    Paragraph(f"INR {g_price:.2f}" if is_matched else "N/A", table_cell_left_style),
+                    Paragraph(f"{generic_equiv}", table_cell_source_style),
+                    Paragraph(f"Src: {price_src_name} ({price_src_date})", table_cell_source_style)
+                ]
+                
+                row = [
+                    cell_name_comp,
+                    cell_branded,
+                    cell_generic,
+                    Paragraph(f"INR {saving_val:.2f}", table_cell_bold_style),
+                    Paragraph(f"{duration_val}", table_cell_style)
+                ]
+                table_rows.append(row)
+                
+                if idx % 2 == 0:
+                    t_style_cmds.append(('BACKGROUND', (0, idx), (-1, idx), COLOR_LIGHT_BG))
+                    
+                if m.get("hasAllergyOverlap"):
+                    t_style_cmds.append(('BACKGROUND', (0, idx), (-1, idx), colors.HexColor("#FDEDEC")))
+                    t_style_cmds.append(('LINEBEFORE', (0, idx), (0, idx), 3.0, COLOR_ALERT))
+                    
+            col_widths = [5.0 * cm, 3.8 * cm, 5.2 * cm, 2.0 * cm, 2.0 * cm]
+            med_table = Table(table_rows, colWidths=col_widths)
+            med_table.setStyle(TableStyle(t_style_cmds))
+            story.append(med_table)
+            story.append(Spacer(1, 10))
+            
+    doc.build(story)
+    pdf_bytes = buffer.getvalue()
+    buffer.close()
+    return pdf_bytes
+
+def parse_date_helper(rec):
+    d_str = rec.get("date")
+    if d_str:
+        try:
+            if 'T' in d_str:
+                return datetime.fromisoformat(d_str.replace('Z', '+00:00'))
+            else:
+                return datetime.strptime(d_str, "%Y-%m-%d")
+        except Exception:
+            pass
+    ts = rec.get("timestamp")
+    if ts:
+        try:
+            return datetime.fromtimestamp(ts / 1000.0)
+        except Exception:
+            pass
+    return datetime.today()

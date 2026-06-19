@@ -133,7 +133,7 @@ from routers.history import router as history_router
 from routers.ocr import router as ocr_router
 from routers.voice import router as voice_router
 from routers.resolve import router as resolve_router
-from lib.card_generator import generate_transparency_card_pdf
+from lib.card_generator import generate_transparency_card_pdf, generate_history_export_pdf
 from lib.kendra_lookup import find_nearest_kendras
 from lib.merkle import get_anchor
 
@@ -229,6 +229,41 @@ async def generate_card_image(request: Request):
         "Content-Type": "image/png"
     }
     return Response(content=png_bytes, headers=headers)
+
+
+# ---------------------------------------------------------------------------
+# History Export PDF endpoint
+# ---------------------------------------------------------------------------
+@app.post("/api/history/export_pdf")
+async def export_history_pdf(request: Request):
+    """
+    POST /api/history/export_pdf
+    Generates prescription history export report as a PDF.
+    Input: { history_records: [...], patient_name: "..." }
+    Returns: PDF binary
+    """
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
+
+    history_records = body.get("history_records", [])
+    patient_name = body.get("patient_name", "")
+
+    try:
+        pdf_bytes = generate_history_export_pdf({
+            "history_records": history_records,
+            "patient_name": patient_name
+        })
+    except Exception as e:
+        logger.exception("Failed to generate history export PDF")
+        raise HTTPException(status_code=500, detail=f"Failed to generate history report PDF: {str(e)}")
+
+    headers = {
+        "Content-Disposition": 'attachment; filename="prescriptiq-history-report.pdf"',
+        "Content-Type": "application/pdf"
+    }
+    return Response(content=pdf_bytes, headers=headers)
 
 
 # ---------------------------------------------------------------------------

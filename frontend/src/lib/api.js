@@ -130,5 +130,18 @@ export const api = {
         nearest_kendras: nearestKendras
       }),
     });
+  },
+
+  /**
+   * Export history as PDF
+   */
+  exportHistoryPdf: async (historyRecords, patientName) => {
+    return request('/history/export_pdf', {
+      method: 'POST',
+      body: JSON.stringify({
+        history_records: historyRecords,
+        patient_name: patientName
+      }),
+    });
   }
 };

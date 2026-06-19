@@ -164,15 +164,7 @@ export const KendraMap = () => {
           <ChevronLeft size={22} />
         </button>
         <h1 className="screen-title font-display">Jan Aushadhi Kendras</h1>
-        <div className="header-right-avatar">
-          <div
-            className="profile-avatar"
-            onClick={() => navigate('/profile')}
-            title="Health Profile"
-          >
-            {userName ? userName[0].toUpperCase() : 'P'}
-          </div>
-        </div>
+        <div className="header-right-avatar" style={{ width: 40 }} />
       </header>
 
       <div className="kendra-content">
