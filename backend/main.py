@@ -134,6 +134,7 @@ from routers.ocr import router as ocr_router
 from routers.voice import router as voice_router
 from routers.resolve import router as resolve_router
 from routers.whatsapp import router as whatsapp_router
+from routers.diagnostics import router as diagnostics_router
 from lib.card_generator import generate_transparency_card_pdf
 from lib.kendra_lookup import find_nearest_kendras
 from lib.merkle import get_anchor
@@ -144,6 +145,7 @@ app.include_router(ocr_router, prefix="/api")
 app.include_router(voice_router, prefix="/api")
 app.include_router(resolve_router, prefix="/api")
 app.include_router(whatsapp_router, prefix="/api")
+app.include_router(diagnostics_router, prefix="/api")
 
 
 # ---------------------------------------------------------------------------
@@ -353,6 +355,7 @@ def index():
             "POST /api/ocr": "Extract medicines from prescription image",
             "POST /api/voice": "Transcribe patient voice + extract symptoms",
             "POST /api/resolve": "Full brand→generic resolution pipeline",
+            "POST /api/diagnostics": "CGHS ceiling rate lookup for diagnostic tests",
             "POST /api/card/generate": "Generate transparency card PDF",
             "POST /api/card/image": "Generate transparency card PNG",
             "POST /api/schedule/create": "Parse prescription into medicine schedule",

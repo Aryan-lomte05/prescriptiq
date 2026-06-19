@@ -44,6 +44,7 @@ from lib.resolver import resolve_brand, extract_composition, lookup_jan_aushadhi
 from lib.pricing import lookup_nppa_price
 from lib.kendra_lookup import find_nearest_kendras
 from lib.city_lookup import resolve_city, known_cities_list
+from lib.diagnostics import lookup_multiple_tests as lookup_diagnostic_tests
 
 logger = logging.getLogger("prescriptiq.whatsapp")
 router = APIRouter(prefix="/webhook/whatsapp", tags=["whatsapp"])
@@ -223,7 +224,7 @@ def _resolve_for_whatsapp(medicines: list[dict]) -> list[dict]:
 _NUMBER_EMOJI = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
 
 
-def _format_card(resolved: list[dict], kendra: dict | None = None, city: str | None = None) -> str:
+def _format_card(resolved: list[dict], kendra: dict | None = None, city: str | None = None, resolved_diagnostics: list[dict] | None = None) -> str:
     """
     Formats resolved medicine data as a WhatsApp-native text card.
     """
@@ -302,11 +303,34 @@ def _format_card(resolved: list[dict], kendra: dict | None = None, city: str | N
             "",
         ]
 
+    # ── Diagnostics section ────────────────────────────────────────────────
+    if resolved_diagnostics:
+        lines.append("🔬 *Diagnostic Tests (CGHS Ceiling Rates)*")
+        total = 0.0
+        for d in resolved_diagnostics:
+            if d.get("found"):
+                rate = d.get("cghs_ceiling_rate")
+                cat = d.get("category", "")
+                name = d.get("name", d.get("input_name", ""))
+                rate_str = f"₹{rate:.0f}" if rate is not None else "see CGHS list"
+                lines.append(f"   • *{name}*: {rate_str} _{cat}_")
+                if rate:
+                    total += rate
+            else:
+                name = d.get("name", d.get("input_name", ""))
+                lines.append(f"   • {name}: _Not in CGHS rate list_")
+        if total > 0:
+            lines.append(f"   *Total panel: ₹{total:.0f}* _(CGHS ceiling)_")
+        lines += [
+            "   _Source: CGHS Rate List 2023-24 (MoHFW)_",
+            ""
+        ]
+
     # ── Footer ─────────────────────────────────────────────────────────────
     lines += [
         "─────────────────────",
         "ℹ️ _Public information only. Not medical advice._",
-        "_Data: NPPA IPDMS March 2025 · PMBJP Catalog 2025_",
+        "_Data: NPPA IPDMS March 2025 · PMBJP Catalog 2025 · CGHS 2023-24_",
     ]
 
     return "\n".join(lines)
@@ -447,7 +471,9 @@ async def _handle_image(from_number: str, body: str, media_url: str) -> Response
         )
 
     medicines = ocr_result["medicines"]
-    return _process_extracted_medicines(from_number, body, medicines)
+    diagnostic_tests = ocr_result.get("diagnostic_tests", [])
+    diagnostic_test_names = [t.get("name") for t in diagnostic_tests if t.get("name")]
+    return _process_extracted_medicines(from_number, body, medicines, diagnostic_test_names=diagnostic_test_names or None)
 
 async def _handle_audio(from_number: str, body: str, media_url: str) -> Response:
     """Downloads audio, transcribes it, extracts medicines, and returns transparency card."""
@@ -480,7 +506,7 @@ async def _handle_audio(from_number: str, body: str, media_url: str) -> Response
     return _process_extracted_medicines(from_number, body, extract_result["medicines"])
 
 
-def _process_extracted_medicines(from_number: str, body: str, medicines: list[dict]) -> Response:
+def _process_extracted_medicines(from_number: str, body: str, medicines: list[dict], diagnostic_test_names: list[str] | None = None) -> Response:
     """Shared pipeline: resolve medicines, check review threshold, format card/city."""
     try:
         resolved = _resolve_for_whatsapp(medicines)
@@ -501,11 +527,21 @@ def _process_extracted_medicines(from_number: str, body: str, medicines: list[di
         for m in resolved
     )
 
+    # Lookup CGHS rates for any diagnostic tests from OCR
+    resolved_diagnostics = None
+    if diagnostic_test_names:
+        try:
+            resolved_diagnostics = lookup_diagnostic_tests(diagnostic_test_names)
+            logger.info(f"[WA] Resolved {len(resolved_diagnostics)} diagnostic tests via CGHS")
+        except Exception as e:
+            logger.warning(f"[WA] Diagnostics lookup failed (non-fatal): {e}")
+
     if needs_review:
         _set_session(from_number, {
             "state": "review",
             "medicines": resolved,
-            "city_info": city_info
+            "city_info": city_info,
+            "diagnostic_test_names": diagnostic_test_names or []
         })
         return _twiml(_format_review_list(resolved))
 
@@ -518,11 +554,15 @@ def _process_extracted_medicines(from_number: str, body: str, medicines: list[di
         logger.info(f"[WA] City from caption: {city_name} (score={city_info['match_score']})")
 
     # Format and reply
-    card_text = _format_card(resolved, kendra=kendra, city=city_name)
+    card_text = _format_card(resolved, kendra=kendra, city=city_name, resolved_diagnostics=resolved_diagnostics)
 
     # Store session for city follow-up if no city was provided yet
     if not city_info:
-        _set_session(from_number, {"state": "city", "resolved": resolved})
+        _set_session(from_number, {
+            "state": "city",
+            "resolved": resolved,
+            "diagnostic_test_names": diagnostic_test_names or []
+        })
 
     return _twiml(card_text)
 

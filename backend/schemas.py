@@ -59,6 +59,24 @@ class DiagnosticTest(BaseModel):
     confidence: str = Field(..., description="high|medium|low")
 
 
+class DiagnosticTestResult(BaseModel):
+    """CGHS rate lookup result for a single diagnostic test."""
+    input_name: str
+    found: bool
+    code: Optional[str] = Field(None, description="CGHS test code e.g. DX014")
+    canonical_name: Optional[str] = Field(None, description="Official CGHS test name")
+    cghs_ceiling_rate: Optional[float] = Field(
+        None,
+        description="Government CGHS ceiling rate in INR. Labs cannot bill CGHS beneficiaries above this."
+    )
+    unit: Optional[str] = Field(None, description="'per test' | 'per panel' | 'per scan'")
+    category: Optional[str] = Field(None, description="Haematology | Biochemistry | Radiology etc.")
+    match_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    source: str = Field(default="CGHS Rate List 2023-24")
+    source_url: Optional[str] = None
+    not_found_reason: Optional[str] = None
+
+
 class OCRResponse(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
     medicines: List[ExtractedMedicine]
@@ -284,3 +302,31 @@ class MerkleAnchor(BaseModel):
         default_factory=list,
         description="Merkle proof path for the first entry — shows judges how verification works"
     )
+
+
+# ---------------------------------------------------------------------------
+# Diagnostics  (/api/diagnostics)
+# ---------------------------------------------------------------------------
+
+class DiagnosticsRequest(BaseModel):
+    tests: List[str] = Field(
+        ...,
+        description="List of diagnostic test names to look up (from OCR or manual entry)"
+    )
+
+
+class DiagnosticsResponse(BaseModel):
+    results: List[DiagnosticTestResult]
+    total_cghs_cost: Optional[float] = Field(
+        None,
+        description="Sum of all found CGHS ceiling rates — total govt-benchmarked cost for the panel"
+    )
+    data_disclaimer: str = Field(
+        default=(
+            "CGHS rates are government ceiling rates for CGHS-empanelled diagnostic labs. "
+            "Private labs may charge more. These rates apply to CGHS beneficiaries. "
+            "Source: Ministry of Health and Family Welfare, Govt. of India."
+        )
+    )
+    data_source: str = Field(default="CGHS Rate List 2023-24")
+    data_source_url: str = Field(default="https://cghs.gov.in")
