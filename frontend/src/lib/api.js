@@ -4,9 +4,9 @@
  * In production: uses VITE_API_BASE_URL env var (Railway deployment)
  */
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL
-  ? `${import.meta.env.VITE_API_BASE_URL}/api`
-  : '/api';
+const API_BASE = import.meta.env.DEV
+  ? '/api'
+  : 'https://rait-acm-kleosicemen-production.up.railway.app/api';
 
 class ApiError extends Error {
   constructor(status, data) {
