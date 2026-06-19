@@ -30,12 +30,23 @@
   flex: 1;
   display: flex;
   align-items: center;
-  justify-content: space-evenly;
+  justify-content: space-between;
   height: 100%;
+}
+
+.nav-group--left {
+  padding-left: 16px;
+  padding-right: 28px;
+}
+
+.nav-group--right {
+  padding-left: 28px;
+  padding-right: 16px;
 }
 
 .nav-item {
   flex: 1;
+  max-width: 64px;
   display: flex;
   flex-direction: column;
   align-items: center;

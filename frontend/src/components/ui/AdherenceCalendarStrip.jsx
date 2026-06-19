@@ -6,7 +6,7 @@ import { useTranslation } from '../../lib/i18n';
 import { CalendarPickerBottomSheet } from './CalendarPickerBottomSheet';
 import './AdherenceCalendarStrip.css';
 
-export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedDay: selectedDayProp, onDayChange }) => {
+export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedDay: selectedDayProp, onDayChange, compact = false }) => {
   // Controlled mode: if selectedDay + onDayChange are passed from parent, use them.
   // Uncontrolled fallback: manage own state (backward compatible).
   const [selectedDayInternal, setSelectedDayInternal] = useState(new Date().toISOString().split('T')[0]);
@@ -183,7 +183,7 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
   };
 
   return (
-    <div className="adherence-calendar-strip card">
+    <div className={`adherence-calendar-strip card ${compact ? 'is-compact' : ''}`}>
       {/* Header Info Area */}
       <div className="calendar-header-row">
         <div className="calendar-meta-info">
@@ -200,10 +200,12 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
           </span>
         </div>
         
-        <div className="adherence-streak-badge">
-          <Flame size={14} className="streak-icon" />
-          <span>{t('calendar.streak', { count: currentStreak })}</span>
-        </div>
+        {!compact && (
+          <div className="adherence-streak-badge">
+            <Flame size={14} className="streak-icon" />
+            <span>{t('calendar.streak', { count: currentStreak })}</span>
+          </div>
+        )}
       </div>
 
       {/* Horizontal Scroll Track */}
@@ -257,7 +259,7 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
       </div>
 
       {/* Selected Day Quick Action Card */}
-      {(() => {
+      {!compact && (() => {
         const dayDoses = schedule.filter(s => s.start_date <= selectedDay && s.end_date >= selectedDay);
         const state = dayStates[selectedDay];
         const isFuture = selectedDayData.isFuture;
