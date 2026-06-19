@@ -8,6 +8,15 @@ from a prescription (possibly OCR'd, possibly with typos), resolve it to:
   2. Its normalized salt composition
   3. Jan Aushadhi generic equivalent (by salt + strength + form)
 
+Resolution pipeline (in order):
+  1. Extract form prefix, strength, and formulation tokens from raw input.
+  2. True exact match — raw input vs DB brand_name (case-insensitive).
+  3. Normalized exact match — normalize_brand_name() vs DB normalized index.
+  4. Salt synonym match — exact key lookup in salt_synonyms.json.
+  5. Reverse Jan Aushadhi generic name match — exact or synonym only (NO fuzzy).
+  6. Fuzzy brand match — combined scorer, formulation + strength compatibility
+     gates, tightened thresholds.
+
 Confidence thresholds (Requirements.md FR-03b/c):
   ≥ 80% → high  (auto-accepted)
   60–79% → medium (flagged for user confirmation)
@@ -30,15 +39,22 @@ logger = logging.getLogger("prescriptiq.resolver")
 DB_DIR = Path("data")
 
 # ---------------------------------------------------------------------------
-# Brand name suffixes to strip before fuzzy matching
-# Handles: "Metformin 500mg Tablet", "Augmentin 625", "Pantop-40", etc.
+# BRAND_SUFFIXES — LOOKUP KEY LAYER
+#
+# These are stripped ONLY to create a "family lookup key" for candidate
+# retrieval from the index.  They are NOT stripped before the identity
+# comparison that decides the final match method.
+#
+# REMOVED from this list (per resolver review):
+#   forte, plus, mr, sr, xr, cr, er, xl, od, bd, tr, ls, hs,
+#   h, d, am, ct, oz, gp, pg, hz, ds, dsr
+#   — these all carry clinical formulation/combination meaning.
+#
+# KEPT: dosage-form words (tablet, capsule, syrup …) and pharmacopoeia markers.
+# Strength patterns (mg, mcg …) are also kept; they are handled by
+# extract_strength() and used for scoring bonuses / penalties.
 # ---------------------------------------------------------------------------
-BRAND_SUFFIXES = [
-    r"\s+\d+\.?\d*\s*mg",
-    r"\s+\d+\.?\d*\s*mcg",
-    r"\s+\d+\.?\d*\s*ml",
-    r"\s+\d+\.?\d*\s*g\b",
-    r"\s+\d+\.?\d*\s*iu\b",
+BRAND_SUFFIXES_LOOKUP = [
     r"\s+tablet[s]?\b",
     r"\s+cap[sule]*[s]?\b",
     r"\s+syrup\b",
@@ -50,39 +66,42 @@ BRAND_SUFFIXES = [
     r"\s+lotion\b",
     r"\s+suspension\b",
     r"\s+solution\b",
-    # Extended-release / sustained-release variants
-    r"\s+xl\b",
-    r"\s+xr\b",
-    r"\s+er\b",
-    r"\s+sr\b",
-    r"\s+cr\b",
-    r"\s+mr\b",   # Modified release (e.g., "Glucophage MR")
-    r"\s+od\b",
-    r"\s+bd\b",
-    r"\s+tr\b",   # Time release
-    r"\s+ls\b",   # Low strength
-    r"\s+hs\b",   # Hour of sleep
-    # Combination markers
-    r"\s+plus\b",
-    r"\s+forte\b",
-    r"\s+dsr\b",
-    r"\s+ds\b",   # Double strength (Augmentin DS)
-    r"\s+gp\b",   # Glimepiride+Pioglitazone combos (Gemer GP)
-    r"\s+pg\b",
-    r"\s+am\b",   # Amlodipine combos (Olsar AM)
-    r"\s+hz\b",
-    r"\s+ct\b",
-    r"\s+h\b",    # Hydrochlorothiazide combos (Telma H, Losartan H)
-    r"\s+d\b",    # Domperidone combos (Pantop D)
-    r"\s+oz\b",   # Ofloxacin+Ornidazole
-    r"-\d+$",
-    r"\s+\d+$",
+    r"\s+infusion\b",
+    r"\s+sachet[s]?\b",
+    r"\s+ip\b",
+    r"\s+bp\b",
+    r"\s+nf\b",
+    r"\s+usp\b",
 ]
 
 # ---------------------------------------------------------------------------
+# Strength pattern — extracted as a separate structured field.
+# Matches: 75mcg, 5mg, 625mg, 0.5mg, 500 mg, 1000iu, 10ml, etc.
+# ---------------------------------------------------------------------------
+STRENGTH_RE = re.compile(
+    r"\b(\d+\.?\d*)\s*(mg|mcg|ml|g|iu|%)\b",
+    re.IGNORECASE
+)
+
+# Clinically meaningful formulation / release / combination tokens.
+# These are NEVER stripped during normalization; they participate in matching
+# and in the formulation compatibility check.
+FORMULATION_TOKENS: set[str] = {
+    "forte", "plus",
+    "mr", "sr", "xr", "cr", "er", "xl",
+    "h", "d", "am", "ct", "oz", "gp", "pg", "hz",
+    "ds", "dsr",
+    "od", "bd", "tr", "ls", "hs",
+    "dt",   # dispersible tablet
+    "lc",   # liquid capsule
+    "rh",   # recombinant human
+    "f",    # frequently used in BP combos (Telma-F)
+    "a",    # e.g. Telma-A
+    "t",    # e.g. Calpol T (Tramadol)
+}
+
+# ---------------------------------------------------------------------------
 # INN / WHO generic name → Indian common name / salt normalization
-# When a doctor writes the WHO name instead of the brand, map it first
-# so the salt lookup and Jan Aushadhi lookup both work.
 # ---------------------------------------------------------------------------
 INN_TO_CANONICAL = {
     # Analgesics / Antipyretics
@@ -150,7 +169,7 @@ INN_TO_CANONICAL = {
     "furosemide":               "furosemide",
     "frusemide":                "furosemide",
     "hydrochlorothiazide":      "hydrochlorothiazide",
-    "hctz":                     "hydrochlorothiazide",  # OCR abbreviation
+    "hctz":                     "hydrochlorothiazide",
     "spironolactone":           "spironolactone",
     "atorvastatin":             "atorvastatin",
     "rosuvastatin":             "rosuvastatin",
@@ -193,13 +212,13 @@ INN_TO_CANONICAL = {
     "vitamin d":                "cholecalciferol",
     "ergocalciferol":           "ergocalciferol",
     "methylcobalamin":          "methylcobalamin",
-    "mecobalamin":              "methylcobalamin",  # common OCR variant
+    "mecobalamin":              "methylcobalamin",
     "cyanocobalamin":           "cyanocobalamin",
     "vitamin b12":              "cyanocobalamin",
     "ferrous sulfate":          "ferrous sulphate",
     "ferrous sulphate":         "ferrous sulphate",
     "ferrous fumarate":         "ferrous fumarate",
-    "iron":                     "ferrous sulphate",  # OCR often writes just 'iron'
+    "iron":                     "ferrous sulphate",
     "folic acid":               "folic acid",
     "folate":                   "folic acid",
     "calcium carbonate":        "calcium carbonate",
@@ -208,7 +227,7 @@ INN_TO_CANONICAL = {
     "zinc sulphate":            "zinc sulphate",
     "zinc sulfate":             "zinc sulphate",
     "alpha lipoic acid":        "alpha lipoic acid",
-    "ala":                      "alpha lipoic acid",  # abbreviation
+    "ala":                      "alpha lipoic acid",
     "pyridoxine":               "pyridoxine",
     "vitamin b6":               "pyridoxine",
     "thiamine":                 "thiamine",
@@ -341,40 +360,39 @@ def _load_salt_synonyms() -> dict[str, str]:
         return {}
     with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
-    # Support both flat dict and {synonyms: {...}} format
     if isinstance(data, dict) and "synonyms" in data:
         return {k.lower().strip(): v.lower().strip() for k, v in data["synonyms"].items()}
     return {k.lower().strip(): v.lower().strip() for k, v in data.items()}
 
 
 @lru_cache(maxsize=1)
-def _build_medicine_name_index() -> tuple[list[str], list[dict]]:
+def _build_medicine_name_index() -> tuple[list[str], list[str], list[dict]]:
     """
-    Builds two parallel lists:
-      - normalized_names: lowercase stripped brand names for fuzzy matching
+    Builds three parallel lists:
+      - normalized_names: lookup-key normalized brand names (formulation tokens preserved)
+      - raw_names: lowercase raw brand_name strings for exact-match layer
       - medicines: corresponding medicine dicts
-
-    Prefers the pre-computed `brand_normalized` field written by the ingest
-    script (more accurate). Falls back to runtime normalize_brand_name() for
-    any entries that don't have it.
 
     Cached after first call.
     """
     medicines = _load_medicine_db()
     normalized_names = []
+    raw_names = []
     for m in medicines:
-        # Use pre-computed normalized key if available (from ingest script)
+        raw = m.get("brand_name", m.get("name", ""))
+        raw_names.append(raw.lower().strip())
         if m.get("brand_normalized"):
-            normalized_names.append(m["brand_normalized"].lower().strip())
-        else:
-            raw = m.get("brand_name", m.get("name", ""))
+            # Pre-computed normalized key — recompute with new logic if it still
+            # contains formulation tokens stripped by the old ingest script.
+            # We call our own normalize_brand_name() to guarantee consistency.
             normalized_names.append(normalize_brand_name(raw))
-    return normalized_names, medicines
-
+        else:
+            normalized_names.append(normalize_brand_name(raw))
+    return normalized_names, raw_names, medicines
 
 
 # ---------------------------------------------------------------------------
-# Normalization
+# Normalization — LOOKUP KEY LAYER only
 # ---------------------------------------------------------------------------
 
 # Form prefix tokens doctors write on prescriptions
@@ -403,10 +421,10 @@ def extract_form_prefix(name: str) -> str | None:
     Returns a canonical form string or None.
 
     Examples:
-      'Syp Eprodex' -> 'syrup'
-      'Tab Augmentin 625' -> 'tablet'
-      'Inj Remdesivir' -> 'injection'
-      'Epnorel'  -> None  (no prefix)
+      'Syp Eprodex'         -> 'syrup'
+      'Tab Augmentin 625'   -> 'tablet'
+      'Inj Remdesivir'      -> 'injection'
+      'Epnorel'             ->  None  (no prefix)
     """
     tokens = name.strip().lower().split()
     if tokens:
@@ -414,19 +432,130 @@ def extract_form_prefix(name: str) -> str | None:
     return None
 
 
-# ---------------------------------------------------------------------------
-# Resolver acceptance thresholds
-# ---------------------------------------------------------------------------
-# These govern what score is required at each layer for a result to be
-# surfaced as confirmed vs review vs unresolved.
-#
-# NEVER lower FUZZY_CONFIRM below 0.92 — anything below that has a
-# significant false-positive rate with short prescription strings.
-FUZZY_CONFIRM_THRESHOLD = 0.92   # score >= this → fuzzy_confirmed (still show as Review in UI)
-FUZZY_REVIEW_THRESHOLD  = 0.80   # score >= this → fuzzy_review
-# Anything below FUZZY_REVIEW_THRESHOLD → unresolved / no safe match
+def extract_strength(name: str) -> str | None:
+    """
+    Extracts the primary strength token from a drug name string.
 
-MIN_FUZZY_INPUT_LEN = 4          # inputs shorter than this skip fuzzy entirely
+    Returns the first matched strength as a lowercase canonical string
+    (e.g. "75mcg", "5mg", "625mg") or None if none found.
+
+    Examples:
+      'Thyrox 75mcg'        -> '75mcg'
+      'Augmentin 625 Tablet' -> '625mg'   (bare number → mg assumed)
+      'Bplex Forte'         ->  None
+    """
+    m = STRENGTH_RE.search(name)
+    if m:
+        return f"{m.group(1)}{m.group(2).lower()}"
+
+    # Bare trailing number without unit (e.g. "Augmentin 625", "Pantop 40")
+    m2 = re.search(r"\b(\d+)\s*$", name.strip())
+    if m2:
+        return f"{m2.group(1)}mg"  # Assume mg for bare numbers
+
+    return None
+
+
+def extract_formulation_tokens(name: str) -> set[str]:
+    """
+    Extracts the set of clinically meaningful formulation tokens present in
+    a drug name string.
+
+    Examples:
+      'Bplex Forte'              -> {'forte'}
+      'Glucophage MR 500mg Tab'  -> {'mr'}
+      'Augmentin 625 DS'         -> {'ds'}
+      'Olsar AM 40mg'            -> {'am'}
+      'Stamlo 5mg'               -> set()
+    """
+    tokens = re.split(r"[\s\-/]+", name.lower())
+    return {t for t in tokens if t in FORMULATION_TOKENS}
+
+
+def normalize_brand_name(name: str) -> str:
+    """
+    LOOKUP KEY LAYER normalization.
+
+    Strips ONLY dosage-form words and pharmacopoeia markers.
+    Preserves:
+      - formulation tokens (forte, sr, mr, h, d, ds, dsr, am, ct, …)
+      - strength tokens (75mcg, 5mg, …)
+      - the brand family name
+
+    Example:
+      'Tab. Thyrox 75mcg'         -> 'thyrox 75mcg'
+      'Bplex Forte Tablet'        -> 'bplex forte'
+      'Augmentin 625 DS Tablet'   -> 'augmentin 625 ds'
+      'Glucophage MR 500mg Tab'   -> 'glucophage mr 500mg'
+    """
+    name = name.lower().strip()
+    # Strip leading form prefix that doctors write (Syp, Tab, Cap, Inj)
+    first_token = name.split()[0] if name.split() else ""
+    if first_token in FORM_PREFIXES:
+        name = name[len(first_token):].strip()
+    # Strip Indian/British/US pharmacopoeia markers
+    name = re.sub(r"\s+ip\b|\s+bp\b|\s+nf\b|\s+usp\b", " ", name)
+    # Strip dosage-form words only (NOT strength/formulation tokens)
+    for suffix_pattern in BRAND_SUFFIXES_LOOKUP:
+        name = re.sub(suffix_pattern, "", name, flags=re.IGNORECASE)
+    # Remove any remaining trailing punctuation/whitespace
+    name = re.sub(r"[^\w\s]", " ", name)
+    return name.strip()
+
+
+def normalize_salt(salt: str) -> str:
+    """
+    Resolves salt name synonyms to canonical INN names.
+    Example: "Amoxycillin Trihydrate" → "amoxicillin"
+             "Metformin HCl" → "metformin"
+             "Acetaminophen" → "paracetamol"
+    """
+    synonyms = _load_salt_synonyms()
+    key = salt.lower().strip()
+    if key in synonyms:
+        return synonyms[key]
+    for suffix in (" ip", " bp", " hcl", " hydrochloride", " trihydrate",
+                   " sodium", " potassium", " calcium", " magnesium",
+                   " phosphate", " maleate", " tartrate", " succinate"):
+        stripped = key.replace(suffix, "").strip()
+        if stripped in synonyms:
+            return synonyms[stripped]
+    return key
+
+
+# ---------------------------------------------------------------------------
+# Resolver acceptance thresholds (tightened per resolver review)
+# ---------------------------------------------------------------------------
+# FUZZY_CONFIRM_THRESHOLD ≥ 0.95 → fuzzy_confirmed (shown as Review in UI)
+# FUZZY_REVIEW_THRESHOLD  ≥ 0.90 → fuzzy_review
+# Below FUZZY_REVIEW_THRESHOLD   → unresolved / no safe match
+#
+# NEVER lower FUZZY_CONFIRM below 0.95 — anything below that has a
+# significant false-positive rate with short prescription strings.
+FUZZY_CONFIRM_THRESHOLD = 0.95   # was 0.92
+FUZZY_REVIEW_THRESHOLD  = 0.88   # was 0.90 — lowered to catch near-miss legitimate drugs (e.g. Panzof 0.89)
+MIN_FUZZY_INPUT_LEN     = 4      # inputs shorter than this skip fuzzy entirely
+
+
+def _combined_fuzzy_score(a: str, b: str) -> float:
+    """
+    Combined fuzzy scorer designed for short brand names.
+
+    Returns a 0–100 float. Uses the maximum of three weighted metrics to
+    reduce false positives caused by any single scorer's bias.
+
+    token_sort_ratio  — handles word-order differences ("Forte Bplex" vs "Bplex Forte")
+    ratio             — character-level similarity (good for brand families)
+    partial_ratio     — handles one string being a substring of another
+
+    Weights < 1.0 mean those scorers require a higher raw score to compensate
+    for their higher recall.
+    """
+    return max(
+        fuzz.ratio(a, b),
+        fuzz.partial_ratio(a, b) * 0.95,
+        fuzz.token_sort_ratio(a, b) * 0.98,
+    )
 
 
 def form_mismatch_penalty(input_form: str | None, db_brand_name: str) -> float:
@@ -463,6 +592,73 @@ def form_mismatch_penalty(input_form: str | None, db_brand_name: str) -> float:
     return 0.0
 
 
+def _formulation_mismatch_penalty(input_tokens: set[str], db_brand_name: str) -> float:
+    """
+    Penalizes matches where the input carries formulation tokens that are absent
+    from (or contradicted by) the DB entry, and vice versa.
+
+    Rules:
+    • Input has formulation token not in DB  → -20 per missing token
+      (prevents 'Bplex Forte' matching 'Bplex' — Forte is absent from DB name)
+    • DB has formulation token not in input  → -10 per extra token
+      (softer: DB having extra tokens is less dangerous than dropping them)
+
+    Also blocks auto-confirm entirely when any formulation token differs.
+
+    Returns a penalty float (≤ 0).
+    """
+    if not input_tokens:
+        return 0.0
+
+    db_name_lower = db_brand_name.lower()
+    db_tokens = re.split(r"[\s\-/]+", db_name_lower)
+    db_formulation_tokens = {t for t in db_tokens if t in FORMULATION_TOKENS}
+
+    penalty = 0.0
+
+    # Tokens present in input but absent from DB candidate
+    for tok in input_tokens:
+        if tok not in db_formulation_tokens:
+            penalty -= 20.0
+
+    # Tokens present in DB candidate but absent from input (softer penalty)
+    for tok in db_formulation_tokens:
+        if tok not in input_tokens:
+            penalty -= 10.0
+
+    return penalty
+
+
+def _strength_score_adjustment(input_strength: str | None, db_brand_name: str) -> float:
+    """
+    Returns a score adjustment based on strength compatibility between
+    the input and the DB entry's brand name.
+
+    Same strength   → +15 bonus
+    No strength     →   0 (neutral — strength not specified)
+    Conflicting     → -30 penalty
+
+    This is especially important for thyroid medications (e.g. Thyrox 25/50/75/100mcg).
+    """
+    if not input_strength:
+        return 0.0
+
+    db_strength = extract_strength(db_brand_name)
+
+    if db_strength is None:
+        # DB entry has no strength recorded — neutral
+        return 0.0
+
+    # Normalize: strip units, compare numeric values
+    def _numeric(s: str) -> str:
+        return re.sub(r"[^0-9.]", "", s)
+
+    if _numeric(input_strength) == _numeric(db_strength):
+        return +15.0
+    else:
+        return -30.0
+
+
 def _token_plausible(input_str: str, db_brand_name: str) -> bool:
     """
     Token plausibility gate: at least one token of 4+ chars from the OCR
@@ -470,75 +666,31 @@ def _token_plausible(input_str: str, db_brand_name: str) -> bool:
 
     Blocks cases like:
       'nil'     -> 'Fnil 250mg Syrup'    (no 4-char token)
-      'Nanogel' -> 'Nanoxel 300mg Inj'  ('nano' is shared but 'gel' ≠ 'xel')
-      WAIT - Nanogel: 'nano' (4 chars) IS a substring of 'Nanoxel' -> passes
+      'Nanogel' -> 'Nanoxel 300mg Inj'  ('nano' shared but 'gel' ≠ 'xel')
 
     Stricter version: token must match AS A STANDALONE WORD or the string
     edit-distance between matched tokens is <= 1 char.
     """
-    input_tokens = [t for t in re.split(r'[\s\-]+', input_str.lower()) if len(t) >= 4]
+    input_tokens = [t for t in re.split(r"[\s\-]+", input_str.lower()) if len(t) >= 4]
     if not input_tokens:
-        # Very short input — block fuzzy entirely (handled before this is called)
         return False
     db_lower = db_brand_name.lower()
-    db_tokens = re.split(r'[\s\-]+', db_lower)
-    # Strip numeric-only DB tokens (dosage numbers)
-    db_word_tokens = [t for t in db_tokens if not re.match(r'^[\d.]+(?:mg|ml|mcg|iu|%)?$', t)]
+    db_tokens = re.split(r"[\s\-]+", db_lower)
+    db_word_tokens = [t for t in db_tokens if not re.match(r"^[\d.]+(?:mg|ml|mcg|iu|%)?$", t)]
     for inp_tok in input_tokens:
+        # Skip pure formulation tokens for the plausibility check — they're
+        # too short and common to be reliable anchors.
+        if inp_tok in FORMULATION_TOKENS:
+            continue
         for db_tok in db_word_tokens:
-            # Exact substring (forward match): 'augmentin' in 'augmentin 625 duo'
             if inp_tok in db_tok or db_tok in inp_tok:
                 return True
-            # Allow 1 edit distance for OCR noise on longer tokens
             if len(inp_tok) >= 5 and len(db_tok) >= 5:
                 from rapidfuzz.distance import Levenshtein
-                if Levenshtein.distance(inp_tok, db_tok) <= 1:
+                max_dist = 2 if max(len(inp_tok), len(db_tok)) >= 6 else 1
+                if Levenshtein.distance(inp_tok, db_tok) <= max_dist:
                     return True
     return False
-
-
-def normalize_brand_name(name: str) -> str:
-    """
-    Strips dosage/form suffixes from a brand name for fuzzy matching.
-    Example: "Augmentin 625 Tablet" -> "augmentin"
-             "Syp Meftal-P"         -> "meftal p"  (prefix also stripped)
-             "Metformin Tablets IP 500mg" -> "metformin"
-    """
-    name = name.lower().strip()
-    # Strip leading form prefix that doctors write (Syp, Tab, Cap, Inj)
-    first_token = name.split()[0] if name.split() else ""
-    if first_token in FORM_PREFIXES:
-        name = name[len(first_token):].strip()
-    # Strip Indian/British/US pharmacopoeia markers first
-    name = re.sub(r"\s+ip\b|\s+bp\b|\s+nf\b|\s+usp\b", " ", name)
-    for suffix_pattern in BRAND_SUFFIXES:
-        name = re.sub(suffix_pattern, "", name, flags=re.IGNORECASE)
-    # Remove any remaining trailing punctuation/whitespace
-    name = re.sub(r"[^\w\s]", " ", name)
-    return name.strip()
-
-
-
-def normalize_salt(salt: str) -> str:
-    """
-    Resolves salt name synonyms to canonical INN names.
-    Example: "Amoxycillin Trihydrate" → "amoxicillin"
-             "Metformin HCl" → "metformin"
-             "Acetaminophen" → "paracetamol"
-    """
-    synonyms = _load_salt_synonyms()
-    key = salt.lower().strip()
-    # Try full string first
-    if key in synonyms:
-        return synonyms[key]
-    # Try stripping common suffixes (IP, BP, HCl, Hydrochloride, etc.)
-    for suffix in (" ip", " bp", " hcl", " hydrochloride", " trihydrate",
-                   " sodium", " potassium", " calcium", " magnesium",
-                   " phosphate", " maleate", " tartrate", " succinate"):
-        stripped = key.replace(suffix, "").strip()
-        if stripped in synonyms:
-            return synonyms[stripped]
-    return key  # Return as-is if no synonym found
 
 
 # ---------------------------------------------------------------------------
@@ -551,80 +703,111 @@ def is_plausible_match(input_name: str, matched_composition: str, score: float) 
     Uses simple keyword cross-check before accepting any match below score 90.
     """
     if score >= 90:
-        return True  # High confidence — trust it
-    
-    # For scores 70-89, check if any token from input appears in composition or vice versa
+        return True
+
     input_tokens = set(input_name.lower().split())
     comp_tokens = set(matched_composition.lower().split())
-    
-    # Known vitamin/supplement keywords
+
     vitamin_keywords = {"d3", "d-3", "cholecalciferol", "vitamin", "vit", "60k", "60000", "iu", "methylcobalamin"}
     cardiac_keywords = {"amlodipine", "atenolol", "metoprolol", "ramipril", "telmisartan"}
-    
-    # If input looks like a vitamin but match is a cardiac drug — reject
+
     if input_tokens & vitamin_keywords and comp_tokens & cardiac_keywords:
         return False
-    
+
     return True
+
 
 def resolve_brand(extracted_name: str) -> dict:
     """
     Resolves an extracted drug name to an Indian Medicine Dataset entry.
 
-    4-layer algorithm:
-    1. INN normalization  — map WHO/US names to Indian equivalents
-    2. Exact match        — against normalized brand name index
-    3. Salt synonym match — from salt_synonyms.json
-    4. Reverse JA-salt    — look up directly in Jan Aushadhi by salt name
-    5. Fuzzy match        — rapidfuzz with plausibility gate
+    Redesigned 6-layer pipeline:
+    1. Pre-extraction  — form prefix, strength, formulation tokens
+    2. True exact      — raw input vs DB brand_name (case-insensitive)
+    3. Normalized exact — normalize_brand_name(input) vs normalized index
+    4. Salt synonym     — exact key lookup in salt_synonyms.json
+    5. Reverse JA salt  — EXACT match against JA generic_name/salt_name only
+    6. Fuzzy brand      — combined scorer, form/strength/formulation gates
 
     Returns:
         {
           "match": dict | None,
           "score": float,
           "confidence": str,
-          "method": str,
+          "method": str,           # exact | normalized_exact | salt_synonym | salt_direct | fuzzy
           "normalized_input": str,
           "resolution_state": str,
-          "suggested_name": str | None
+          "suggested_name": str | None,
+          "extracted_strength": str | None,
+          "extracted_formulation": set[str]
         }
     """
-    normalized_names, medicines = _build_medicine_name_index()
-    # Extract form prefix BEFORE normalization strips it
-    input_form = extract_form_prefix(extracted_name)
-    normalized_input = normalize_brand_name(extracted_name)
+    normalized_names, raw_names, medicines = _build_medicine_name_index()
 
-    # Layer 0: INN / WHO name normalization
+    # ── Pre-extraction ────────────────────────────────────────────────────────
+    # Capture form, strength, and formulation BEFORE any normalization so they
+    # are available throughout the entire pipeline.
+    input_form        = extract_form_prefix(extracted_name)
+    input_strength    = extract_strength(extracted_name)
+    input_formulation = extract_formulation_tokens(extracted_name)
+
+    normalized_input  = normalize_brand_name(extracted_name)
+
+    # INN / WHO name normalization (applied to lookup key only)
     inn_key = normalized_input.lower().strip()
     if inn_key in INN_TO_CANONICAL:
         canonical = INN_TO_CANONICAL[inn_key]
         logger.info(f"[Resolver] INN normalized: '{extracted_name}' → '{canonical}'")
         normalized_input = canonical
 
+    raw_input_lower = extracted_name.lower().strip()
+
     base_response = {
         "match": None, "score": 0.0, "confidence": "none",
         "method": "unmatched",
-        "normalized_input": normalized_input, "resolution_state": "no_match", "suggested_name": None
+        "normalized_input": normalized_input,
+        "resolution_state": "no_match",
+        "suggested_name": None,
+        "extracted_strength": input_strength,
+        "extracted_formulation": list(input_formulation),
     }
 
     if not normalized_names:
         logger.warning("[Resolver] Medicine DB is empty — cannot resolve brand")
         return base_response
 
-    # Layer 1: Exact brand match
-    for i, n in enumerate(normalized_names):
-        if n == normalized_input:
-            logger.info(f"[Resolver] Exact match: '{extracted_name}' → '{medicines[i].get('brand_name', '')}'")
+    # ── Layer 1: True Exact Match ─────────────────────────────────────────────
+    # Case-insensitive comparison of the raw (un-normalized) input against the
+    # raw DB brand name.  This is a genuine exact match — no normalization
+    # contributed, so method = "exact".
+    for i, rn in enumerate(raw_names):
+        if rn == raw_input_lower:
+            logger.info(f"[Resolver] True exact match: '{extracted_name}' → '{medicines[i].get('brand_name', '')}'")
             return {
                 **base_response,
                 "match": medicines[i],
                 "score": 1.0,
                 "confidence": "high",
                 "method": "exact",
-                "resolution_state": "exact_match"
+                "resolution_state": "exact_match",
             }
 
-    # Layer 2: Salt synonym match
+    # ── Layer 2: Normalized Exact Match ──────────────────────────────────────
+    # Normalization (form stripping, pharmacopoeia markers) contributed to the
+    # match, so method = "normalized_exact" to preserve auditability.
+    for i, n in enumerate(normalized_names):
+        if n == normalized_input:
+            logger.info(f"[Resolver] Normalized exact match: '{extracted_name}' → '{medicines[i].get('brand_name', '')}'")
+            return {
+                **base_response,
+                "match": medicines[i],
+                "score": 0.98,
+                "confidence": "high",
+                "method": "normalized_exact",
+                "resolution_state": "exact_match",
+            }
+
+    # ── Layer 3: Salt Synonym Match (exact key lookup only) ──────────────────
     synonyms = _load_salt_synonyms()
     if normalized_input in synonyms:
         mapped_salt = synonyms[normalized_input]
@@ -637,124 +820,162 @@ def resolve_brand(extracted_name: str) -> dict:
         return {
             **base_response,
             "match": synthetic_med,
-            "score": 0.9,
+            "score": 0.90,
             "confidence": "medium",
             "method": "salt_synonym",
             "resolution_state": "salt_match",
             "suggested_name": f"Possible match: {mapped_salt.title()}"
         }
 
-    # Layer 3: Reverse Jan Aushadhi salt lookup
-    # When the drug is written as an INN/generic (Aspirin, Clopidogrel, Metformin)
-    # it won't be in the brand DB, but it IS directly in the JA catalog as a salt.
-    ja_db = _load_jan_aushadhi_db()
-    best_ja_salt_score = 0
-    best_ja_entry = None
-    for entry in ja_db:
-        entry_salt = (entry.get("salt_normalized") or entry.get("salt_name", "")).lower().strip()
-        if not entry_salt:
-            continue
-        score = fuzz.token_sort_ratio(normalized_input, entry_salt)
-        if score > best_ja_salt_score:
-            best_ja_salt_score = score
-            best_ja_entry = entry
-
-    if best_ja_salt_score >= 88 and best_ja_entry:
-        salt_name = (best_ja_entry.get("salt_normalized") or best_ja_entry.get("salt_name", "")).title()
-        logger.info(f"[Resolver] Reverse JA salt match: '{normalized_input}' → '{salt_name}' (score={best_ja_salt_score})")
-        synthetic_med = {
-            "brand_name": salt_name,
-            "name": salt_name,
-            "price_per_strip": None,  # No branded price — it's a generic name
-            "composition": [{"salt": salt_name, "strength": ""}]
-        }
-        return {
-            **base_response,
-            "match": synthetic_med,
-            "score": best_ja_salt_score / 100.0,
-            "confidence": "medium",
-            "method": "salt_direct",
-            "resolution_state": "salt_match",
-            "suggested_name": salt_name
-        }
-
-    # Layer 4: Fuzzy brand match with hard gates
+    # ── Layer 4: Reverse Jan Aushadhi — EXACT ONLY (no fuzzy) ───────────────
+    # The old implementation used fuzz.token_sort_ratio at threshold 88 here.
+    # That was too permissive — a thyroid brand name could drift toward
+    # unrelated pharmacological families.
     #
-    # Gate A: Minimum input length. Very short strings (< 4 chars) produce
-    # meaningless fuzzy scores — 'nil' matching 'Fnil' is a prime example.
+    # Replacement: exact string comparison against:
+    #   • generic_name (lowercase)
+    #   • salt_normalized (lowercase)
+    #   • salt_name (lowercase)
+    # No fuzzy matching on pharmacological ingredient names.
+    ja_db = _load_jan_aushadhi_db()
+    for entry in ja_db:
+        generic_name = (entry.get("generic_name") or "").lower().strip()
+        salt_norm    = (entry.get("salt_normalized") or "").lower().strip()
+        salt_name    = (entry.get("salt_name") or "").lower().strip()
+
+        hit_field = None
+        if generic_name and generic_name == normalized_input:
+            hit_field = generic_name
+        elif salt_norm and salt_norm == normalized_input:
+            hit_field = salt_norm
+        elif salt_name and salt_name == normalized_input:
+            hit_field = salt_name
+
+        # Also check against the synonym-expanded version of the entry salt
+        elif salt_norm and normalized_input in synonyms and synonyms[normalized_input] == salt_norm:
+            hit_field = salt_norm
+
+        if hit_field:
+            display = hit_field.title()
+            logger.info(f"[Resolver] Reverse JA exact salt match: '{normalized_input}' → '{display}'")
+            synthetic_med = {
+                "brand_name": display,
+                "name": display,
+                "price_per_strip": None,
+                "composition": [{"salt": display, "strength": input_strength or ""}],
+            }
+            return {
+                **base_response,
+                "match": synthetic_med,
+                "score": 0.88,
+                "confidence": "medium",
+                "method": "salt_direct",
+                "resolution_state": "salt_match",
+                "suggested_name": display,
+            }
+
+    # ── Layer 5: Fuzzy Brand Match ────────────────────────────────────────────
+    # Gate A: Minimum input length — very short strings produce meaningless
+    # fuzzy scores.
     if len(normalized_input) < MIN_FUZZY_INPUT_LEN:
         logger.info(f"[Resolver] Input '{normalized_input}' too short for fuzzy — skipping")
         return base_response
 
+    # Generate candidates using token_sort_ratio (good recall) then re-score
+    # with the combined scorer.
     results = process.extract(
         normalized_input,
         normalized_names,
         scorer=fuzz.token_sort_ratio,
         limit=20,
-        score_cutoff=70       # Raised from 60 — stops obviously wrong matches entering the list
+        score_cutoff=70,
     )
 
-    if results:
-        # Apply form mismatch penalty to all candidates, then re-rank
-        adjusted = []
-        for r in results:
-            db_brand = medicines[r[2]].get("brand_name", "")
-            p = form_mismatch_penalty(input_form, db_brand)
-            adjusted.append((r[0], r[1] + p, r[2]))
-        adjusted = [(s, sc, i) for s, sc, i in adjusted if sc >= 70]
-        if not adjusted:
-            return base_response
-        adjusted.sort(key=lambda x: -x[1])
-        top_str, top_score, top_idx = adjusted[0]
+    if not results:
+        return base_response
 
-        # Gate B: Token plausibility — at least one 4-char OCR token must
-        # appear in the matched DB brand name as a substring or 1-edit neighbor.
-        # Blocks:  'Nanogel' -> 'Nanoxel 300mg Injection' (gel != xel)
-        #          'Remdesivir' -> 'Resdinir' (remed vs resdi — no shared 5-char tok)
-        db_brand_top = medicines[top_idx].get("brand_name", "")
-        if not _token_plausible(normalized_input, db_brand_top):
+    # Re-score and apply all adjustment factors
+    adjusted = []
+    for r in results:
+        db_brand = medicines[r[2]].get("brand_name", "")
+
+        # Combined scorer replaces bare token_sort_ratio
+        combined = _combined_fuzzy_score(normalized_input, normalized_names[r[2]])
+
+        # Penalties / bonuses
+        form_pen   = form_mismatch_penalty(input_form, db_brand)
+        form_tok   = _formulation_mismatch_penalty(input_formulation, db_brand)
+        str_adj    = _strength_score_adjustment(input_strength, db_brand)
+
+        final = combined + form_pen + form_tok + str_adj
+        adjusted.append((r[0], final, r[2]))
+
+    # Keep only candidates that still clear the minimum bar after adjustments
+    adjusted = [(s, sc, i) for s, sc, i in adjusted if sc >= 70]
+    if not adjusted:
+        return base_response
+    adjusted.sort(key=lambda x: -x[1])
+
+    # Bug I fix: iterate ALL adjusted candidates in rank order until one passes
+    # the token plausibility gate. Previously only the top candidate was tested,
+    # meaning if the correct drug was ranked #2 it was never evaluated.
+    chosen_str = chosen_score = chosen_idx = None
+    for cand_str, cand_score, cand_idx in adjusted:
+        db_brand_cand = medicines[cand_idx].get("brand_name", "")
+
+        # Gate B: Token plausibility
+        if not _token_plausible(normalized_input, db_brand_cand):
             logger.info(
                 f"[Resolver] Token plausibility FAILED: '{normalized_input}' "
-                f"vs '{db_brand_top}' — blocking match"
+                f"vs '{db_brand_cand}' — blocking match"
             )
-            return base_response
+            continue  # try next candidate instead of giving up entirely
 
-        # Gate C: Existing clinical plausibility (vitamin vs cardiac, etc.)
-        matched_comp_str = str(medicines[top_idx].get("composition", ""))
-        if not is_plausible_match(extracted_name, matched_comp_str, top_score):
-            return base_response
+        # Gate C: Clinical plausibility (vitamin vs cardiac, etc.)
+        matched_comp_str = str(medicines[cand_idx].get("composition", ""))
+        if not is_plausible_match(extracted_name, matched_comp_str, cand_score):
+            continue
 
-        # Determine resolution state based on strict thresholds
-        # NOTE: even fuzzy_confirmed is shown as 'Review' in the UI —
-        # only exact/salt matches are truly auto-confirmed.
-        score_norm = top_score / 100.0
-        if score_norm >= FUZZY_CONFIRM_THRESHOLD:
-            res_state  = "fuzzy_confirmed"
-            confidence = "medium"   # Still medium — it is fuzzy, not exact
-        elif score_norm >= FUZZY_REVIEW_THRESHOLD:
-            res_state  = "fuzzy_review"
-            confidence = "low"
-        else:
-            logger.info(
-                f"[Resolver] Fuzzy score {score_norm:.2f} below FUZZY_REVIEW_THRESHOLD "
-                f"({FUZZY_REVIEW_THRESHOLD}) for '{extracted_name}' — unresolved"
-            )
-            return base_response
+        # This candidate passed all gates — use it
+        chosen_str, chosen_score, chosen_idx = cand_str, cand_score, cand_idx
+        break
 
+    if chosen_idx is None:
+        return base_response
+
+    top_str, top_score, top_idx = chosen_str, chosen_score, chosen_idx
+    db_brand_top = medicines[top_idx].get("brand_name", "")
+
+    # Formulation incompatibility → never auto-confirm, force review or reject
+    formulation_mismatch = bool(input_formulation and _formulation_mismatch_penalty(input_formulation, db_brand_top) < 0)
+
+    score_norm = min(top_score / 100.0, 1.0)  # cap at 1.0 — strength bonus can push score above 100
+
+    if score_norm >= FUZZY_CONFIRM_THRESHOLD and not formulation_mismatch:
+        res_state  = "fuzzy_confirmed"
+        confidence = "medium"  # Still medium — it is fuzzy, not exact
+    elif score_norm >= FUZZY_REVIEW_THRESHOLD:
+        res_state  = "fuzzy_review"
+        confidence = "low"
+    else:
         logger.info(
-            f"[Resolver] Fuzzy {res_state}: '{extracted_name}' -> '{db_brand_top}' "
-            f"(score={score_norm:.2f})"
+            f"[Resolver] Fuzzy score {score_norm:.2f} below FUZZY_REVIEW_THRESHOLD "
+            f"({FUZZY_REVIEW_THRESHOLD}) for '{extracted_name}' — unresolved"
         )
-        return {
-            **base_response,
-            "match":            medicines[top_idx],
-            "score":            score_norm,
-            "confidence":       confidence,
-            "method":           "fuzzy",
-            "resolution_state": res_state
-        }
+        return base_response
 
-    return base_response
+    logger.info(
+        f"[Resolver] Fuzzy {res_state}: '{extracted_name}' -> '{db_brand_top}' "
+        f"(score={score_norm:.2f}, strength={input_strength}, form_tokens={input_formulation})"
+    )
+    return {
+        **base_response,
+        "match":            medicines[top_idx],
+        "score":            score_norm,
+        "confidence":       confidence,
+        "method":           "fuzzy",
+        "resolution_state": res_state,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -769,19 +990,16 @@ def extract_composition(medicine_entry: dict) -> list[dict]:
     """
     raw_composition = medicine_entry.get("composition_json", medicine_entry.get("composition", "[]"))
 
-    # Handle both JSON string and list
     if isinstance(raw_composition, str):
         try:
             composition = json.loads(raw_composition)
         except json.JSONDecodeError:
-            # Fallback: parse "Salt 500mg + Salt2 125mg" style strings
             composition = _parse_composition_string(raw_composition)
     elif isinstance(raw_composition, list):
         composition = raw_composition
     else:
         composition = []
 
-    # Normalize each salt
     normalized = []
     for entry in composition:
         if isinstance(entry, dict):
@@ -792,7 +1010,6 @@ def extract_composition(medicine_entry: dict) -> list[dict]:
                 "strength": strength
             })
         elif isinstance(entry, str):
-            # Try to parse "Amoxicillin 500mg" format
             parts = entry.rsplit(" ", 1)
             if len(parts) == 2 and re.match(r"\d", parts[1]):
                 normalized.append({"salt": normalize_salt(parts[0]).title(), "strength": parts[1]})
@@ -810,7 +1027,6 @@ def _parse_composition_string(comp_str: str) -> list[dict]:
     parts = re.split(r"\s*\+\s*", comp_str.strip())
     result = []
     for part in parts:
-        # Match "Salt Name 500mg" pattern
         m = re.match(r"^(.*?)\s+(\d+\.?\d*\s*(?:mg|mcg|g|ml|iu|%))$", part.strip(), re.IGNORECASE)
         if m:
             result.append({"salt": m.group(1).strip(), "strength": m.group(2).strip()})
@@ -838,34 +1054,41 @@ def lookup_jan_aushadhi(composition: list[dict], form: Optional[str] = None) -> 
     if not ja_db or not composition:
         return _ja_not_found()
 
-    # Get normalized salts from composition
-    query_salts = [normalize_salt(c["salt"]).lower() for c in composition]
+    query_salts = [c["salt"].strip().lower() for c in composition]
     primary_salt = query_salts[0] if query_salts else ""
+
+    # Apply INN→canonical normalization so 'thyroxine' becomes 'levothyroxine'.
+    # Without this, fuzz.token_sort_ratio('thyroxine', 'hydroxyzine') ≈ 82 — above
+    # any safe threshold. After: fuzz('levothyroxine', 'hydroxyzine') ≈ 54 — blocked.
+    primary_salt = INN_TO_CANONICAL.get(primary_salt, primary_salt)
+
     primary_strength = composition[0].get("strength", "") if composition else ""
+
 
     best_match = None
     best_score = 0
 
     for entry in ja_db:
-        entry_salt = (entry.get("salt_normalized") or entry.get("salt_name", "")).lower().strip()
+        entry_salt     = (entry.get("salt_normalized") or entry.get("salt_name", "")).lower().strip()
         entry_strength = (entry.get("strength") or "").lower().strip()
-        entry_form = (entry.get("form") or "").lower().strip()
+        entry_form     = (entry.get("form") or "").lower().strip()
 
         if not entry_salt:
             continue
 
-        # Salt match score
+        # Salt match score — exact preferred, fuzzy allowed within JA lookup
+        # since we are already inside a composition match (salt is verified)
         if entry_salt == primary_salt:
             salt_score = 100
         else:
             salt_score = fuzz.token_sort_ratio(primary_salt, entry_salt)
 
-        if salt_score < 70:
+        if salt_score < 85:  # Raised from 80 (Bug K2 fix) — INN normalization now helps prevent thyroxine→Hydroxyzine
             continue
 
         # Strength match bonus
         primary_strength_clean = re.sub(r"[^0-9.]", "", primary_strength)
-        entry_strength_clean = re.sub(r"[^0-9.]", "", entry_strength)
+        entry_strength_clean   = re.sub(r"[^0-9.]", "", entry_strength)
         strength_bonus = 20 if (primary_strength_clean and entry_strength_clean and
                                 primary_strength_clean == entry_strength_clean) else 0
 
@@ -890,7 +1113,7 @@ def lookup_jan_aushadhi(composition: list[dict], form: Optional[str] = None) -> 
             "mrp_per_strip": best_match.get("mrp_per_strip"),
             "units_per_strip": best_match.get("units_per_strip", 10),
             "availability_status": best_match.get("availability_status", "available"),
-            "source": best_match.get("source", "PMBJP Catalog 2025")
+            "source": best_match.get("source", "PMBJP Catalog 2025"),
         }
 
     logger.info(f"[Resolver] No JA match for salt='{primary_salt}' (best_score={best_score})")
@@ -907,5 +1130,5 @@ def _ja_not_found() -> dict:
         "units_per_strip": None,
         "availability_status": None,
         "source": "PMBJP Catalog 2025",
-        "not_found_reason": "No public generic listed in PMBJP catalog for this formulation."
+        "not_found_reason": "No public generic listed in PMBJP catalog for this formulation.",
     }

@@ -15,6 +15,7 @@ import json
 import logging
 import re
 from openai import AsyncOpenAI
+from lib.groq_client import enrich_medicine  # normalize fields same as Groq path
 
 logger = logging.getLogger("prescriptiq.qwen_client")
 
@@ -94,7 +95,7 @@ async def call_ocr_qwen(image_base64: str, prescription_type: str = "unknown") -
             {
                 "type": "image_url",
                 "image_url": {
-                    "url": f"data:image/jpeg;base64,{image_base64}",
+                    "url": f"data:image/png;base64,{image_base64}",  # PNG after preprocessing
                     "detail": "high"
                 }
             },
@@ -114,7 +115,7 @@ async def call_ocr_qwen(image_base64: str, prescription_type: str = "unknown") -
                 {"role": "system", "content": QWEN_OCR_SYSTEM_PROMPT},
                 {"role": "user", "content": user_content}
             ],
-            temperature=0.1,
+            temperature=0.0,  # No creativity — hallucination prevention
             max_tokens=2048,
         )
 
@@ -126,6 +127,11 @@ async def call_ocr_qwen(image_base64: str, prescription_type: str = "unknown") -
 
         data = json.loads(raw)
         data["_model_used"] = QWEN_MODEL
+
+        # Normalize medicines — same enrichment as Groq path (Bug E fix)
+        medicines = data.get("medicines", [])
+        data["medicines"] = [enrich_medicine(m) for m in medicines]
+
         logger.info(
             f"[QwenClient] OK — {len(data.get('medicines', []))} medicines extracted"
         )

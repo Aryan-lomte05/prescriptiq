@@ -217,12 +217,13 @@ def resolve_medicines(request: ResolveRequest):
                 raw_comp = extract_composition(matched_entry)
                 composition = [CompositionEntry(salt=c["salt"], strength=c["strength"]) for c in raw_comp]
 
-            # If composition is still empty but we have a valid matched entry, try parsing the matched entry's name
+            # If composition is still empty, fallback to the medicine name
             if not composition:
+                safe_name = matched_entry.get("name", match_name) if matched_entry else match_name
                 if med.strength:
-                    composition = [CompositionEntry(salt=matched_entry.get("name", match_name), strength=med.strength)]
+                    composition = [CompositionEntry(salt=safe_name, strength=med.strength)]
                 else:
-                    composition = [CompositionEntry(salt=matched_entry.get("name", match_name), strength="")]
+                    composition = [CompositionEntry(salt=safe_name, strength="")]
         else:
             # Check if this match_name is actually a known generic salt/medicine!
             # We can normalize the name and see if it's a known salt synonym

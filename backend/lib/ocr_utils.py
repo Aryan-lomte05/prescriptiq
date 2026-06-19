@@ -265,11 +265,14 @@ def preprocess_image_base64(image_b64: str) -> str:
         if binary.shape[1] < MIN_WIDTH_PX:
             binary = _upscale_if_small(binary)
 
-        # Re-encode to JPEG at high quality
+        # Re-encode as PNG (not JPEG) — binary images must not be JPEG-compressed
+        # JPEG on a B&W binary image reintroduces DCT compression artifacts that
+        # hurt letter-boundary clarity for the vision model (Bug C fix)
         pil_out = Image.fromarray(binary)
         buffer = BytesIO()
-        pil_out.save(buffer, format="JPEG", quality=97)
+        pil_out.save(buffer, format="PNG")
 
+        # Encode to base64 — note: we update the MIME hint in the caller (groq_client) if needed
         result_b64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
 
         logger.info(

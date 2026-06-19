@@ -187,6 +187,12 @@ const translations = {
     "card.shareText": "Check out my prescription transparency card!",
     "card.downloadError": "Failed to download PDF: ",
     "card.shareError": "Failed to share image: ",
+    "card.dualVerified": "Dual-verified",
+    "card.bridged": "Bridged",
+    "card.groqOnly": "Groq only",
+    "card.qwenOnly": "Qwen only",
+    "card.conflict": "Conflict",
+    "card.unresolved": "Unresolved",
 
     // UI
     "ui.allergyBannerMain": "Contains {composition} which overlaps with your declared profile for {sensitivity}.",
@@ -430,6 +436,12 @@ const translations = {
     "card.shareText": "मेरा प्रिस्क्रिप्शन पारदर्शिता कार्ड देखें!",
     "card.downloadError": "पीडीएफ डाउनलोड करने में विफल: ",
     "card.shareError": "छवि साझा करने में विफल: ",
+    "card.dualVerified": "Dual-verified",
+    "card.bridged": "Bridged",
+    "card.groqOnly": "Groq only",
+    "card.qwenOnly": "Qwen only",
+    "card.conflict": "Conflict",
+    "card.unresolved": "Unresolved",
 
     // UI
     "ui.allergyBannerMain": "इसमें {composition} शामिल है जो आपके {sensitivity} के घोषित प्रोफ़ाइल से मेल खाता है।",
@@ -673,6 +685,12 @@ const translations = {
     "card.shareText": "माझे प्रिस्क्रिप्शन पारदर्शकता कार्ड पहा!",
     "card.downloadError": "पीडीएफ डाउनलोड करण्यात अयशस्वी: ",
     "card.shareError": "प्रतिमा शेअर करण्यात अयशस्वी: ",
+    "card.dualVerified": "Dual-verified",
+    "card.bridged": "Bridged",
+    "card.groqOnly": "Groq only",
+    "card.qwenOnly": "Qwen only",
+    "card.conflict": "Conflict",
+    "card.unresolved": "Unresolved",
 
     // UI
     "ui.allergyBannerMain": "यामध्ये {composition} आहे जे तुमच्या {sensitivity} च्या घोषित प्रोफाइलशी जुळते.",

@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ChevronLeft, Share2, Download, MapPin, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronLeft, Share2, Download, MapPin, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, XCircle, Flag } from 'lucide-react';
 import gsap from 'gsap';
 import { api } from '../lib/api';
 import { db } from '../lib/db';
 import { useAppState } from '../hooks/useAppState';
 import { SourceTag } from '../components/ui/SourceTag';
 import { AllergyBanner } from '../components/ui/AllergyBanner';
+import { Badge } from '../components/ui/Badge';
 import { useTranslation } from '../lib/i18n';
 import './TransparencyCard.css';
 
@@ -114,23 +115,31 @@ export const TransparencyCard = () => {
   let genericTotal = 0;
 
   const mapBackendResultToMed = (r, i) => {
-    let savings = 0;
-    if (r.cost_projection?.projection_available && r.cost_projection?.course?.generic_savings) {
-      savings = r.cost_projection.course.generic_savings;
-    } else if (r.cost_projection?.course?.saving) {
-      savings = r.cost_projection.course.saving;
-    } else if (r.cost_projection?.course?.branded && r.cost_projection?.course?.generic) {
-      savings = r.cost_projection.course.branded - r.cost_projection.course.generic;
-    }
-    
-    // Fallback totals calculation
     const duration = r.duration_days || 5;
-    const brandedPricePerStrip = r.branded_price_per_strip || r.nppa?.ceiling_price_per_strip || 120;
-    const genericPricePerStrip = r.jan_aushadhi?.mrp_per_strip || 40;
     
-    brandedTotal += Math.floor(brandedPricePerStrip * (duration / 5));
-    genericTotal += Math.floor(genericPricePerStrip * (duration / 5));
-    totalSavings += savings || Math.max(0, brandedTotal - genericTotal);
+    let mBranded = 0;
+    let mGeneric = 0;
+    let mSavings = 0;
+
+    if (r.cost_projection?.projection_available && r.cost_projection.course) {
+      mBranded = r.cost_projection.course.branded;
+      mGeneric = r.cost_projection.course.generic;
+      mSavings = r.cost_projection.course.saving || Math.max(0, mBranded - mGeneric);
+    } else {
+      // Fallback per-medicine cost calculation
+      const brandedPricePerStrip = r.branded_price_per_strip || r.nppa?.ceiling_price_per_strip || 120;
+      const genericPricePerStrip = r.jan_aushadhi?.mrp_per_strip || 40;
+      
+      mBranded = Math.floor(brandedPricePerStrip * (duration / 5));
+      mGeneric = Math.floor(genericPricePerStrip * (duration / 5));
+      mSavings = Math.max(0, mBranded - mGeneric);
+    }
+
+    brandedTotal += mBranded;
+    genericTotal += mGeneric;
+    totalSavings += mSavings;
+    
+    const consensusData = location.state?.ocrConsensusMap?.[r.input_name];
     
     return {
       id: i,
@@ -150,11 +159,12 @@ export const TransparencyCard = () => {
       compositionName: r.composition && r.composition.length > 0 ? r.composition[0].salt : (r.allergy_alerts?.[0]?.composition || "Amoxicillin"),
       declaredSensitivity: r.allergy_alerts?.[0]?.declared_sensitivity || "Penicillin sensitivity",
       isMatched: r.brand_match_found,
-      savings: savings || Math.max(0, brandedTotal - genericTotal),
-      // Dual-OCR consensus state (set when /api/ocr/dual was used)
-      consensusState: r.resolution_state || null,
-      rawGroq: r.raw_groq || null,
-      rawQwen: r.raw_qwen || null,
+      savings: mSavings,
+      // Dual-OCR consensus state (passed from CorrectionScreen via ocrConsensusMap)
+      consensusState: consensusData?.resolution_state || null,
+      rawGroq: consensusData?.raw_groq || null,
+      rawQwen: consensusData?.raw_qwen || null,
+      disagreementNote: consensusData?.disagreement_note || null,
     };
   };
 
@@ -393,29 +403,29 @@ export const TransparencyCard = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                       <h3 className="med-name">{med.inputName}</h3>
                       {med.consensusState && (
-                        <span style={{
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
-                          padding: '2px 6px',
-                          borderRadius: 99,
-                          letterSpacing: '0.03em',
-                          ...(med.consensusState.startsWith('consensus')
-                            ? { background: 'var(--color-primary-light, #d1fae5)', color: 'var(--color-primary, #059669)' }
-                            : med.consensusState === 'unresolved'
-                            ? { background: '#fef2f2', color: '#dc2626' }
-                            : { background: '#fffbeb', color: '#b45309' }
-                          )
-                        }}>
-                          {med.consensusState === 'consensus_verified' && '✦ Dual-verified'}
-                          {med.consensusState === 'consensus_bridged' && '✦ Bridged'}
-                          {med.consensusState === 'model_a_only' && '⚑ Groq only'}
-                          {med.consensusState === 'model_b_only' && '⚑ Qwen only'}
-                          {med.consensusState === 'disagreement' && '⚠ Conflict'}
-                          {med.consensusState === 'unresolved' && '✕ Unresolved'}
-                        </span>
+                        <Badge 
+                          variant={
+                            med.consensusState.startsWith('consensus') ? 'primary'
+                            : med.consensusState === 'unresolved' ? 'alert'
+                            : 'amber'
+                          }
+                          style={{ padding: '2px 8px', fontSize: '0.7rem', fontWeight: 600, gap: '4px' }}
+                        >
+                          {med.consensusState === 'consensus_verified' && <><CheckCircle2 size={12} /> {t('card.dualVerified', 'Dual-verified')}</>}
+                          {med.consensusState === 'consensus_bridged' && <><CheckCircle2 size={12} /> {t('card.bridged', 'Bridged')}</>}
+                          {med.consensusState === 'model_a_only' && <><Flag size={12} /> {t('card.groqOnly', 'Groq only')}</>}
+                          {med.consensusState === 'model_b_only' && <><Flag size={12} /> {t('card.qwenOnly', 'Qwen only')}</>}
+                          {med.consensusState === 'disagreement' && <><AlertTriangle size={12} /> {t('card.conflict', 'Conflict')}</>}
+                          {med.consensusState === 'unresolved' && <><XCircle size={12} /> {t('card.unresolved', 'Unresolved')}</>}
+                        </Badge>
                       )}
                     </div>
                     <p className="med-comp">{med.composition}</p>
+                    {med.consensusState === 'disagreement' && med.disagreementNote && (
+                      <p style={{ fontSize: '0.75rem', color: 'var(--color-alert)', marginTop: 4, fontWeight: 500 }}>
+                        {med.disagreementNote}
+                      </p>
+                    )}
                   </div>
                   <button className="expand-btn">
                     {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
