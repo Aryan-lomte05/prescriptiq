@@ -1,0 +1,48 @@
+.alert-banner {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  align-items: flex-start;
+}
+
+.alert-amber {
+  background-color: var(--color-amber-light);
+  color: var(--color-amber);
+}
+
+.alert-amber .alert-icon {
+  color: var(--color-amber);
+}
+
+.alert-alert {
+  background-color: var(--color-alert-light);
+  color: var(--color-alert);
+}
+
+.alert-alert .alert-icon {
+  color: var(--color-alert);
+}
+
+.alert-info {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.alert-info .alert-icon {
+  color: var(--color-primary);
+}
+
+.alert-title {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: inherit;
+}
+
+.alert-body {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--color-text-main);
+}
