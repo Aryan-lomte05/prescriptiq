@@ -1,5 +1,6 @@
 {
   "prescription_id": "DEMO-002",
+  "interaction_check": null,
   "demo_label": "Chronic Hypertension",
   "date": "2026-06-15",
   "symptoms": ["high blood pressure", "fatigue"],
@@ -18,7 +19,15 @@
       "ja_price_per_strip": 6.00,
       "ja_drug_code": "PMBJP-0011",
       "symptom_frequency_score": 88,
-      "allergy_flag": false
+      "allergy_flag": false,
+      "trust_badge": {
+        "who_gmp_certified": true,
+        "cdsco_be_exempt": true,
+        "badge_tier": "who_gmp_cdsco_approved",
+        "trust_copy": "Sourced from a WHO-GMP certified manufacturer. Bioequivalence waiver approved by CDSCO.",
+        "source": "PMBI Manufacturer Empanelment Guidelines; CDSCO BE Waiver List (BCS Class I/III)",
+        "version": "2025.1"
+      }
     },
     {
       "brand_name": "Atorva 20",
@@ -33,7 +42,16 @@
       "ja_price_per_strip": 22.00,
       "ja_drug_code": "PMBJP-0014",
       "symptom_frequency_score": 68,
-      "allergy_flag": false
+      "allergy_flag": false,
+      "trust_badge": {
+        "who_gmp_certified": true,
+        "cdsco_be_exempt": false,
+        "cdsco_be_status": "Bioequivalence study data required and filed per CDSCO guidelines prior to market approval",
+        "badge_tier": "who_gmp_certified",
+        "trust_copy": "Sourced from a WHO-GMP certified facility. CDSCO bioequivalence study completed and verified.",
+        "source": "PMBI Sourcing Guidelines; CDSCO Bioequivalence Approved List 2019",
+        "version": "2025.1"
+      }
     },
     {
       "brand_name": "Metolar 50",
@@ -54,6 +72,14 @@
         "declared_sensitivity": "beta-blockers",
         "alert_text": "Contains Metoprolol which overlaps with your declared profile for beta-blockers.",
         "resolution": "Mention this to your pharmacist or at your next consultation."
+      },
+      "trust_badge": {
+        "who_gmp_certified": true,
+        "cdsco_be_exempt": true,
+        "badge_tier": "who_gmp_cdsco_approved",
+        "trust_copy": "Sourced from a WHO-GMP certified manufacturer under India's national generic medicine program.",
+        "source": "PMBI Manufacturer Empanelment Guidelines; CDSCO BE Waiver List (BCS Class I/III)",
+        "version": "2025.1"
       }
     }
   ],

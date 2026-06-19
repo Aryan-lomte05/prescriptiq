@@ -34,7 +34,8 @@ from schemas import (
     ResolveRequest, ResolveResponse, ResolvedMedicine,
     BrandMatch, CompositionEntry, NPPAResult, JanAushadhiResult,
     KendraResult, CostProjection, CostProjectionPeriod,
-    SymptomFrequency, AllergyAlert, ScheduleResult, DataSource
+    SymptomFrequency, AllergyAlert, ScheduleResult, DataSource,
+    TrustBadge, MarketContext, InteractionCheckResult, DrugInteraction
 )
 from lib.resolver import (
     resolve_brand, extract_composition, lookup_jan_aushadhi, normalize_salt,
@@ -45,6 +46,9 @@ from lib.symptoms import get_symptom_drug_frequency
 from lib.profile_checker import check_allergy_overlap
 from lib.kendra_lookup import find_nearest_kendras
 from lib.match_validator import validate_match, exact_match_audit, unmatched_audit, FUZZY_ACCEPT_THRESHOLD
+from lib.badge_lookup import get_badges_for_salts
+from lib.market_outlier import get_market_context
+from lib.rxnorm_client import check_interactions
 
 logger = logging.getLogger("prescriptiq.resolve")
 router = APIRouter(prefix="/resolve", tags=["resolve"])
@@ -144,7 +148,7 @@ def _parse_frequency_to_schedule(frequency: str | None, duration_str: str | None
 # ---------------------------------------------------------------------------
 
 @router.post("", response_model=ResolveResponse)
-def resolve_medicines(request: ResolveRequest):
+async def resolve_medicines(request: ResolveRequest):
     """
     POST /api/resolve
 
@@ -157,7 +161,8 @@ def resolve_medicines(request: ResolveRequest):
     if not request.medicines:
         raise HTTPException(status_code=400, detail="At least one medicine is required")
 
-    results = []
+    temp_results = []
+    all_primary_salts = []
 
     for med in request.medicines:
         # Use name_for_matching if present (e.g. for translated English voice input)
@@ -382,6 +387,13 @@ def resolve_medicines(request: ResolveRequest):
             food_instruction=schedule_raw.get("food_instruction")
         )
 
+        # ── Step 10: Market Outlier Context ───────────────────────────────
+        market_context_val = None
+        if primary_salt_normalized and branded_price_per_strip is not None:
+            market_context_raw = get_market_context(primary_salt_normalized, branded_price_per_strip)
+            if market_context_raw:
+                market_context_val = MarketContext(**market_context_raw)
+
         # If no audit was created (salt-direct path), build one
         if match_audit is None:
             if brand_match and brand_match.match_found:
@@ -399,21 +411,23 @@ def resolve_medicines(request: ResolveRequest):
                 match_audit = unmatched_audit("no brand or salt match found")
 
         # ── Assemble result ────────────────────────────────────────────────
-        results.append(ResolvedMedicine(
-            input_name=med.name,
-            brand_match_found=brand_match.match_found if brand_match else False,
-            brand_match=brand_match,
-            branded_price_per_strip=branded_price_per_strip,
-            composition=composition,
-            nppa=nppa,
-            jan_aushadhi=jan_aushadhi,
-            nearest_kendra=nearest_kendra,
-            cost_projection=cost_projection,
-            symptom_frequency=symptom_frequency,
-            allergy_alerts=allergy_alerts,
-            schedule=schedule,
-            match_audit=match_audit
-        ))
+        temp_results.append({
+            "med": med,
+            "brand_match": brand_match,
+            "branded_price_per_strip": branded_price_per_strip,
+            "composition": composition,
+            "nppa": nppa,
+            "jan_aushadhi": jan_aushadhi,
+            "nearest_kendra": nearest_kendra,
+            "cost_projection": cost_projection,
+            "symptom_frequency": symptom_frequency,
+            "allergy_alerts": allergy_alerts,
+            "schedule": schedule,
+            "match_audit": match_audit,
+            "primary_salt": primary_salt_normalized.lower().strip(),
+            "market_context": market_context_val
+        })
+        all_primary_salts.append(primary_salt_normalized)
 
         logger.info(
             f"[Resolve] Done: '{med.name}' → "
@@ -423,7 +437,77 @@ def resolve_medicines(request: ResolveRequest):
             f"alerts={len(allergy_alerts)}"
         )
 
+    # Batch fetch trust badges
+    badges_dict = get_badges_for_salts(all_primary_salts)
+    results = []
+    
+    for temp in temp_results:
+        badge_data = badges_dict.get(temp["primary_salt"])
+        trust_badge = None
+        # Only attach badge if Jan Aushadhi generic is found
+        if badge_data and temp["jan_aushadhi"].found:
+            trust_badge = TrustBadge(
+                who_gmp_certified=badge_data["who_gmp_certified"],
+                cdsco_be_exempt=badge_data["cdsco_be_exempt"],
+                cdsco_be_status=badge_data["cdsco_be_status"],
+                manufacturer_certification_basis=badge_data.get("manufacturer_certification_basis"),
+                badge_tier=badge_data["badge_tier"],
+                trust_copy=badge_data["trust_copy"],
+                source=badge_data["source"],
+                version=badge_data["version"]
+            )
+            
+        results.append(ResolvedMedicine(
+            input_name=temp["med"].name,
+            brand_match_found=temp["brand_match"].match_found if temp["brand_match"] else False,
+            brand_match=temp["brand_match"],
+            branded_price_per_strip=temp["branded_price_per_strip"],
+            composition=temp["composition"],
+            nppa=temp["nppa"],
+            jan_aushadhi=temp["jan_aushadhi"],
+            trust_badge=trust_badge,
+            market_context=temp["market_context"],
+            nearest_kendra=temp["nearest_kendra"],
+            cost_projection=temp["cost_projection"],
+            symptom_frequency=temp["symptom_frequency"],
+            allergy_alerts=temp["allergy_alerts"],
+            schedule=temp["schedule"],
+            match_audit=temp["match_audit"]
+        ))
+
+    # ── Step 11: Polypharmacy Drug-Drug Interactions Check ─────────────
+    all_salts_in_prescription = []
+    for temp in temp_results:
+        for c in temp["composition"]:
+            if c.salt:
+                all_salts_in_prescription.append(c.salt)
+                
+    unique_salts = list(set(all_salts_in_prescription))
+    interaction_check_raw = await check_interactions(unique_salts)
+    
+    interaction_check = None
+    if interaction_check_raw:
+        interactions_found = [
+            DrugInteraction(
+                salt_a=i["salt_a"],
+                salt_b=i["salt_b"],
+                severity=i["severity"],
+                description=i["description"],
+                source=i["source"],
+                data_tier=i["data_tier"]
+            )
+            for i in interaction_check_raw.get("interactions_found", [])
+        ]
+        interaction_check = InteractionCheckResult(
+            checked_pairs=interaction_check_raw["checked_pairs"],
+            interactions_found=interactions_found,
+            unresolved_salts=interaction_check_raw.get("unresolved_salts", []),
+            data_tier=interaction_check_raw["data_tier"],
+            methodology_note=interaction_check_raw["methodology_note"]
+        )
+
     return ResolveResponse(
         results=results,
+        interaction_check=interaction_check,
         data_sources=[DataSource(**s) for s in get_data_sources()]
     )

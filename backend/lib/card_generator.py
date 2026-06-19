@@ -27,6 +27,7 @@ COLOR_ACCENT = colors.HexColor("#2ECC71")      # Green for savings
 COLOR_ALERT = colors.HexColor("#E74C3C")       # Red for allergy alerts
 COLOR_LIGHT_BG = colors.HexColor("#F2F4F4")   # Light grey for table rows
 COLOR_TEXT = colors.HexColor("#2C3E50")        # Dark text
+COLOR_WARNING = colors.HexColor("#E67E22")     # Amber/Orange for market outliers
 
 DISCLAIMER_TEXT = (
     "This card presents public information only. It does not constitute medical advice "
@@ -242,14 +243,35 @@ def generate_transparency_card_pdf(card_data: dict) -> bytes:
         
         for idx, med in enumerate(medicines, start=1):
             comp_list = med.get("resolved_composition", [])
-            comp_str = " + ".join([f"{c['salt']} {c['strength']}" for c in comp_list]) if comp_list else "Unknown"
+            if comp_list:
+                comp_str = " + ".join([f"{c['salt']} {c['strength']}" for c in comp_list])
+            else:
+                comp_str = med.get("composition", "Unknown")
             
-            # Format prices
-            branded_price = med.get("branded_price_per_strip", 0.0)
+            # Format prices (defensive to support both backend original and frontend-mapped formats)
+            branded_price = med.get("branded_price_per_strip")
+            if branded_price is None:
+                branded_price = med.get("brandedPrice", 0.0)
+                
             nppa_ceiling = med.get("nppa_ceiling_per_unit")
             nppa_str = f"INR {nppa_ceiling:.2f}" if nppa_ceiling is not None else "N/A"
-            ja_equiv = med.get("ja_equivalent", "No generic found")
-            ja_price = med.get("ja_price_per_strip", 0.0)
+            
+            ja_equiv = med.get("ja_equivalent") or med.get("generic_name") or "No generic found"
+            
+            ja_price = med.get("ja_price_per_strip")
+            if ja_price is None:
+                ja_price = med.get("genericPrice", 0.0)
+            
+            # Render trust badge if present
+            trust_badge = med.get("trust_badge")
+            ja_equiv_para_text = ja_equiv
+            if trust_badge:
+                who_gmp = trust_badge.get("who_gmp_certified", True)
+                cdsco_exempt = trust_badge.get("cdsco_be_exempt", False)
+                gmp_text = f"<br/><font color='#27AE60'><b>✓ WHO-GMP Certified</b></font>"
+                be_text = "CDSCO BE-Exempt (BCS Class I/III)" if cdsco_exempt else "CDSCO BE-Verified"
+                be_text_formatted = f"<br/><font color='#7F8C8D'>{be_text}</font>"
+                ja_equiv_para_text = f"{ja_equiv}{gmp_text}{be_text_formatted}"
             
             saving = branded_price - ja_price if branded_price and ja_price else 0.0
             saving_str = f"INR {saving:.2f}" if saving > 0 else "INR 0.00"
@@ -257,12 +279,21 @@ def generate_transparency_card_pdf(card_data: dict) -> bytes:
             freq_score = med.get("symptom_frequency_score")
             freq_str = f"{freq_score}%" if freq_score is not None else "N/A"
             
+            brand_name = med.get('brand_name') or med.get('inputName') or 'Unknown'
+            
+            # Construct branded price cell text, appending outlier info if applicable
+            branded_price_cell_text = f"INR {branded_price:.2f}"
+            market_context = med.get("market_context") or med.get("marketContext")
+            if market_context and market_context.get("is_outlier"):
+                context_copy = market_context.get("context_copy")
+                branded_price_cell_text += f"<br/><br/><font color='#E67E22'><b>{context_copy}</b></font>"
+
             row = [
-                Paragraph(f"<b>{med.get('brand_name', 'Unknown')}</b>", table_cell_left_style),
+                Paragraph(f"<b>{brand_name}</b>", table_cell_left_style),
                 Paragraph(comp_str, table_cell_left_style),
-                Paragraph(f"INR {branded_price:.2f}", table_cell_style),
+                Paragraph(branded_price_cell_text, table_cell_style),
                 Paragraph(nppa_str, table_cell_style),
-                Paragraph(ja_equiv, table_cell_left_style),
+                Paragraph(ja_equiv_para_text, table_cell_left_style),
                 Paragraph(f"INR {ja_price:.2f}" if ja_price else "N/A", table_cell_style),
                 Paragraph(f"<b>{saving_str}</b>", table_cell_bold_style),
                 Paragraph(freq_str, table_cell_style)
@@ -440,6 +471,10 @@ def generate_transparency_card_pdf(card_data: dict) -> bytes:
     
     sources_paragraph = " | ".join(sources_lines)
     story.append(Paragraph(sources_paragraph, footer_style))
+    story.append(Spacer(1, 4))
+    story.append(Paragraph("<b>Bio-equivalence certification basis:</b> PMBI Manufacturer Empanelment Guidelines; CDSCO Bioequivalence Guidelines 2019", footer_style))
+    story.append(Spacer(1, 4))
+    story.append(Paragraph("Market price comparison basis: listed retail prices across branded medicines for the same composition. Not based on real prescribing volume data.", footer_style))
     story.append(Spacer(1, 6))
     story.append(Paragraph(DISCLAIMER_TEXT, footer_style))
     

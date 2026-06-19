@@ -1,0 +1,159 @@
+{
+  "_metadata": {
+    "description": "Curated offline fallback for known drug-drug interactions, used when the live RxNorm API is unreachable",
+    "source": "Curated from publicly documented pharmacological interaction data; cross-referenced against RxNorm interaction classes",
+    "version": "1.0",
+    "last_updated": "2026-06-20",
+    "disclaimer": "This is a fallback safety net for offline demo conditions, not a substitute for the live RxNorm dataset. Coverage is intentionally limited to compositions used in this project's demo prescriptions and common Indian primary-care medicines.",
+    "entries": 21
+  },
+  "interactions": [
+    {
+      "salt_a": "clopidogrel",
+      "salt_b": "omeprazole",
+      "severity": "moderate",
+      "description": "Public databases show Clopidogrel and Omeprazole may interact (moderate) — Omeprazole can inhibit CYP2C19, which reduces Clopidogrel activation and antiplatelet efficacy. Please verify with your dispensing pharmacist.",
+      "source": "Documented CYP2C19 interaction class"
+    },
+    {
+      "salt_a": "clopidogrel",
+      "salt_b": "pantoprazole",
+      "severity": "moderate",
+      "description": "Public databases show Clopidogrel and Pantoprazole may interact (moderate) — Pantoprazole may mildly inhibit CYP2C19, decreasing the effectiveness of Clopidogrel. Please verify with your dispensing pharmacist.",
+      "source": "Documented CYP2C19 interaction class"
+    },
+    {
+      "salt_a": "clopidogrel",
+      "salt_b": "rabeprazole",
+      "severity": "moderate",
+      "description": "Public databases show Clopidogrel and Rabeprazole may interact (moderate) — Rabeprazole may decrease the active metabolite of Clopidogrel. Please verify with your dispensing pharmacist.",
+      "source": "Documented CYP2C19 interaction class"
+    },
+    {
+      "salt_a": "metformin",
+      "salt_b": "glimepiride",
+      "severity": "moderate",
+      "description": "Public databases show Metformin and Glimepiride may interact (moderate) — combined use of these anti-diabetic agents increases the risk of hypoglycemia (low blood sugar). Please verify with your dispensing pharmacist.",
+      "source": "Additive therapeutic effect reference guide"
+    },
+    {
+      "salt_a": "amlodipine",
+      "salt_b": "clonidine",
+      "severity": "moderate",
+      "description": "Public databases show Amlodipine and Clonidine may interact (moderate) — concurrent use increases the risk of excessive hypotension (low blood pressure) and bradycardia (slow heart rate). Please verify with your dispensing pharmacist.",
+      "source": "Additive blood pressure lowering guidelines"
+    },
+    {
+      "salt_a": "telmisartan",
+      "salt_b": "clonidine",
+      "severity": "moderate",
+      "description": "Public databases show Telmisartan and Clonidine may interact (moderate) — concurrent blood pressure medications have additive effects, increasing hypotension risks. Please verify with your dispensing pharmacist.",
+      "source": "Additive blood pressure lowering guidelines"
+    },
+    {
+      "salt_a": "metoprolol",
+      "salt_b": "clonidine",
+      "severity": "moderate",
+      "description": "Public databases show Metoprolol and Clonidine may interact (moderate) — abrupt withdrawal of Clonidine in patients taking beta-blockers can trigger severe rebound hypertension. Please verify with your dispensing pharmacist.",
+      "source": "Beta-blocker/centrally acting agent withdrawal alert"
+    },
+    {
+      "salt_a": "atorvastatin",
+      "salt_b": "azithromycin",
+      "severity": "moderate",
+      "description": "Public databases show Atorvastatin and Azithromycin may interact (moderate) — Azithromycin may elevate Atorvastatin levels, slightly increasing the risk of muscle toxicity (myopathy). Please verify with your dispensing pharmacist.",
+      "source": "CYP3A4 weak-to-moderate inhibitor class"
+    },
+    {
+      "salt_a": "domperidone",
+      "salt_b": "azithromycin",
+      "severity": "major",
+      "description": "Public databases show Domperidone and Azithromycin may interact (major) — both agents can prolong the cardiac QT interval, increasing the risk of serious ventricular arrhythmias. Please verify with your dispensing pharmacist.",
+      "source": "Combined QT-prolongation warnings"
+    },
+    {
+      "salt_a": "domperidone",
+      "salt_b": "ciprofloxacin",
+      "severity": "major",
+      "description": "Public databases show Domperidone and Ciprofloxacin may interact (major) — both drugs increase the risk of QT interval prolongation and cardiac conduction anomalies. Please verify with your dispensing pharmacist.",
+      "source": "Combined QT-prolongation warnings"
+    },
+    {
+      "salt_a": "ciprofloxacin",
+      "salt_b": "ibuprofen",
+      "severity": "moderate",
+      "description": "Public databases show Ciprofloxacin and Ibuprofen may interact (moderate) — NSAIDs when combined with fluoroquinolones may increase the risk of CNS stimulation and seizures. Please verify with your dispensing pharmacist.",
+      "source": "Fluoroquinolone/NSAID seizure risk literature"
+    },
+    {
+      "salt_a": "ibuprofen",
+      "salt_b": "clopidogrel",
+      "severity": "major",
+      "description": "Public databases show Ibuprofen and Clopidogrel may interact (major) — NSAIDs combined with antiplatelet drugs significantly increase the risk of gastrointestinal bleeding. Please verify with your dispensing pharmacist.",
+      "source": "Additive mucosal damage and antiplatelet interaction guidelines"
+    },
+    {
+      "salt_a": "ibuprofen",
+      "salt_b": "telmisartan",
+      "severity": "moderate",
+      "description": "Public databases show Ibuprofen and Telmisartan may interact (moderate) — NSAIDs may decrease the blood pressure lowering efficacy of ARBs and increase renal impairment risks. Please verify with your dispensing pharmacist.",
+      "source": "NSAID antagonism of renal prostaglandins class"
+    },
+    {
+      "salt_a": "ibuprofen",
+      "salt_b": "amlodipine",
+      "severity": "moderate",
+      "description": "Public databases show Ibuprofen and Amlodipine may interact (moderate) — NSAIDs can antagonize the therapeutic antihypertensive effects of Calcium Channel Blockers. Please verify with your dispensing pharmacist.",
+      "source": "NSAID antihypertensive drug antagonism guidelines"
+    },
+    {
+      "salt_a": "ibuprofen",
+      "salt_b": "metoprolol",
+      "severity": "moderate",
+      "description": "Public databases show Ibuprofen and Metoprolol may interact (moderate) — NSAIDs can reduce the effectiveness of beta-blockers by decreasing prostaglandin-induced vasodilation. Please verify with your dispensing pharmacist.",
+      "source": "NSAID antihypertensive drug antagonism guidelines"
+    },
+    {
+      "salt_a": "amlodipine",
+      "salt_b": "metoprolol",
+      "severity": "minor",
+      "description": "Public databases show Amlodipine and Metoprolol may interact (minor) — additive hypotensive effects may occur. Regular blood pressure monitoring is recommended. Please verify with your dispensing pharmacist.",
+      "source": "Common co-prescribed drug guidelines"
+    },
+    {
+      "salt_a": "metoprolol",
+      "salt_b": "salbutamol",
+      "severity": "major",
+      "description": "Public databases show Metoprolol and Salbutamol may interact (major) — beta-blockers can antagonize beta-agonists, reducing bronchodilation and potentially causing bronchospasm in asthma patients. Please verify with your dispensing pharmacist.",
+      "source": "Beta-blocker/beta-agonist pharmacodynamic opposition"
+    },
+    {
+      "salt_a": "budesonide",
+      "salt_b": "azithromycin",
+      "severity": "moderate",
+      "description": "Public databases show Budesonide and Azithromycin may interact (moderate) — Azithromycin may inhibit CYP3A4, causing minor increases in systemic corticosteroid effects. Please verify with your dispensing pharmacist.",
+      "source": "Weak CYP3A4 inhibitor interaction profiles"
+    },
+    {
+      "salt_a": "fexofenadine",
+      "salt_b": "azithromycin",
+      "severity": "minor",
+      "description": "Public databases show Fexofenadine and Azithromycin may interact (minor) — Azithromycin may increase the absorption and systemic levels of Fexofenadine. Please verify with your dispensing pharmacist.",
+      "source": "P-glycoprotein transporter competition guide"
+    },
+    {
+      "salt_a": "cetirizine",
+      "salt_b": "metoprolol",
+      "severity": "minor",
+      "description": "Public databases show Cetirizine and Metoprolol may interact (minor) — concurrent use may result in additive central nervous system depressant effects such as drowsiness. Please verify with your dispensing pharmacist.",
+      "source": "Additive sedative pharmacodynamic profiles"
+    },
+    {
+      "salt_a": "salbutamol",
+      "salt_b": "ciprofloxacin",
+      "severity": "moderate",
+      "description": "Public databases show Salbutamol and Ciprofloxacin may interact (moderate) — co-administration can increase the risk of hypokalemia or cardiac conduction side effects. Please verify with your dispensing pharmacist.",
+      "source": "Fluoroquinolone QT prolongation and electrolyte warning profiles"
+    }
+  ]
+}

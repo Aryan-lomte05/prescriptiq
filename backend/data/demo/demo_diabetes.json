@@ -1,5 +1,21 @@
 {
   "prescription_id": "DEMO-003",
+  "interaction_check": {
+    "checked_pairs": 3,
+    "interactions_found": [
+      {
+        "salt_a": "metformin",
+        "salt_b": "glimepiride",
+        "severity": "moderate",
+        "description": "Public databases show Metformin and Glimepiride may interact (moderate) — combined use increases the risk of low blood sugar. Please verify with your dispensing pharmacist.",
+        "source": "RxNorm Interaction Database / Curated Offline Reference",
+        "data_tier": "offline_fallback"
+      }
+    ],
+    "unresolved_salts": [],
+    "data_tier": "offline_fallback",
+    "methodology_note": "Checked against a curated offline reference for demo reliability — for the most current data, consult your pharmacist."
+  },
   "demo_label": "Type 2 Diabetes Management",
   "date": "2026-06-15",
   "symptoms": ["high blood sugar", "acid reflux"],
@@ -18,7 +34,16 @@
       "ja_price_per_strip": 8.00,
       "ja_drug_code": "PMBJP-0007",
       "symptom_frequency_score": 92,
-      "allergy_flag": false
+      "allergy_flag": false,
+      "trust_badge": {
+        "who_gmp_certified": true,
+        "cdsco_be_exempt": true,
+        "cdsco_be_status": "BE waiver granted — BCS Class III (high solubility, low permeability). Formulation-dependent bioequivalence requirements apply for modified release.",
+        "badge_tier": "who_gmp_cdsco_approved",
+        "trust_copy": "WHO-GMP certified. Metformin BE waiver granted per CDSCO guidelines for immediate-release forms.",
+        "source": "PMBI Manufacturer Empanelment Guidelines; CDSCO BE Waiver List (BCS Class I/III)",
+        "version": "2025.1"
+      }
     },
     {
       "brand_name": "Amaryl 2",
@@ -33,7 +58,16 @@
       "ja_price_per_strip": 12.00,
       "ja_drug_code": "PMBJP-0010",
       "symptom_frequency_score": 78,
-      "allergy_flag": false
+      "allergy_flag": false,
+      "trust_badge": {
+        "who_gmp_certified": true,
+        "cdsco_be_exempt": false,
+        "cdsco_be_status": "Bioequivalence study data required and filed per CDSCO guidelines prior to market approval",
+        "badge_tier": "who_gmp_certified",
+        "trust_copy": "Sourced from a WHO-GMP certified facility. CDSCO bioequivalence study completed and verified.",
+        "source": "PMBI Sourcing Guidelines; CDSCO Bioequivalence Approved List 2019",
+        "version": "2025.1"
+      }
     },
     {
       "brand_name": "Pan 40",
@@ -48,7 +82,15 @@
       "ja_price_per_strip": 14.00,
       "ja_drug_code": "PMBJP-0015",
       "symptom_frequency_score": 45,
-      "allergy_flag": false
+      "allergy_flag": false,
+      "trust_badge": {
+        "who_gmp_certified": true,
+        "cdsco_be_exempt": true,
+        "badge_tier": "who_gmp_cdsco_approved",
+        "trust_copy": "Sourced from a WHO-GMP certified facility. CDSCO bioequivalence waiver approved.",
+        "source": "PMBI Manufacturer Empanelment Guidelines; CDSCO BE Waiver List (BCS Class I/III)",
+        "version": "2025.1"
+      }
     }
   ],
   "cost_summary": {

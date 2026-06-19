@@ -5,6 +5,7 @@ import { Chart } from 'chart.js/auto';
 import { useAppState } from '../hooks/useAppState';
 import { Skeleton } from '../components/ui/Skeleton';
 import './HistoryScreen.css';
+import { FileText } from 'lucide-react';
 
 export const HistoryScreen = () => {
   const navigate = useNavigate();

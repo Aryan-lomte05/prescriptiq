@@ -429,7 +429,6 @@ export const ProfileVault = () => {
           {shareStatus === 'idle' && <><Share2 size={17} /> {t('profile.shareCardBtn')}</>}
           {shareStatus === 'copied' && <><Copy size={17} /> {t('profile.shareStatusCopied')}</>}
           {shareStatus === 'shared' && <><Check size={17} /> {t('profile.shareStatusShared')}</>}
-        </button>
         <p className="vault-disclaimer">
           {t('profile.footerDisclaimer')}
         </p>
