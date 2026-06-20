@@ -99,7 +99,7 @@ def preprocess_image_base64(image_b64: str) -> str:
         logger.warning("[OCRUtils] OpenCV not available — skipping preprocessing")
         return image_b64
     except Exception as e:
-        logger.warning(f"[OCRUtils] Failed ({e}) — using original")
+        logger.warning(f"[OCRUtils] Preprocessing failed ({e}) — using original image")
         return image_b64
 
 
