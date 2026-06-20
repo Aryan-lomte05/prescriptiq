@@ -534,3 +534,98 @@ async def extract_prescription_from_transcript(transcript: str) -> dict:
         return {"error": True, "code": "VOICE_PRESCRIBE_FAILED",
                 "message": "Voice prescription extraction failed.",
                 "recoverable": True, "fallback_action": "manual_entry"}
+
+
+# ---------------------------------------------------------------------------
+# Text-based structured extraction — EasyOCR → text model bridge
+# ---------------------------------------------------------------------------
+
+_OCR_FROM_TEXT_PROMPT = """You are a prescription parsing assistant. A raw OCR transcript from a handwritten prescription is provided. It may contain noise, partial words, or garbled text from OCR errors.
+
+Your job: identify the medicines and return strict JSON:
+{
+  "medicines": [
+    {
+      "name": "medicine name as best identified",
+      "strength": "e.g. 500mg or null",
+      "form": "tablet|capsule|syrup|drops|cream|injection|null",
+      "frequency": "e.g. 1-0-1 or OD or BD or TDS or null",
+      "duration": "e.g. 5 days or null",
+      "confidence": "high|medium|low",
+      "confidence_reason": "<=10 words",
+      "illegible": false,
+      "raw_text": null
+    }
+  ],
+  "diagnostic_tests": [{"name": "string", "confidence": "high|medium|low"}],
+  "prescription_type": "handwritten",
+  "overall_confidence": "high|medium|low"
+}
+RULES:
+- Use Indian brand name knowledge to decode garbled OCR (e.g. "Ca1pol" -> "Calpol", "Augmen tin" -> "Augmentin").
+- CURSIVE WORD-SPLIT: OCR of cursive handwriting often splits one word into fragments. e.g. "CR Ocien" = "Crocin", "Am oxicillin" = "Amoxicillin", "Augmen tin" = "Augmentin". Always rejoin split fragments into the correct brand name.
+- Skip lines that are dates, patient names, clinic addresses, or doctor signatures.
+- Set illegible:true only if the medicine truly cannot be identified even with medical knowledge.
+- Return ONLY valid JSON. No markdown fences."""
+
+
+async def call_ocr_from_text(transcript: str, source: str = "easyocr") -> dict:
+    """
+    Extract structured medicine data from a raw OCR text transcript.
+
+    This is the Tier 1→2 bridge: EasyOCR gives us raw text cheaply (free),
+    this function sends it to a text model (~500 tokens vs ~3000 for vision).
+
+    Falls back gracefully — caller escalates to Groq vision if this fails.
+
+    Args:
+        transcript: Raw text string from EasyOCR
+        source: Label for logging (default "easyocr")
+
+    Returns:
+        Same shape as call_ocr() — medicines[], diagnostic_tests[], etc.
+        Includes "recoverable": True on error so caller can escalate.
+    """
+    if not transcript or not transcript.strip():
+        return {
+            "error": True, "code": "EMPTY_TRANSCRIPT",
+            "message": "No text to parse.", "medicines": [],
+            "recoverable": True
+        }
+
+    try:
+        client = _get_client()
+        response = client.chat.completions.create(
+            model=MODEL_SCOUT,
+            messages=[
+                {"role": "system", "content": _OCR_FROM_TEXT_PROMPT},
+                {"role": "user",   "content": f"OCR transcript ({source}):\n\n{transcript}"}
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.0,
+            max_tokens=2048
+        )
+
+        parsed = json.loads(response.choices[0].message.content)
+        parsed.setdefault("medicines", [])
+        parsed.setdefault("diagnostic_tests", [])
+        parsed.setdefault("prescription_type", "handwritten")
+        parsed["_model_used"]  = f"{MODEL_SCOUT}+text"
+        parsed["_ocr_source"]  = source
+
+        parsed["medicines"] = [enrich_medicine(m) for m in parsed["medicines"]]
+
+        logger.info(
+            f"[OCR/text] {source} → {len(parsed['medicines'])} medicines "
+            f"(text-only, no vision tokens)"
+        )
+        return parsed
+
+    except json.JSONDecodeError as e:
+        logger.error(f"[OCR/text] JSON parse error: {e}")
+        return {"error": True, "code": "TEXT_OCR_PARSE_FAILED",
+                "message": "Could not parse transcript.", "medicines": [], "recoverable": True}
+    except Exception as e:
+        logger.exception(f"[OCR/text] Error: {e}")
+        return {"error": True, "code": "TEXT_OCR_FAILED",
+                "message": str(e), "medicines": [], "recoverable": True}

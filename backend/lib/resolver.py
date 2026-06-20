@@ -724,6 +724,60 @@ def is_plausible_match(input_name: str, matched_composition: str, score: float) 
     return True
 
 
+def rejoin_ocr_fragments(name: str, normalized_names: list[str]) -> str:
+    """
+    Layer 0 pre-pass: detect and fix OCR cursive word-split artifacts.
+
+    Problem: Cursive handwriting causes OCR to output "CR Ocien" instead
+    of "Crocin", or "Aug men tin" instead of "Augmentin".
+
+    Strategy:
+      1. Strip dosage-form words (tablet, drops, cream, etc.) from tokens.
+      2. Only activate when ALL remaining tokens are short (<=6 chars)
+         — long tokens mean it's a real multi-word brand, not a split.
+      3. Join remaining tokens and fuzzy-match against the DB.
+
+    Returns the (possibly rejoined) normalized name, or original name unchanged.
+    """
+    FORM_WORDS = {
+        "tablet", "tablets", "tab", "capsule", "capsules", "cap", "caps",
+        "drops", "drop", "syrup", "cream", "gel", "ointment", "lotion",
+        "injection", "inj", "suspension", "solution", "sachet", "infusion",
+        "spray", "inhaler", "patch", "suppository",
+    }
+
+    tokens = name.strip().split()
+    if len(tokens) < 2:
+        return name
+
+    name_tokens = [t for t in tokens if t.lower() not in FORM_WORDS]
+    if len(name_tokens) < 2:
+        return name
+
+    # Only activate on short fragments — long tokens are real multi-word brands
+    if any(len(t) > 6 for t in name_tokens):
+        return name
+
+    joined = "".join(name_tokens).lower()
+    if len(joined) < 4:
+        return name
+
+    result = process.extractOne(
+        joined, normalized_names,
+        scorer=fuzz.partial_ratio,
+        score_cutoff=84
+    )
+
+    if result and result[1] >= 84:
+        logger.info(
+            f"[Resolver/L0] Fragment rejoin: '{name}' "
+            f"-> joined='{joined}' -> DB='{result[0]}' (score={result[1]:.0f})"
+        )
+        return result[0]
+
+    return name
+
+
 def resolve_brand(extracted_name: str) -> dict:
     """
     Resolves an extracted drug name to an Indian Medicine Dataset entry.
@@ -750,6 +804,14 @@ def resolve_brand(extracted_name: str) -> dict:
         }
     """
     normalized_names, raw_names, medicines = _build_medicine_name_index()
+
+    # ── Layer 0: OCR fragment rejoin ──────────────────────────────────────────
+    # Fixes cursive word-split artifacts ("CR Ocien" -> "crocin advance")
+    # before any other resolution attempt.
+    rejoined = rejoin_ocr_fragments(extracted_name, normalized_names)
+    if rejoined != extracted_name:
+        logger.info(f"[Resolver] L0 rejoin: '{extracted_name}' -> '{rejoined}'")
+        extracted_name = rejoined
 
     # ── Pre-extraction ────────────────────────────────────────────────────────
     # Capture form, strength, and formulation BEFORE any normalization so they
