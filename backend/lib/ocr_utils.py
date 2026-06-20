@@ -10,7 +10,8 @@ Pipeline (in order):
   5. Sharpen  — unsharp mask, crisps cursive letterforms
   6. Binarize — adaptive threshold, handles uneven lighting
   7. Deskew   — Hough-based tilt correction up to ±15°
-  8. Re-encode as PNG (no JPEG artifacts on B&W image)
+  8. Morphological cleanup — light horizontal closing to reconnect cursive strokes
+  9. Re-encode as PNG (no JPEG artifacts on B&W image)
 
 Each step is best-effort. If anything fails, the original is returned.
 Never raises.
@@ -86,6 +87,12 @@ def preprocess_image_base64(image_b64: str) -> str:
                     binary = cv2.warpAffine(binary, M, (w, h),
                                             flags=cv2.INTER_LINEAR,
                                             borderMode=cv2.BORDER_REPLICATE)
+
+        # 9. Morphological cleanup — reconnects broken cursive strokes
+        inv = cv2.bitwise_not(binary)
+        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (2, 1))
+        inv = cv2.morphologyEx(inv, cv2.MORPH_CLOSE, kernel)
+        binary = cv2.bitwise_not(inv)
 
         # Encode as PNG (no DCT artifacts on B&W)
         buf = BytesIO()
