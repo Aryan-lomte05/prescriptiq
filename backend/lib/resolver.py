@@ -1097,7 +1097,20 @@ def lookup_jan_aushadhi(composition: list[dict], form: Optional[str] = None) -> 
         else:
             salt_score = fuzz.token_sort_ratio(primary_salt, entry_salt)
 
-        if salt_score < 85:  # Raised from 80 (Bug K2 fix) — INN normalization now helps prevent thyroxine→Hydroxyzine
+        # Token-containment check for combination JA entries.
+        # e.g. primary_salt="ambroxol" vs entry="ambroxol hydrochloride , guaifenesin"
+        # → fuzzy score is ~55 (dominated by extra tokens) but "ambroxol" IS a token
+        # in the entry → should score 88 (above threshold but below exact match).
+        if salt_score < 85 and primary_salt:
+            entry_salt_tokens = set(re.split(r"[\s,]+", entry_salt))
+            # Strip salts: "ambroxol hydrochloride" → check "ambroxol" as standalone
+            entry_salt_primary = entry_salt_tokens - {"hydrochloride", "hcl", "sodium", "potassium",
+                                                       "maleate", "tartrate", "fumarate", "succinate",
+                                                       "phosphate", "dihydrate", "monohydrate"}
+            if primary_salt in entry_salt_primary:
+                salt_score = 88  # primary ingredient confirmed in combination entry
+
+        if salt_score < 85:
             continue
 
         # Strength match bonus
