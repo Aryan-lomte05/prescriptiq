@@ -509,8 +509,12 @@ def normalize_salt(salt: str) -> str:
     Example: "Amoxycillin Trihydrate" → "amoxicillin"
              "Metformin HCl" → "metformin"
              "Acetaminophen" → "paracetamol"
+             "Ambroxol (15Mg/5Ml)" → "ambroxol"  (liquid concentration notation stripped)
     """
     synonyms = _load_salt_synonyms()
+    # Strip parenthetical concentration notation: "Ambroxol (15mg/5ml)" → "Ambroxol"
+    # This is a DB artifact from syrup/suspension formulations in the Indian Medicine Dataset.
+    salt = re.sub(r"\s*\(.*?\)", "", salt).strip()
     key = salt.lower().strip()
     if key in synonyms:
         return synonyms[key]
@@ -533,7 +537,7 @@ def normalize_salt(salt: str) -> str:
 # NEVER lower FUZZY_CONFIRM below 0.95 — anything below that has a
 # significant false-positive rate with short prescription strings.
 FUZZY_CONFIRM_THRESHOLD = 0.95   # was 0.92
-FUZZY_REVIEW_THRESHOLD  = 0.88   # was 0.90 — lowered to catch near-miss legitimate drugs (e.g. Panzof 0.89)
+FUZZY_REVIEW_THRESHOLD  = 0.84   # was 0.88 — lowered to catch near-miss drugs (Trec plus=0.86, C-Axet=0.87)
 MIN_FUZZY_INPUT_LEN     = 4      # inputs shorter than this skip fuzzy entirely
 
 
@@ -685,9 +689,12 @@ def _token_plausible(input_str: str, db_brand_name: str) -> bool:
         for db_tok in db_word_tokens:
             if inp_tok in db_tok or db_tok in inp_tok:
                 return True
-            if len(inp_tok) >= 5 and len(db_tok) >= 5:
+            # 4-char tokens: allow 1-edit distance (e.g. trec/tryc, axet/acet)
+            # 6+ char tokens: allow up to 2-edit distance (e.g. levohn/levolin)
+            tok_max = max(len(inp_tok), len(db_tok))
+            if tok_max >= 4:
                 from rapidfuzz.distance import Levenshtein
-                max_dist = 2 if max(len(inp_tok), len(db_tok)) >= 6 else 1
+                max_dist = 2 if tok_max >= 6 else 1
                 if Levenshtein.distance(inp_tok, db_tok) <= max_dist:
                     return True
     return False
@@ -717,6 +724,60 @@ def is_plausible_match(input_name: str, matched_composition: str, score: float) 
     return True
 
 
+def rejoin_ocr_fragments(name: str, normalized_names: list[str]) -> str:
+    """
+    Layer 0 pre-pass: detect and fix OCR cursive word-split artifacts.
+
+    Problem: Cursive handwriting causes OCR to output "CR Ocien" instead
+    of "Crocin", or "Aug men tin" instead of "Augmentin".
+
+    Strategy:
+      1. Strip dosage-form words (tablet, drops, cream, etc.) from tokens.
+      2. Only activate when ALL remaining tokens are short (<=6 chars)
+         — long tokens mean it's a real multi-word brand, not a split.
+      3. Join remaining tokens and fuzzy-match against the DB.
+
+    Returns the (possibly rejoined) normalized name, or original name unchanged.
+    """
+    FORM_WORDS = {
+        "tablet", "tablets", "tab", "capsule", "capsules", "cap", "caps",
+        "drops", "drop", "syrup", "cream", "gel", "ointment", "lotion",
+        "injection", "inj", "suspension", "solution", "sachet", "infusion",
+        "spray", "inhaler", "patch", "suppository",
+    }
+
+    tokens = name.strip().split()
+    if len(tokens) < 2:
+        return name
+
+    name_tokens = [t for t in tokens if t.lower() not in FORM_WORDS]
+    if len(name_tokens) < 2:
+        return name
+
+    # Only activate on short fragments — long tokens are real multi-word brands
+    if any(len(t) > 6 for t in name_tokens):
+        return name
+
+    joined = "".join(name_tokens).lower()
+    if len(joined) < 4:
+        return name
+
+    result = process.extractOne(
+        joined, normalized_names,
+        scorer=fuzz.partial_ratio,
+        score_cutoff=84
+    )
+
+    if result and result[1] >= 84:
+        logger.info(
+            f"[Resolver/L0] Fragment rejoin: '{name}' "
+            f"-> joined='{joined}' -> DB='{result[0]}' (score={result[1]:.0f})"
+        )
+        return result[0]
+
+    return name
+
+
 def resolve_brand(extracted_name: str) -> dict:
     """
     Resolves an extracted drug name to an Indian Medicine Dataset entry.
@@ -743,6 +804,14 @@ def resolve_brand(extracted_name: str) -> dict:
         }
     """
     normalized_names, raw_names, medicines = _build_medicine_name_index()
+
+    # ── Layer 0: OCR fragment rejoin ──────────────────────────────────────────
+    # Fixes cursive word-split artifacts ("CR Ocien" -> "crocin advance")
+    # before any other resolution attempt.
+    rejoined = rejoin_ocr_fragments(extracted_name, normalized_names)
+    if rejoined != extracted_name:
+        logger.info(f"[Resolver] L0 rejoin: '{extracted_name}' -> '{rejoined}'")
+        extracted_name = rejoined
 
     # ── Pre-extraction ────────────────────────────────────────────────────────
     # Capture form, strength, and formulation BEFORE any normalization so they
@@ -1055,6 +1124,9 @@ def lookup_jan_aushadhi(composition: list[dict], form: Optional[str] = None) -> 
         return _ja_not_found()
 
     query_salts = [c["salt"].strip().lower() for c in composition]
+    # Strip parenthetical concentration notation that leaks from DB entries
+    # e.g. "ambroxol (15mg/5ml)" → "ambroxol" so JA lookup can match properly
+    query_salts = [re.sub(r"\s*\(.*?\)", "", s).strip() for s in query_salts]
     primary_salt = query_salts[0] if query_salts else ""
 
     # Apply INN→canonical normalization so 'thyroxine' becomes 'levothyroxine'.
@@ -1062,7 +1134,11 @@ def lookup_jan_aushadhi(composition: list[dict], form: Optional[str] = None) -> 
     # any safe threshold. After: fuzz('levothyroxine', 'hydroxyzine') ≈ 54 — blocked.
     primary_salt = INN_TO_CANONICAL.get(primary_salt, primary_salt)
 
+    # Also strip parenthetical from strength field when it's embedded (liquid notation)
     primary_strength = composition[0].get("strength", "") if composition else ""
+    # "100Mg/5Ml" → use only the numerator for matching: "100Mg"
+    if primary_strength and "/" in primary_strength:
+        primary_strength = primary_strength.split("/")[0].strip()
 
 
     best_match = None
@@ -1083,7 +1159,20 @@ def lookup_jan_aushadhi(composition: list[dict], form: Optional[str] = None) -> 
         else:
             salt_score = fuzz.token_sort_ratio(primary_salt, entry_salt)
 
-        if salt_score < 85:  # Raised from 80 (Bug K2 fix) — INN normalization now helps prevent thyroxine→Hydroxyzine
+        # Token-containment check for combination JA entries.
+        # e.g. primary_salt="ambroxol" vs entry="ambroxol hydrochloride , guaifenesin"
+        # → fuzzy score is ~55 (dominated by extra tokens) but "ambroxol" IS a token
+        # in the entry → should score 88 (above threshold but below exact match).
+        if salt_score < 85 and primary_salt:
+            entry_salt_tokens = set(re.split(r"[\s,]+", entry_salt))
+            # Strip salts: "ambroxol hydrochloride" → check "ambroxol" as standalone
+            entry_salt_primary = entry_salt_tokens - {"hydrochloride", "hcl", "sodium", "potassium",
+                                                       "maleate", "tartrate", "fumarate", "succinate",
+                                                       "phosphate", "dihydrate", "monohydrate"}
+            if primary_salt in entry_salt_primary:
+                salt_score = 88  # primary ingredient confirmed in combination entry
+
+        if salt_score < 85:
             continue
 
         # Strength match bonus

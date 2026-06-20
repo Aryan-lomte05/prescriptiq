@@ -319,6 +319,9 @@ async def resolve_medicines(request: ResolveRequest):
 
         if matched_entry:
             branded_price = matched_entry.get("price_per_strip")
+        if branded_price is None and nppa.found:
+            branded_price = nppa.ceiling_price_per_strip
+            
         if jan_aushadhi.found and jan_aushadhi.mrp_per_strip is not None:
             generic_price = jan_aushadhi.mrp_per_strip
 

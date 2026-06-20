@@ -115,9 +115,13 @@ def lookup_nppa_price(
     if not nppa_db:
         return _nppa_not_found()
 
-    query_salt = salt_normalized.lower().strip()
     import re
+    # Strip parenthetical concentration notation: "Ambroxol (15mg/5ml)" → "Ambroxol"
+    query_salt = re.sub(r"\s*\(.*?\)", "", salt_normalized).lower().strip()
     strength_digits = re.sub(r"[^0-9.]", "", strength or "")
+    # If strength is in X/Y liquid format (e.g. "100Mg/5Ml"), use only X for matching
+    if "/" in strength_digits:
+        strength_digits = strength_digits.split("/")[0]
 
     best_match = None
     best_score = 0

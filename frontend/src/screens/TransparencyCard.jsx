@@ -138,12 +138,12 @@ export const TransparencyCard = () => {
       mSavings = r.cost_projection.course.saving || Math.max(0, mBranded - mGeneric);
     } else {
       // Fallback per-medicine cost calculation
-      const brandedPricePerStrip = r.branded_price_per_strip || r.nppa?.ceiling_price_per_strip || 120;
-      const genericPricePerStrip = r.jan_aushadhi?.mrp_per_strip || 40;
+      const brandedPricePerStrip = r.branded_price_per_strip || r.nppa?.ceiling_price_per_strip || 0;
+      const genericPricePerStrip = r.jan_aushadhi?.mrp_per_strip || 0;
       
-      mBranded = Math.floor(brandedPricePerStrip * (duration / 5));
-      mGeneric = Math.floor(genericPricePerStrip * (duration / 5));
-      mSavings = Math.max(0, mBranded - mGeneric);
+      mBranded = brandedPricePerStrip > 0 ? Math.floor(brandedPricePerStrip * (duration / 5)) : 0;
+      mGeneric = genericPricePerStrip > 0 ? Math.floor(genericPricePerStrip * (duration / 5)) : 0;
+      mSavings = (mBranded > 0 && mGeneric > 0) ? Math.max(0, mBranded - mGeneric) : 0;
     }
 
     brandedTotal += mBranded;
@@ -193,13 +193,8 @@ export const TransparencyCard = () => {
     });
   }
 
-  // Ensure default stats display nicely
-  if (brandedTotal === 0) {
-    brandedTotal = medicines.reduce((acc, m) => acc + (m.brandedPrice || 120), 0);
-  }
-  if (genericTotal === 0) {
-    genericTotal = medicines.reduce((acc, m) => acc + (m.genericPrice || 40), 0);
-  }
+  // No artificial fallbacks applied here anymore. 
+  // If brandedTotal and genericTotal are 0, they correctly remain 0.
 
   // Save to history automatically if this is a new scan
   useEffect(() => {
