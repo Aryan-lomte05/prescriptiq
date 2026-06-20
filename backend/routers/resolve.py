@@ -209,7 +209,7 @@ async def resolve_medicines(request: ResolveRequest):
                 matched_entry = None
                 match_audit["match_method"] = "unmatched_firewall_rejected"
             else:
-                branded_price_per_strip = matched_entry.get("price_per_strip")
+                branded_price_per_strip = matched_entry.get("price_inr", matched_entry.get("price_per_strip"))
                 brand_match = BrandMatch(
                     match_found=True,
                     matched_name=matched_name_str,
@@ -318,7 +318,7 @@ async def resolve_medicines(request: ResolveRequest):
         generic_price = None
 
         if matched_entry:
-            branded_price = matched_entry.get("price_per_strip")
+            branded_price = matched_entry.get("price_inr", matched_entry.get("price_per_strip"))
         if branded_price is None and nppa.found:
             branded_price = nppa.ceiling_price_per_strip
             

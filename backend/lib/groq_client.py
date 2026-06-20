@@ -141,6 +141,8 @@ MANDATORY RULES:
 
 def _get_client() -> Groq:
     """Returns a configured Groq client. Reads GROQ_API_KEY from environment."""
+    from dotenv import load_dotenv
+    load_dotenv(override=True)
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         raise RuntimeError("GROQ_API_KEY environment variable is not set")

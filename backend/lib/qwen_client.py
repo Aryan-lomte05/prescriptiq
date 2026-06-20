@@ -19,6 +19,8 @@ from lib.groq_client import enrich_medicine  # normalize fields same as Groq pat
 
 logger = logging.getLogger("prescriptiq.qwen_client")
 
+from dotenv import load_dotenv
+load_dotenv(override=True)
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 QWEN_MODEL = "qwen/qwen2.5-vl-72b-instruct"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"

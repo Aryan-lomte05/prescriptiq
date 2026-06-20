@@ -67,7 +67,7 @@ export const api = {
   },
 
   /**
-   * Process prescription image via OCR (3-tier: EasyOCR → Groq vision → Qwen fallback)
+   * Process prescription image via OCR (single model — Groq Llama-4-Scout)
    * @param {string} imageBase64 
    * @param {string} prescriptionType 
    */

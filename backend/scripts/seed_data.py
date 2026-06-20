@@ -14,7 +14,7 @@ def seed_data():
     
     # 1. Seed medicines
     medicines_file = Path("data/medicines.json")
-    with open(medicines_file, "r") as f:
+    with open(medicines_file, "r", encoding="utf-8") as f:
         medicines_data = json.load(f)
     
     med_count = 0
@@ -24,14 +24,14 @@ def seed_data():
             id, brand_name, brand_name_normalized, composition_json, form, manufacturer, price_per_strip, units_per_strip, source, regional_popularity_weight
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
-            med["id"],
-            med["brand_name"],
-            med["brand_name_normalized"],
-            json.dumps(med["composition"]),
-            med.get("form"),
-            med.get("manufacturer"),
-            med.get("price_per_strip"),
-            med.get("units_per_strip", 10),
+            med.get("id", f"med_{med_count}"),
+            med.get("brand_name", "Unknown"),
+            med.get("brand_normalized", "unknown"),
+            json.dumps(med.get("composition", [])),
+            med.get("form", "Tablet"),
+            med.get("manufacturer", "Unknown"),
+            med.get("price_inr", 0.0),
+            10, # default units
             med.get("source", "Indian Medicine Dataset v2.1"),
             med.get("regional_popularity_weight", 0.5)
         ))
@@ -39,7 +39,7 @@ def seed_data():
         
     # 2. Seed jan_aushadhi
     ja_file = Path("data/jan_aushadhi.json")
-    with open(ja_file, "r") as f:
+    with open(ja_file, "r", encoding="utf-8") as f:
         ja_data = json.load(f)
         
     ja_count = 0
@@ -64,7 +64,7 @@ def seed_data():
         
     # 3. Seed nppa_prices
     nppa_file = Path("data/nppa_prices.json")
-    with open(nppa_file, "r") as f:
+    with open(nppa_file, "r", encoding="utf-8") as f:
         nppa_data = json.load(f)
         
     nppa_count = 0
@@ -88,7 +88,7 @@ def seed_data():
         
     # 4. Seed kendra_locations
     kendra_file = Path("data/kendra_locations.json")
-    with open(kendra_file, "r") as f:
+    with open(kendra_file, "r", encoding="utf-8") as f:
         kendra_data = json.load(f)
         
     kendra_count = 0
@@ -111,7 +111,7 @@ def seed_data():
         
     # 5. Seed bodhi_symptom_drug
     bodhi_file = Path("data/bodhi_symptom_drug.json")
-    with open(bodhi_file, "r") as f:
+    with open(bodhi_file, "r", encoding="utf-8") as f:
         bodhi_data = json.load(f)
         
     bodhi_count = 0
@@ -136,7 +136,7 @@ def seed_data():
         
     # 6. Seed bioequivalence_badges
     badges_file = Path("data/bioequivalence_badges.json")
-    with open(badges_file, "r") as f:
+    with open(badges_file, "r", encoding="utf-8") as f:
         badges_data = json.load(f)
         
     badge_count = 0
@@ -174,7 +174,7 @@ def seed_data():
     cursor = conn.cursor()
     
     interactions_file = Path("data/known_interactions.json")
-    with open(interactions_file, "r") as f:
+    with open(interactions_file, "r", encoding="utf-8") as f:
         interactions_data = json.load(f)
         
     interaction_count = 0
@@ -207,7 +207,7 @@ def seed_data():
         if not demo_path.exists():
             print(f"[seed_data] Warning: demo_{name}.json not found in data/demo/")
             continue
-        with open(demo_path, "r") as df:
+        with open(demo_path, "r", encoding="utf-8") as df:
             demo_record = json.load(df)
             print(f" - Found demo_{name}.json: id={demo_record.get('prescription_id')}, label='{demo_record.get('demo_label')}', medicines_count={len(demo_record.get('medicines', []))}")
 

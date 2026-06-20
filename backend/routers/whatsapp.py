@@ -199,7 +199,7 @@ def _resolve_for_whatsapp(medicines: list[dict]) -> list[dict]:
         if matched:
             raw_comp = extract_composition(matched)
             composition = raw_comp if raw_comp else [{"salt": name, "strength": strength or ""}]
-            branded_price = matched.get("price_per_strip")
+            branded_price = matched.get("price_inr", matched.get("price_per_strip"))
             branded_units = matched.get("units_per_strip", 10)
         else:
             composition = [{"salt": name, "strength": strength or ""}]
