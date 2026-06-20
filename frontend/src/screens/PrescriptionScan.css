@@ -39,7 +39,7 @@
 
 .scan-content {
   flex: 1;
-  padding: 0 20px 100px;
+  padding: 0 20px 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -279,11 +279,11 @@
 }
 .add-medicine-btn:hover { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-light); }
 
+/* Footer - non-sticky to avoid overlapping floating FAB */
 .scan-footer {
-  position: sticky;
-  bottom: 0;
-  padding: 16px 20px;
-  background: linear-gradient(to top, var(--color-bg) 75%, transparent);
+  margin-top: auto;
+  padding: 16px 20px 80px;
+  background: var(--color-bg);
 }
 
 @keyframes spin {

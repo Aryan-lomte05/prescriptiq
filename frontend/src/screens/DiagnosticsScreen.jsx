@@ -4,10 +4,12 @@ import { ChevronLeft, Search, Info } from 'lucide-react';
 import { api } from '../lib/api';
 import { SourceTag } from '../components/ui/SourceTag';
 import { Skeleton } from '../components/ui/Skeleton';
+import { useTranslation } from '../lib/i18n';
 import './DiagnosticsScreen.css';
 
 export const DiagnosticsScreen = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState([]);
@@ -28,7 +30,7 @@ export const DiagnosticsScreen = () => {
       setResults(response.results || []);
     } catch (err) {
       console.error(err);
-      setError('Failed to fetch diagnostics rates. Please verify your connection.');
+      setError(t('diagnostics.searchError'));
       setResults([]);
     } finally {
       setLoading(false);
@@ -50,10 +52,10 @@ export const DiagnosticsScreen = () => {
   return (
     <div className="transparency-card-screen diagnostics-screen">
       <div className="screen-header">
-        <button className="back-btn" onClick={() => navigate('/home')} aria-label="Back to Home">
+        <button className="back-btn" onClick={() => navigate('/home')} aria-label={t('diagnostics.backBtnAria')}>
           <ChevronLeft size={22} />
         </button>
-        <h2 className="font-display" style={{ fontSize: '1.25rem', margin: 0 }}>Diagnostics Price</h2>
+        <h2 className="font-display" style={{ fontSize: '1.25rem', margin: 0 }}>{t('diagnostics.title')}</h2>
         <div style={{ width: 40 }} />
       </div>
 
@@ -62,7 +64,7 @@ export const DiagnosticsScreen = () => {
           <input
             type="text"
             className="search-input"
-            placeholder="Search test (e.g. Lipid Profile, Chest X-ray)"
+            placeholder={t('diagnostics.placeholderSearch')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             style={{
@@ -114,7 +116,7 @@ export const DiagnosticsScreen = () => {
 
         {!loading && !error && query.trim() && results.length === 0 && (
           <div className="empty-state card" style={{ padding: 30, textAlign: 'center', color: 'var(--color-text-muted)' }}>
-            <p style={{ margin: 0, fontWeight: 500 }}>No government CGHS rates found for "{query}".</p>
+            <p style={{ margin: 0, fontWeight: 500 }}>{t('diagnostics.emptyNoRates', { query })}</p>
           </div>
         )}
 
@@ -122,7 +124,7 @@ export const DiagnosticsScreen = () => {
           <div className="empty-state card" style={{ padding: 40, textAlign: 'center', color: 'var(--color-text-muted)' }}>
             <Info size={32} style={{ margin: '0 auto 12px', color: 'var(--color-primary)', opacity: 0.8 }} />
             <p style={{ margin: 0, fontWeight: 500, fontSize: '0.9rem', lineHeight: 1.5 }}>
-              Enter a diagnostic test or scan name above to verify the government-mandated ceiling price under the CGHS Rate List.
+              {t('diagnostics.emptyInitial')}
             </p>
           </div>
         )}
@@ -156,10 +158,10 @@ export const DiagnosticsScreen = () => {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <span style={{ fontSize: '0.75rem', color: 'var(--color-text-light)', display: 'block', textTransform: 'uppercase', fontWeight: 600 }}>
-                      CGHS Rate
+                      {t('diagnostics.cghsRateLabel')}
                     </span>
                     <span className="price-val text-primary" style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--color-primary)' }}>
-                      {result.found && result.cghs_ceiling_rate !== null ? `₹${result.cghs_ceiling_rate}` : 'N/A'}
+                      {result.found && result.cghs_ceiling_rate !== null ? `₹${result.cghs_ceiling_rate}` : t('diagnostics.na')}
                     </span>
                   </div>
                 </div>
@@ -182,7 +184,7 @@ export const DiagnosticsScreen = () => {
                   }}
                 >
                   <span className="text-muted" style={{ fontSize: '0.75rem', color: 'var(--color-text-light)' }}>
-                    Benchmark Sourced
+                    {t('diagnostics.benchmarkSourced')}
                   </span>
                   <SourceTag source={result.source} date="2023-24" />
                 </div>

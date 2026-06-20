@@ -15,9 +15,12 @@ import './IcmrGuidelineCard.css';
  *   - No new third-party libraries
  *   - Vanilla CSS transitions for expand/collapse (no GSAP inside this sub-card)
  */
+import { useTranslation } from '../lib/i18n';
+
 export const IcmrGuidelineCard = ({ guideline }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const contentRef = useRef(null);
+  const { t } = useTranslation();
 
   if (!guideline) return null;
 
@@ -35,7 +38,7 @@ export const IcmrGuidelineCard = ({ guideline }) => {
         aria-controls={`icmr-content-${drug_class.replace(/\s+/g, '-')}`}
       >
         <div className="icmr-card__header-left">
-          <div className="icmr-card__badge">ICMR‑NIN Verified</div>
+          <div className="icmr-card__badge">{t('icmr.verified')}</div>
           <div className="icmr-card__title-block">
             <span className="icmr-card__drug-class">{drug_class}</span>
             <h4 className="icmr-card__title">{title}</h4>
@@ -59,7 +62,7 @@ export const IcmrGuidelineCard = ({ guideline }) => {
         {/* Triggered by badge */}
         {matched_medicine && (
           <div className="icmr-card__trigger">
-            <span className="icmr-card__trigger-label">Triggered by:</span>
+            <span className="icmr-card__trigger-label">{t('icmr.triggeredBy')}</span>
             <span className="icmr-card__trigger-value">{matched_medicine}</span>
           </div>
         )}
@@ -69,12 +72,12 @@ export const IcmrGuidelineCard = ({ guideline }) => {
           {/* Left: Diet */}
           <section className="icmr-card__col">
             <h5 className="icmr-card__col-heading icmr-card__col-heading--diet">
-              🥗 Dietary Guidance
+              {t('icmr.dietaryGuidance')}
             </h5>
 
             {diet?.recommended?.length > 0 && (
               <div className="icmr-card__list-group">
-                <div className="icmr-card__list-label icmr-card__list-label--recommend">Recommended</div>
+                <div className="icmr-card__list-label icmr-card__list-label--recommend">{t('icmr.recommended')}</div>
                 <ul className="icmr-card__list">
                   {diet.recommended.map((item, i) => (
                     <li key={i} className="icmr-card__list-item icmr-card__list-item--check">
@@ -88,7 +91,7 @@ export const IcmrGuidelineCard = ({ guideline }) => {
 
             {diet?.avoid?.length > 0 && (
               <div className="icmr-card__list-group">
-                <div className="icmr-card__list-label icmr-card__list-label--avoid">Avoid / Limit</div>
+                <div className="icmr-card__list-label icmr-card__list-label--avoid">{t('icmr.avoidLimit')}</div>
                 <ul className="icmr-card__list">
                   {diet.avoid.map((item, i) => (
                     <li key={i} className="icmr-card__list-item icmr-card__list-item--cross">
@@ -111,7 +114,7 @@ export const IcmrGuidelineCard = ({ guideline }) => {
           {/* Right: Lifestyle */}
           <section className="icmr-card__col">
             <h5 className="icmr-card__col-heading icmr-card__col-heading--lifestyle">
-              🏃 Lifestyle Guidance
+              {t('icmr.lifestyleGuidance')}
             </h5>
 
             <div className="icmr-card__lifestyle-list">
@@ -119,7 +122,7 @@ export const IcmrGuidelineCard = ({ guideline }) => {
                 <div className="icmr-card__lifestyle-item">
                   <div className="icmr-card__lifestyle-icon" aria-hidden="true">🏃</div>
                   <div>
-                    <div className="icmr-card__lifestyle-label">Exercise</div>
+                    <div className="icmr-card__lifestyle-label">{t('icmr.exercise')}</div>
                     <div className="icmr-card__lifestyle-text">{lifestyle.exercise}</div>
                   </div>
                 </div>
@@ -128,7 +131,7 @@ export const IcmrGuidelineCard = ({ guideline }) => {
                 <div className="icmr-card__lifestyle-item">
                   <div className="icmr-card__lifestyle-icon" aria-hidden="true">🌙</div>
                   <div>
-                    <div className="icmr-card__lifestyle-label">Sleep</div>
+                    <div className="icmr-card__lifestyle-label">{t('icmr.sleep')}</div>
                     <div className="icmr-card__lifestyle-text">{lifestyle.sleep}</div>
                   </div>
                 </div>
@@ -137,7 +140,7 @@ export const IcmrGuidelineCard = ({ guideline }) => {
                 <div className="icmr-card__lifestyle-item">
                   <div className="icmr-card__lifestyle-icon" aria-hidden="true">🧘</div>
                   <div>
-                    <div className="icmr-card__lifestyle-label">Stress Management</div>
+                    <div className="icmr-card__lifestyle-label">{t('icmr.stress')}</div>
                     <div className="icmr-card__lifestyle-text">{lifestyle.stress}</div>
                   </div>
                 </div>

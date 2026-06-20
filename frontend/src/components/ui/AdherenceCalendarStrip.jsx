@@ -22,7 +22,7 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
   const todayRef = useRef(null);
   const dayRefs = useRef({});
   const scrollContainerRef = useRef(null);
-  const { t, lang } = useTranslation();
+  const { t, lang, localeStr } = useTranslation();
 
   // Load taken logs from localStorage/idb on mount
   useEffect(() => {
@@ -54,7 +54,6 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
   const calendarDaysAndMarkers = useMemo(() => {
     const items = [];
     const today = new Date();
-    const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
     let prevMonthYear = null;
 
     for (let i = -90; i <= 365; i++) {
@@ -86,17 +85,16 @@ export const AdherenceCalendarStrip = ({ schedule, onDoseStatusChange, selectedD
       items.push(dayObj);
     }
     return items;
-  }, [todayStr, lang]);
+  }, [todayStr, localeStr]);
 
   // Current selected day metadata
   const selectedDayData = useMemo(() => {
-    const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
     const found = calendarDaysAndMarkers.find(d => !d.isMonthMarker && d.isoDate === selectedDay);
     return found || {
       isoDate: selectedDay,
       monthYear: new Date(selectedDay).toLocaleDateString(localeStr, { month: 'long', year: 'numeric' })
     };
-  }, [selectedDay, calendarDaysAndMarkers, lang]);
+  }, [selectedDay, calendarDaysAndMarkers, localeStr]);
 
   // Scroll to selected day/today on mount & selection changes
   useEffect(() => {

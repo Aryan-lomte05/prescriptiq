@@ -1,11 +1,13 @@
 import React, { useState, useRef } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, CheckCircle2, AlertCircle, Info } from 'lucide-react';
 import gsap from 'gsap';
+import { useTranslation } from '../../lib/i18n';
 import './InteractionSummary.css';
 
 export const InteractionSummary = ({ interactionCheck }) => {
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef(null);
+  const { t } = useTranslation();
 
   // If interactionCheck is null completely, render nothing or fall back gracefully
   if (!interactionCheck) return null;
@@ -61,16 +63,16 @@ export const InteractionSummary = ({ interactionCheck }) => {
             <div className="interaction-partial-left">
               <Info size={16} />
               <span className="interaction-all-clear-text">
-                Checked {checked_pairs} combinations. {unresolved_salts.length} medicine(s) could not be checked against the public interaction database.
+                {t('interaction.partialClearText', { checked: checked_pairs, unresolved: unresolved_salts.length })}
               </span>
             </div>
             <button 
               className="interaction-all-clear-methodology-btn"
               onClick={toggle}
               aria-expanded={isOpen}
-              aria-label="View methodology information"
+              aria-label={t('interaction.methodologyAria')}
             >
-              {isOpen ? 'Hide Info' : 'View Info'}
+              {isOpen ? t('interaction.hideInfo') : t('interaction.viewInfo')}
             </button>
           </div>
           {isOpen && (
@@ -88,16 +90,16 @@ export const InteractionSummary = ({ interactionCheck }) => {
           <div className="interaction-all-clear-left">
             <CheckCircle2 size={16} />
             <span className="interaction-all-clear-text">
-              ✓ No known interactions found among your {checked_pairs} prescribed medicines.
+              {t('interaction.allClearText', { count: checked_pairs })}
             </span>
           </div>
           <button 
             className="interaction-all-clear-methodology-btn"
             onClick={toggle}
             aria-expanded={isOpen}
-            aria-label="View methodology information"
+            aria-label={t('interaction.methodologyAria')}
           >
-            {isOpen ? 'Hide Info' : 'View Info'}
+            {isOpen ? t('interaction.hideInfo') : t('interaction.viewInfo')}
           </button>
         </div>
         {isOpen && (
@@ -116,15 +118,15 @@ export const InteractionSummary = ({ interactionCheck }) => {
         className="interaction-summary-trigger-btn"
         onClick={toggle}
         aria-expanded={isOpen}
-        aria-label={`Drug interaction alert: ${interactions_found.length} possible interactions found`}
+        aria-label={t('interaction.alertAria', { count: interactions_found.length })}
       >
         <div className="interaction-summary-pill-area">
           <span className={`interaction-summary-badge severity-${highestSeverity}`}>
             <AlertTriangle size={13} />
-            <span>{highestSeverity}</span>
+            <span>{t('interaction.severities.' + highestSeverity)}</span>
           </span>
           <span className="interaction-summary-label">
-            {interactions_found.length} possible interaction{interactions_found.length > 1 ? 's' : ''} found
+            {t('interaction.possibleInteractions', { count: interactions_found.length, plural: interactions_found.length > 1 ? 's' : '' })}
           </span>
         </div>
         {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -140,8 +142,8 @@ export const InteractionSummary = ({ interactionCheck }) => {
                     <span className="interaction-salts">
                       {item.salt_a} + {item.salt_b}
                     </span>
-                    <span className={`interaction-summary-badge severity-${item.severity}`}>
-                      {item.severity}
+                    <span className={`interaction-summary-badge severity-${item.severity.toLowerCase()}`}>
+                      {t('interaction.severities.' + item.severity.toLowerCase())}
                     </span>
                   </div>
                   
@@ -150,9 +152,9 @@ export const InteractionSummary = ({ interactionCheck }) => {
                   </p>
                   
                   <div className="interaction-source-row">
-                    <span className="interaction-source">Source: {item.source}</span>
+                    <span className="interaction-source">{t('interaction.source', { source: item.source })}</span>
                     <span className={`interaction-tier-badge ${item.data_tier === 'live_rxnorm' ? 'tier-live' : 'tier-offline'}`}>
-                      {item.data_tier === 'live_rxnorm' ? 'Live Check' : 'Checked Offline'}
+                      {item.data_tier === 'live_rxnorm' ? t('interaction.liveCheck') : t('interaction.offlineCheck')}
                     </span>
                   </div>
                 </div>
@@ -162,7 +164,7 @@ export const InteractionSummary = ({ interactionCheck }) => {
             <div className="interaction-summary-methodology">
               <Info size={14} className="interaction-summary-methodology-icon" />
               <div>
-                <strong>Methodology:</strong> {methodology_note}
+                <strong>{t('interaction.methodologyTitle')}</strong> {methodology_note}
               </div>
             </div>
           </div>

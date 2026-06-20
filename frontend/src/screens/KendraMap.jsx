@@ -7,6 +7,7 @@ import { calculateDistance } from '../lib/kendra/distance';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Card } from '../components/ui/Card';
 import { useAppState } from '../hooks/useAppState';
+import { useTranslation } from '../lib/i18n';
 import 'leaflet/dist/leaflet.css';
 import './KendraMap.css';
 
@@ -24,6 +25,7 @@ function ChangeMapView({ center }) {
 export const KendraMap = () => {
   const navigate = useNavigate();
   const { profile } = useAppState();
+  const { lang, t } = useTranslation();
   const userName = profile?.basicInfo?.name?.split(' ')[0] || '';
 
   // State
@@ -160,10 +162,10 @@ export const KendraMap = () => {
     <div className={`kendra-screen ${showAll ? 'layout-expanded' : ''}`}>
       {/* Header */}
       <header className="screen-header">
-        <button className="back-btn" onClick={() => navigate('/home')} aria-label="Go back">
+        <button className="back-btn" onClick={() => navigate('/home')} aria-label={t('kendra.backBtnAria')}>
           <ChevronLeft size={22} />
         </button>
-        <h1 className="screen-title font-display">Jan Aushadhi Kendras</h1>
+        <h1 className="screen-title font-display">{t('kendra.title')}</h1>
         <div className="header-right-avatar" style={{ width: 40 }} />
       </header>
 
@@ -173,14 +175,14 @@ export const KendraMap = () => {
           {locationStatus === 'acquiring' && (
             <div className="location-acquiring-chip">
               <Compass size={14} className="spinning-icon" />
-              <span>Locating Jan Aushadhi Kendras...</span>
+              <span>{t('kendra.locating')}</span>
             </div>
           )}
 
           {locationStatus === 'success' && userCoords && (
             <div className="location-teal-chip">
               <MapPin size={14} fill="currentColor" className="pulse-icon" />
-              <span>Using your current location</span>
+              <span>{t('kendra.usingCurrentLocation')}</span>
             </div>
           )}
 
@@ -188,7 +190,7 @@ export const KendraMap = () => {
             <Card padding="md" className="pincode-card">
               <div className="pincode-entry-box">
                 <label className="pincode-label">
-                  Enter your pincode to find nearby Jan Aushadhi Kendras.
+                  {t('kendra.pincodeLabel')}
                 </label>
                 <form onSubmit={handlePincodeSubmit} className="pincode-form">
                   <input
@@ -197,12 +199,12 @@ export const KendraMap = () => {
                     maxLength={6}
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                    placeholder="e.g. 400028"
+                    placeholder={t('kendra.pincodePlaceholder')}
                     className="pincode-input"
-                    aria-label="Pincode"
+                    aria-label={t('kendra.pincodeAria')}
                   />
                   <button type="submit" className="pincode-submit-btn font-semibold" disabled={pincode.length < 3}>
-                    Find Kendras
+                    {t('kendra.findKendrasBtn')}
                   </button>
                 </form>
               </div>
@@ -234,9 +236,9 @@ export const KendraMap = () => {
                 <circle cx="60" cy="50" r="10" fill="var(--color-primary-light)" stroke="var(--color-primary)" strokeWidth="3" />
               </svg>
             </div>
-            <h3 className="font-display" style={{ fontSize: '1.375rem', marginBottom: 8, marginTop: 16 }}>No Kendras Found</h3>
+            <h3 className="font-display" style={{ fontSize: '1.375rem', marginBottom: 8, marginTop: 16 }}>{t('kendra.noKendrasFound')}</h3>
             <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9375rem', maxWidth: '280px', margin: '0 auto' }}>
-              No Jan Aushadhi Kendras found for this pincode. Try a nearby pincode.
+              {t('kendra.noKendrasFoundSub')}
             </p>
           </div>
         )}
@@ -247,7 +249,7 @@ export const KendraMap = () => {
             
             {/* Rail view: only if not in showAll mode */}
             {!showAll && (
-              <div className="kendra-horizontal-rail" role="tablist" aria-label="Nearby Kendras">
+              <div className="kendra-horizontal-rail" role="tablist" aria-label={t('kendra.nearbyKendrasAria')}>
                 {railKendras.map((k) => {
                   const isSelected = selectedKendra?.kendra_id === k.kendra_id;
                   return (
@@ -263,7 +265,9 @@ export const KendraMap = () => {
                           {k.name.replace("Jan Aushadhi Kendra - ", "")}
                         </h4>
                         {k.distance !== null && (
-                          <span className="card-distance font-bold">{k.distance.toFixed(1)} km</span>
+                          <span className="card-distance font-bold">
+                            {k.distance.toFixed(1)} {lang === 'en' ? 'km' : 'किमी'}
+                          </span>
                         )}
                       </div>
                       
@@ -276,7 +280,7 @@ export const KendraMap = () => {
                           className="card-directions-link font-semibold"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <span>Directions</span>
+                          <span>{t('kendra.directions')}</span>
                           <ArrowRight size={10} style={{ marginLeft: 2 }} />
                         </a>
                       </div>
@@ -286,8 +290,10 @@ export const KendraMap = () => {
 
                 {hasMoreMatches && (
                   <div className="kendra-rail-card show-all-card" onClick={() => setShowAll(true)}>
-                    <span className="show-all-label font-bold text-primary">Show all</span>
-                    <span className="show-all-count text-xs">{filteredKendras.length} locations</span>
+                    <span className="show-all-label font-bold text-primary">{t('kendra.showAll')}</span>
+                    <span className="show-all-count text-xs">
+                      {t('kendra.locationsCount', { count: filteredKendras.length })}
+                    </span>
                     <ArrowRight size={16} className="show-all-arrow" />
                   </div>
                 )}
@@ -347,7 +353,7 @@ export const KendraMap = () => {
                         {selectedKendra.distance !== null && (
                           <div className="popup-distance-row">
                             <span className="popup-kendra-distance text-primary font-bold">
-                              {selectedKendra.distance.toFixed(1)} km away
+                              {t('kendra.away', { distance: selectedKendra.distance.toFixed(1) })}
                             </span>
                           </div>
                         )}
@@ -358,7 +364,7 @@ export const KendraMap = () => {
                           className="popup-directions-btn"
                         >
                           <Navigation size={12} fill="currentColor" style={{ transform: 'rotate(45deg)' }} />
-                          <span>Get Directions</span>
+                          <span>{t('kendra.getDirections')}</span>
                         </a>
                       </div>
                     </Popup>
@@ -371,9 +377,9 @@ export const KendraMap = () => {
             {showAll && (
               <div className="kendra-expanded-list-section">
                 <div className="expanded-list-header">
-                  <span className="month-title">All Kendras Nearby</span>
+                  <span className="month-title">{t('kendra.allKendrasNearby')}</span>
                   <button className="back-to-rail-btn text-primary font-bold text-sm" onClick={() => setShowAll(false)}>
-                    Close List
+                    {t('kendra.closeList')}
                   </button>
                 </div>
                 <div className="expanded-list-scroll">
@@ -389,13 +395,15 @@ export const KendraMap = () => {
                           <h4 className="expanded-kendra-name font-semibold">{k.name}</h4>
                           {k.distance !== null && (
                             <span className="expanded-kendra-distance font-bold text-primary">
-                              {k.distance.toFixed(1)} km
+                              {k.distance.toFixed(1)} {lang === 'en' ? 'km' : 'किमी'}
                             </span>
                           )}
                         </div>
                         <p className="expanded-kendra-address text-sm">{k.address}</p>
                         <div className="card-footer">
-                          <span className="card-footer-pincode text-xs text-muted">PIN: {k.pincode} | {k.district}</span>
+                          <span className="card-footer-pincode text-xs text-muted">
+                            {t('kendra.pinLabel', { pincode: k.pincode, district: k.district })}
+                          </span>
                           <a
                             href={`https://maps.google.com/?q=${k.lat},${k.lng}`}
                             target="_blank"
@@ -404,7 +412,7 @@ export const KendraMap = () => {
                             onClick={(e) => e.stopPropagation()}
                           >
                             <Navigation size={12} fill="currentColor" />
-                            <span>Get Directions</span>
+                            <span>{t('kendra.getDirections')}</span>
                           </a>
                         </div>
                       </div>

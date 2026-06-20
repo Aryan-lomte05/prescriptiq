@@ -1,11 +1,13 @@
 import React, { useState, useRef } from 'react';
 import { CheckCircle2, ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react';
 import gsap from 'gsap';
+import { useTranslation } from '../../lib/i18n';
 import './TrustBadge.css';
 
 export const TrustBadge = ({ trustBadge }) => {
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef(null);
+  const { t } = useTranslation();
 
   // Clean early return if prop is null
   if (!trustBadge) return null;
@@ -45,11 +47,11 @@ export const TrustBadge = ({ trustBadge }) => {
         className="trust-badge-trigger-btn"
         onClick={toggle}
         aria-expanded={isOpen}
-        aria-label="WHO-GMP Quality Certificate"
+        aria-label={t('trust.certAria')}
       >
         <span className="trust-badge-pill">
           <CheckCircle2 size={13} className="trust-badge-icon" />
-          <span className="trust-badge-text">WHO-GMP Certified</span>
+          <span className="trust-badge-text">{t('trust.certified')}</span>
           {isOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
         </span>
       </button>
@@ -64,19 +66,19 @@ export const TrustBadge = ({ trustBadge }) => {
             
             <div className="trust-badge-details">
               <div className="trust-badge-detail-item">
-                <span className="trust-badge-label">CDSCO Status:</span>
-                <span className="trust-badge-value">{cdsco_be_status || 'Exempt / Verified'}</span>
+                <span className="trust-badge-label">{t('trust.cdscoStatus')}</span>
+                <span className="trust-badge-value">{cdsco_be_status || t('trust.exemptVerified')}</span>
               </div>
               
               {manufacturer_certification_basis && (
                 <div className="trust-badge-detail-item">
-                  <span className="trust-badge-label">Certification Basis:</span>
+                  <span className="trust-badge-label">{t('trust.certBasis')}</span>
                   <span className="trust-badge-value">{manufacturer_certification_basis}</span>
                 </div>
               )}
               
               <div className="trust-badge-detail-item">
-                <span className="trust-badge-label">Source:</span>
+                <span className="trust-badge-label">{t('trust.source')}</span>
                 <span className="trust-badge-value">{source} v{version}</span>
               </div>
             </div>

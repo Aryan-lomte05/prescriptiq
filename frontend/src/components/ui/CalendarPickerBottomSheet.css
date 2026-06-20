@@ -6,11 +6,11 @@
   background: rgba(0, 0, 0, 0.4);
   z-index: 1000;
   backdrop-filter: blur(2px);
-  animation: fadeIn 0.25s ease-out;
+  animation: fadeIn 0.3s ease-out;
 }
 
 .picker-overlay.is-closing {
-  animation: fadeOut 0.2s ease-in forwards;
+  animation: fadeOut 0.3s ease-in forwards;
 }
 
 .picker-drawer {
@@ -32,17 +32,17 @@
 }
 
 .picker-drawer.is-closing {
-  animation: slideDown 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: slideDown 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
 @keyframes slideUp {
-  from { transform: translateX(-50%) translateY(100%); }
-  to { transform: translateX(-50%) translateY(0); }
+  from { transform: translateX(-50%) translateY(100%); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
 }
 
 @keyframes slideDown {
-  from { transform: translateX(-50%) translateY(0); }
-  to { transform: translateX(-50%) translateY(100%); }
+  from { transform: translateX(-50%) translateY(0); opacity: 1; }
+  to { transform: translateX(-50%) translateY(100%); opacity: 0; }
 }
 
 @keyframes fadeIn {

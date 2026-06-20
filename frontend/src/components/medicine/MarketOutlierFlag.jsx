@@ -1,11 +1,13 @@
 import React, { useState, useRef } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, Info } from 'lucide-react';
 import gsap from 'gsap';
+import { useTranslation } from '../../lib/i18n';
 import './MarketOutlierFlag.css';
 
 export const MarketOutlierFlag = ({ marketContext }) => {
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef(null);
+  const { lang, t, localeStr } = useTranslation();
 
   // Early return if null or not an outlier
   if (!marketContext || !marketContext.is_outlier) return null;
@@ -43,7 +45,7 @@ export const MarketOutlierFlag = ({ marketContext }) => {
   };
 
   const formatCurrency = (val) => {
-    return new Intl.NumberFormat('en-IN', {
+    return new Intl.NumberFormat(localeStr, {
       style: 'currency',
       currency: 'INR',
       minimumFractionDigits: 2,
@@ -57,11 +59,11 @@ export const MarketOutlierFlag = ({ marketContext }) => {
         className="market-outlier-trigger-btn"
         onClick={toggle}
         aria-expanded={isOpen}
-        aria-label={`Market price warning: ${price_ratio}x typical price`}
+        aria-label={t('market.alertAria', { ratio: price_ratio })}
       >
         <span className="market-outlier-pill">
           <AlertTriangle size={13} className="market-outlier-icon" />
-          <span className="market-outlier-pill-text">{price_ratio}x typical price</span>
+          <span className="market-outlier-pill-text">{t('market.typicalPriceLabel', { ratio: price_ratio })}</span>
           {isOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
         </span>
       </button>
@@ -77,28 +79,28 @@ export const MarketOutlierFlag = ({ marketContext }) => {
             <div className="market-outlier-details">
               <div className="market-outlier-metrics">
                 <div className="market-outlier-metric-item">
-                  <span className="market-outlier-metric-label">This Brand's Price</span>
+                  <span className="market-outlier-metric-label">{t('market.brandPrice')}</span>
                   <span className="market-outlier-metric-value">{formatCurrency(prescribed_price)}</span>
                 </div>
                 <div className="market-outlier-metric-item">
-                  <span className="market-outlier-metric-label">Typical Price</span>
+                  <span className="market-outlier-metric-label">{t('market.typicalPrice')}</span>
                   <span className="market-outlier-metric-value">{formatCurrency(weighted_average_price)}</span>
                 </div>
                 <div className="market-outlier-metric-item">
-                  <span className="market-outlier-metric-label">Median Price</span>
+                  <span className="market-outlier-metric-label">{t('market.medianPrice')}</span>
                   <span className="market-outlier-metric-value">{formatCurrency(median_price)}</span>
                 </div>
               </div>
               
               <div className="market-outlier-detail-item">
-                <span className="market-outlier-label">Sample Brands ({sample_size} compared):</span>
+                <span className="market-outlier-label">{t('market.sampleBrands', { count: sample_size })}</span>
                 <span className="market-outlier-value">
-                  {sample_brands && sample_brands.length > 0 ? sample_brands.join(', ') : 'None listed'}
+                  {sample_brands && sample_brands.length > 0 ? sample_brands.join(', ') : t('market.noneListed')}
                 </span>
               </div>
               
               <div className="market-outlier-detail-item">
-                <span className="market-outlier-label">Methodology:</span>
+                <span className="market-outlier-label">{t('market.methodology')}</span>
                 <span className="market-outlier-value">{methodology_note}</span>
               </div>
             </div>

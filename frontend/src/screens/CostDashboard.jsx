@@ -7,27 +7,14 @@ import { useAppState } from '../hooks/useAppState';
 import { Skeleton } from '../components/ui/Skeleton';
 import './CostDashboard.css';
 import { BarChart2 } from 'lucide-react';
+import { useTranslation } from '../lib/i18n';
 
-const PERIOD_LABELS = { course: 'Course', '30d': '30 Days', '3mo': '3 Months', '6mo': '6 Months' };
-
-const REAL_WORLD_EQUIVALENTS = [
-  { threshold: 500,   text: '\u2248 a day of household grocery shopping' },
-  { threshold: 1500,  text: '\u2248 a month of morning newspaper deliveries' },
-  { threshold: 3000,  text: '\u2248 a child\u2019s school stationery for a term' },
-  { threshold: 6000,  text: '\u2248 2 months of cooking gas refills' },
-  { threshold: 10000, text: '\u2248 3 months of school fees at a government school' },
-  { threshold: 20000, text: '\u2248 a domestic flight ticket' },
-  { threshold: Infinity, text: '\u2248 a meaningful financial relief' },
-];
-
-function getRealWorldNote(savings) {
-  const match = REAL_WORLD_EQUIVALENTS.find(e => savings <= e.threshold);
-  return match ? match.text : '';
-}
+// Helpers moved inside the component to have access to context t()
 
 export const CostDashboard = () => {
   const navigate = useNavigate();
   const { history, loading: appLoading } = useAppState();
+  const { t, lang } = useTranslation();
   const [period, setPeriod] = useState('course');
   const [sortBy, setSortBy] = useState('courseSaving');
   const [sortAsc, setSortAsc] = useState(false);
@@ -36,6 +23,27 @@ export const CostDashboard = () => {
   const chartInstance = useRef(null);
   const savingsNumRef = useRef(null);
   const prevSavingsRef = useRef(0);
+
+  const periodLabels = {
+    course: t('cost.periodLabels.course'),
+    '30d': t('cost.periodLabels.30d'),
+    '3mo': t('cost.periodLabels.3mo'),
+    '6mo': t('cost.periodLabels.6mo')
+  };
+
+  const getRealWorldNote = (savings) => {
+    const equivalents = [
+      { threshold: 500,   text: t('cost.realWorld.groceries') },
+      { threshold: 1500,  text: t('cost.realWorld.newspaper') },
+      { threshold: 3000,  text: t('cost.realWorld.stationery') },
+      { threshold: 6000,  text: t('cost.realWorld.cookingGas') },
+      { threshold: 10000, text: t('cost.realWorld.schoolFees') },
+      { threshold: 20000, text: t('cost.realWorld.flight') },
+      { threshold: Infinity, text: t('cost.realWorld.relief') },
+    ];
+    const match = equivalents.find(e => savings <= e.threshold);
+    return match ? match.text : '';
+  };
 
   // Build per-medicine breakdown from history
   const medicineBreakdown = useMemo(() => {
@@ -68,15 +76,14 @@ export const CostDashboard = () => {
           <button className="back-btn" onClick={() => navigate(-1)}>
             <ChevronLeft size={22} />
           </button>
-          <h2 className="font-display" style={{ fontSize: '1.5rem' }}>Cost Projection</h2>
+          <h2 className="font-display" style={{ fontSize: '1.5rem' }}>{t('cost.title')}</h2>
           <div style={{ width: 40 }} />
         </div>
         <div className="flex flex-col items-center justify-center flex-1 p-4 text-center">
-          <BarChart2 size={48} className="text-primary mb-4" />
-          <h3 className="font-display text-2xl mb-2">No Cost Data</h3>
-          <p className="text-muted mb-4">Cost data will appear here once you have scanned a prescription.</p>
+          <h3 className="font-display text-2xl mb-2">{t('cost.noCostData')}</h3>
+          <p className="text-muted mb-4">{t('cost.noCostDataSub')}</p>
           <button className="btn btn-primary" onClick={() => navigate('/intake')}>
-            Scan Prescription
+            {t('cost.scanBtn')}
           </button>
         </div>
       </div>
@@ -156,7 +163,9 @@ export const CostDashboard = () => {
 
     const brandedData = dayPoints.map(d => +(brandedPerDay * d).toFixed(2));
     const genericData = dayPoints.map(d => +(genericPerDay * d).toFixed(2));
-    const labels = dayPoints.map(d => (days <= 10 ? `Day ${d}` : d === 0 ? 'Start' : `Day ${d}`));
+    const dayLabelText = lang === 'en' ? 'Day' : (lang === 'hi' ? 'दिन' : 'दिवस');
+    const startLabelText = lang === 'en' ? 'Start' : (lang === 'hi' ? 'शुरू' : 'सुरुवात');
+    const labels = dayPoints.map(d => (days <= 10 ? `${dayLabelText} ${d}` : d === 0 ? startLabelText : `${dayLabelText} ${d}`));
 
     chartInstance.current = new Chart(chartRef.current, {
       type: 'line',
@@ -164,7 +173,7 @@ export const CostDashboard = () => {
         labels,
         datasets: [
           {
-            label: 'Branded Route',
+            label: t('cost.chart.brandedRoute'),
             data: brandedData,
             borderColor: '#f87171',
             backgroundColor: 'rgba(248, 113, 113, 0.08)',
@@ -176,7 +185,7 @@ export const CostDashboard = () => {
             borderWidth: 2.5,
           },
           {
-            label: 'Generic Route',
+            label: t('cost.chart.genericRoute'),
             data: genericData,
             borderColor: '#01696f',
             backgroundColor: 'rgba(1, 105, 111, 0.08)',
@@ -205,8 +214,8 @@ export const CostDashboard = () => {
                 const label = ctx.dataset.label;
                 const val = Math.round(ctx.raw).toLocaleString('en-IN');
                 const saving = Math.round(brandedData[ctx.dataIndex] - genericData[ctx.dataIndex]).toLocaleString('en-IN');
-                if (label === 'Branded Route') return `${label}: ₹${val}`;
-                return [`${label}: ₹${val}`, `Saving: ₹${saving}`];
+                if (ctx.datasetIndex === 0) return `${label}: ₹${val}`;
+                return [`${label}: ₹${val}`, `${t('cost.chart.saving')}₹${saving}`];
               },
             },
           },
@@ -254,14 +263,14 @@ export const CostDashboard = () => {
         <button className="back-btn" onClick={() => navigate(-1)} aria-label="Go back">
           <ChevronLeft size={22} />
         </button>
-        <h2 className="font-display cost-title">Cost Projection</h2>
+        <h2 className="font-display cost-title">{t('cost.title')}</h2>
         <div style={{ width: 40 }} />
       </div>
 
       <div className="cost-content fade-in-up">
         {/* Period Tabs */}
         <div className="period-tabs" role="tablist">
-          {Object.entries(PERIOD_LABELS).map(([p, label]) => (
+          {Object.entries(periodLabels).map(([p, label]) => (
             <button
               key={p}
               className={`period-tab ${period === p ? 'active' : ''}`}
@@ -279,10 +288,10 @@ export const CostDashboard = () => {
         <div className="savings-hero-large">
           <span className="savings-hero-label">
             <TrendingDown size={16} style={{ marginRight: 6, verticalAlign: 'middle' }} />
-            If generic route followed
+            {t('cost.genericRouteTitle')}
           </span>
           <h1 className="font-display text-amber savings-number" ref={savingsNumRef}>₹0</h1>
-          <span className="savings-subtext">saved over {PERIOD_LABELS[period].toLowerCase()}</span>
+          <span className="savings-subtext">{t('cost.savedOver', { period: periodLabels[period].toLowerCase() })}</span>
           {realWorldNote && (
             <span className="real-world-note">{realWorldNote}</span>
           )}
@@ -291,12 +300,12 @@ export const CostDashboard = () => {
         {/* KPI Cards */}
         <div className="kpi-row">
           <div className="kpi-card">
-            <span className="kpi-label">Branded</span>
+            <span className="kpi-label">{t('cost.branded')}</span>
             <span className="kpi-val kpi-branded">₹{Math.round(currentData.prescribed).toLocaleString('en-IN')}</span>
           </div>
           <div className="kpi-card kpi-card--divider" />
           <div className="kpi-card">
-            <span className="kpi-label">Generic Listed</span>
+            <span className="kpi-label">{t('cost.genericListed')}</span>
             <span className="kpi-val kpi-generic">₹{Math.round(currentData.generic).toLocaleString('en-IN')}</span>
           </div>
         </div>
@@ -309,47 +318,47 @@ export const CostDashboard = () => {
         {/* Per-Medicine Breakdown Table */}
         {sortedBreakdown.length > 0 && (
           <div className="breakdown-section">
-            <p className="section-label" style={{ padding: '0 0 10px' }}>Per-Medicine Breakdown</p>
+            <p className="section-label" style={{ padding: '0 0 10px' }}>{t('cost.breakdownTitle')}</p>
             <div className="breakdown-table-wrap">
               <table className="breakdown-table" role="grid">
                 <thead>
                   <tr>
-                    <th className="col-medicine">Medicine</th>
+                    <th className="col-medicine">{t('cost.table.medicine')}</th>
                     <th
                       className={`col-price sortable ${sortBy === 'brandedStrip' ? 'sorted' : ''}`}
                       onClick={() => handleSort('brandedStrip')}
                       role="columnheader"
                       aria-sort={sortBy === 'brandedStrip' ? (sortAsc ? 'ascending' : 'descending') : 'none'}
                     >
-                      Branded/Strip <SortIcon col="brandedStrip" />
+                      {t('cost.table.brandedStrip')} <SortIcon col="brandedStrip" />
                     </th>
                     <th
                       className={`col-price sortable ${sortBy === 'genericStrip' ? 'sorted' : ''}`}
                       onClick={() => handleSort('genericStrip')}
                       aria-sort={sortBy === 'genericStrip' ? (sortAsc ? 'ascending' : 'descending') : 'none'}
                     >
-                      Generic/Strip <SortIcon col="genericStrip" />
+                      {t('cost.table.genericStrip')} <SortIcon col="genericStrip" />
                     </th>
                     <th
                       className={`col-saving sortable ${sortBy === 'courseSaving' ? 'sorted' : ''}`}
                       onClick={() => handleSort('courseSaving')}
                       aria-sort={sortBy === 'courseSaving' ? (sortAsc ? 'ascending' : 'descending') : 'none'}
                     >
-                      Course Save <SortIcon col="courseSaving" />
+                      {t('cost.table.courseSave')} <SortIcon col="courseSaving" />
                     </th>
                     <th
                       className={`col-saving sortable ${sortBy === 'sixMonthSaving' ? 'sorted' : ''}`}
                       onClick={() => handleSort('sixMonthSaving')}
                       aria-sort={sortBy === 'sixMonthSaving' ? (sortAsc ? 'ascending' : 'descending') : 'none'}
                     >
-                      6M Save <SortIcon col="sixMonthSaving" />
+                      {t('cost.table.sixMonthSave')} <SortIcon col="sixMonthSaving" />
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {sortedBreakdown.map((med, i) => (
                     <tr key={i} className="breakdown-row">
-                      <td className="col-medicine">
+                       <td className="col-medicine">
                         <span className="med-name-cell">{med.name}</span>
                       </td>
                       <td className="col-price branded-price">
@@ -370,7 +379,7 @@ export const CostDashboard = () => {
               </table>
             </div>
             <p className="table-footnote">
-              Generic prices sourced from Jan Aushadhi PMBJP catalog. Data may vary — always confirm at your nearest kendra.
+              {t('cost.table.footnote')}
             </p>
           </div>
         )}

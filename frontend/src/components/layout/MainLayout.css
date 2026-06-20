@@ -81,16 +81,6 @@
   line-height: 1;
 }
 
-/* FAB wrapper — absolutely centred above the nav bar */
-.nav-fab-wrap {
-  position: absolute;
-  bottom: 68px; /* sits flush on top of the nav bar height */
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 30;
-  padding-bottom: 4px; /* breathing room above the border */
-}
-
 /* The FAB button itself */
 .nav-fab {
   position: absolute;

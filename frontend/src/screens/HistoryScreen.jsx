@@ -4,12 +4,14 @@ import { ChevronLeft, TrendingDown, ChevronRight, BarChart2 } from 'lucide-react
 import { Chart } from 'chart.js/auto';
 import { useAppState } from '../hooks/useAppState';
 import { Skeleton } from '../components/ui/Skeleton';
+import { useTranslation } from '../lib/i18n';
 import './HistoryScreen.css';
 import { FileText } from 'lucide-react';
 
 export const HistoryScreen = () => {
   const navigate = useNavigate();
   const { history, loading: appLoading } = useAppState();
+  const { t, lang, localeStr } = useTranslation();
   const chartRef = useRef(null);
   const chartInstance = useRef(null);
 
@@ -23,7 +25,7 @@ export const HistoryScreen = () => {
     const groups = {};
     history.forEach(rec => {
       const d = rec.date ? new Date(rec.date) : new Date(rec.timestamp || Date.now());
-      const key = d.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+      const key = d.toLocaleString(localeStr, { month: 'long', year: 'numeric' });
       if (!groups[key]) {
         groups[key] = { month: key, records: [], totalSaved: 0, sortKey: d.getTime() };
       }
@@ -32,7 +34,7 @@ export const HistoryScreen = () => {
     });
     // Sort groups newest first
     return Object.values(groups).sort((a, b) => b.sortKey - a.sortKey);
-  }, [history]);
+  }, [history, localeStr]);
 
   // Top-5 most-prescribed compositions
   const topCompositions = useMemo(() => {
@@ -57,7 +59,7 @@ export const HistoryScreen = () => {
     const byMonthKey = {};
     history.forEach(rec => {
       const d = rec.date ? new Date(rec.date) : new Date(rec.timestamp || Date.now());
-      const label = d.toLocaleString('en-IN', { month: 'short', year: '2-digit' });
+      const label = d.toLocaleString(localeStr, { month: 'short', year: '2-digit' });
       const ts = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
       if (!byMonthKey[label]) {
         byMonthKey[label] = ts;
@@ -77,7 +79,7 @@ export const HistoryScreen = () => {
       saved: sorted.map(([, v]) => Math.round(v.saved)),
       spent: sorted.map(([, v]) => Math.round(v.spent)),
     };
-  }, [history]);
+  }, [history, localeStr]);
 
   useEffect(() => {
     if (!chartRef.current || chartData.labels.length === 0) return;
@@ -89,7 +91,7 @@ export const HistoryScreen = () => {
         labels: chartData.labels,
         datasets: [
           {
-            label: 'Generic Saving',
+            label: t('history.chart.genericSaving'),
             data: chartData.saved,
             backgroundColor: '#d97706',
             borderRadius: 6,
@@ -97,7 +99,7 @@ export const HistoryScreen = () => {
             stack: 'group',
           },
           {
-            label: 'Net Spend',
+            label: t('history.chart.netSpend'),
             data: chartData.spent,
             backgroundColor: 'var(--color-border)',
             borderRadius: 6,
@@ -160,7 +162,7 @@ export const HistoryScreen = () => {
         <button className="back-btn" onClick={() => navigate('/home')} aria-label="Go back">
           <ChevronLeft size={22} />
         </button>
-        <h2 className="font-display" style={{ fontSize: '1.75rem' }}>History</h2>
+        <h2 className="font-display" style={{ fontSize: '1.75rem' }}>{t('history.title')}</h2>
         <div style={{ width: 40 }} />
       </div>
 
@@ -169,9 +171,9 @@ export const HistoryScreen = () => {
         <div className="history-savings-banner">
           <TrendingDown size={18} color="var(--color-amber)" />
           <span>
-            Total saved with generics:{' '}
+            {t('history.totalSaved')}{' '}
             <strong className="text-amber">₹{lifetimeSavings.toLocaleString('en-IN')}</strong>
-            {' '}across {history.length} prescription{history.length !== 1 ? 's' : ''}
+            {' '}{t('history.acrossCount', { count: history.length, plural: history.length !== 1 ? 's' : '' })}
           </span>
         </div>
       )}
@@ -182,7 +184,7 @@ export const HistoryScreen = () => {
           <div className="history-chart-section">
             <p className="section-label">
               <BarChart2 size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />
-              Monthly Spend
+              {t('history.monthlySpend')}
             </p>
             <div className="history-chart-wrap">
               <canvas ref={chartRef} />
@@ -193,7 +195,7 @@ export const HistoryScreen = () => {
         {/* Top Compositions */}
         {topCompositions.length > 0 && (
           <div className="compositions-section">
-            <p className="section-label">Most Prescribed Compositions</p>
+            <p className="section-label">{t('history.mostPrescribed')}</p>
             <div className="compositions-chips">
               {topCompositions.map((c, i) => (
                 <span
@@ -220,12 +222,12 @@ export const HistoryScreen = () => {
                 <line x1="48" y1="68" x2="60" y2="68" stroke="var(--color-border)" strokeWidth="3" strokeLinecap="round" />
               </svg>
             </div>
-            <h3 className="font-display" style={{ fontSize: '1.375rem', marginBottom: 8 }}>No prescriptions yet</h3>
+            <h3 className="font-display" style={{ fontSize: '1.375rem', marginBottom: 8 }}>{t('history.noPrescriptions')}</h3>
             <p style={{ marginBottom: 20, color: 'var(--color-text-muted)', fontSize: '0.9375rem' }}>
-              Scan your first prescription to start tracking your savings.
+              {t('history.scanPrompt')}
             </p>
             <button className="btn btn-primary" onClick={() => navigate('/intake')}>
-              Scan Now
+              {t('history.scanNow')}
             </button>
           </div>
         ) : (
@@ -235,14 +237,14 @@ export const HistoryScreen = () => {
                 <div className="month-header">
                   <h3 className="month-title">{group.month}</h3>
                   {group.totalSaved > 0 && (
-                    <span className="month-saved">Saved ₹{Math.round(group.totalSaved).toLocaleString('en-IN')}</span>
+                    <span className="month-saved">{t('history.savedAmount', { amount: Math.round(group.totalSaved).toLocaleString('en-IN') })}</span>
                   )}
                 </div>
                 <div className="month-timeline">
                   {group.records.map((rec, j) => {
                     const hasGeneric = (rec.savings || 0) > 0;
                     const d = rec.date ? new Date(rec.date) : new Date(rec.timestamp || Date.now());
-                    const dateStr = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                    const dateStr = d.toLocaleDateString(localeStr, { day: 'numeric', month: 'short' });
                     return (
                       <div key={j} className="timeline-item">
                         <div className="timeline-dot-wrap">
@@ -259,14 +261,14 @@ export const HistoryScreen = () => {
                           <div className="tl-card-header">
                             <span className="tl-date">{dateStr}</span>
                             <span className={`tl-badge ${hasGeneric ? 'tl-badge-teal' : 'tl-badge-amber'}`}>
-                              {hasGeneric ? 'Generic Matched' : 'No Match'}
+                              {hasGeneric ? t('history.genericMatched') : t('history.noMatch')}
                             </span>
                           </div>
-                          <div className="tl-symptoms">{rec.symptoms || 'General checkup'}</div>
+                          <div className="tl-symptoms">{rec.symptoms || t('history.generalCheckup')}</div>
                           <div className="tl-footer">
-                            <span className="tl-meds">{(rec.medicines || []).length} medicines</span>
+                            <span className="tl-meds">{t('history.medicinesCount', { count: (rec.medicines || []).length })}</span>
                             {hasGeneric && (
-                              <span className="tl-saving">Saved ₹{Math.round(rec.savings).toLocaleString('en-IN')}</span>
+                              <span className="tl-saving">{t('history.savedAmount', { amount: Math.round(rec.savings).toLocaleString('en-IN') })}</span>
                             )}
                           </div>
                           <ChevronRight size={16} className="tl-chevron" />

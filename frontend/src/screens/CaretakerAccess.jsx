@@ -10,11 +10,13 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Shield, UserPlus, Trash2, Send, CheckCircle2 } from 'lucide-react';
 import * as idb from 'idb-keyval';
 import { useAppState } from '../hooks/useAppState';
+import { useTranslation } from '../lib/i18n';
 import './CaretakerAccess.css';
 
 export const CaretakerAccess = () => {
   const navigate = useNavigate();
   const { profile } = useAppState();
+  const { t } = useTranslation();
 
   const [alertEnabled, setAlertEnabled] = useState(false);
   const [caretakers, setCaretakers] = useState([
@@ -94,10 +96,10 @@ export const CaretakerAccess = () => {
   return (
     <div className="caretaker-access-screen">
       <div className="screen-header">
-        <button className="back-btn" onClick={() => navigate('/profile')} aria-label="Back to Profile">
+        <button className="back-btn" onClick={() => navigate('/profile')} aria-label={t('caretaker.backBtnAria')}>
           <ChevronLeft size={22} />
         </button>
-        <h2 className="font-display" style={{ fontSize: '1.5rem' }}>Caretaker Access</h2>
+        <h2 className="font-display" style={{ fontSize: '1.5rem' }}>{t('caretaker.title')}</h2>
         <div style={{ width: 40 }} />
       </div>
 
@@ -106,27 +108,27 @@ export const CaretakerAccess = () => {
         <div className="permissions-card card">
           <div className="permissions-header">
             <Shield size={20} color="var(--color-primary)" />
-            <h3>Read-Only Access Limits</h3>
+            <h3>{t('caretaker.permissionsTitle')}</h3>
           </div>
           <p className="permissions-intro">
-            To coordinate support while protecting your privacy, linked caretakers are granted restricted access:
+            {t('caretaker.permissionsIntro')}
           </p>
           <div className="permissions-lists">
             <div className="permissions-list-section">
-              <h4>What they CAN see</h4>
+              <h4>{t('caretaker.canSeeTitle')}</h4>
               <ul>
-                <li>Medicine course schedule</li>
-                <li>Dose adherence history timeline</li>
-                <li>Upcoming medicine refill reminders</li>
+                <li>{t('caretaker.canSeeItems.schedule')}</li>
+                <li>{t('caretaker.canSeeItems.history')}</li>
+                <li>{t('caretaker.canSeeItems.refills')}</li>
               </ul>
             </div>
             <div className="permissions-list-section">
-              <h4>What is strictly HIDDEN</h4>
+              <h4>{t('caretaker.hiddenTitle')}</h4>
               <ul>
-                <li>Symptom logs and voice intake notes</li>
-                <li>Drug composition allergy/sensitivity profiles</li>
-                <li>Long-term conditions and age/gender data</li>
-                <li>Other profile files and records</li>
+                <li>{t('caretaker.hiddenItems.symptoms')}</li>
+                <li>{t('caretaker.hiddenItems.allergies')}</li>
+                <li>{t('caretaker.hiddenItems.chronic')}</li>
+                <li>{t('caretaker.hiddenItems.other')}</li>
               </ul>
             </div>
           </div>
@@ -136,8 +138,8 @@ export const CaretakerAccess = () => {
         <div className="adherence-alert-card card">
           <div className="toggle-container">
             <div>
-              <h3>Dose Reminders</h3>
-              <p>Send an automated notification to caretakers if a dose is not marked as taken</p>
+              <h3>{t('caretaker.remindersTitle')}</h3>
+              <p>{t('caretaker.remindersSub')}</p>
             </div>
             <label className="switch" htmlFor="adherence-switch">
               <input 
@@ -152,11 +154,11 @@ export const CaretakerAccess = () => {
 
           {alertEnabled && (
             <div className="notification-preview">
-              <div className="preview-label">Caretaker Alert Preview</div>
+              <div className="preview-label">{t('caretaker.alertPreviewTitle')}</div>
               <div className="preview-bubble">
-                <div className="preview-title">Adherence Alert</div>
+                <div className="preview-title">{t('caretaker.alertPreviewHeader')}</div>
                 <div className="preview-body">
-                  {patientName} hasn't marked their evening dose of Metformin as taken yet.
+                  {t('caretaker.alertPreviewText', { patientName })}
                 </div>
               </div>
             </div>
@@ -165,7 +167,7 @@ export const CaretakerAccess = () => {
 
         {/* Linked Caretakers List */}
         <section className="caretaker-section">
-          <h3>Active Caretakers</h3>
+          <h3>{t('caretaker.activeTitle')}</h3>
           {caretakers.length > 0 ? (
             <div className="caretaker-list">
               {caretakers.map(c => (
@@ -173,53 +175,53 @@ export const CaretakerAccess = () => {
                   <div className="caretaker-info">
                     <span className="caretaker-name">{c.name}</span>
                     <span className="caretaker-email">{c.email}</span>
-                    <span className="caretaker-date">Linked on {c.linkedAt}</span>
+                    <span className="caretaker-date">{t('caretaker.linkedOn', { date: c.linkedAt })}</span>
                   </div>
                   <button 
                     className="revoke-btn" 
                     onClick={() => handleRevokeCaretaker(c.id)}
-                    aria-label={`Revoke access for ${c.name}`}
+                    aria-label={t('caretaker.revokeAria', { name: c.name })}
                   >
-                    <Trash2 size={16} /> Revoke
+                    <Trash2 size={16} /> {t('caretaker.revokeBtn')}
                   </button>
                 </div>
               ))}
             </div>
           ) : (
             <div className="empty-caretaker-box card">
-              <p>No caretakers are linked to your profile.</p>
+              <p>{t('caretaker.noCaretakers')}</p>
             </div>
           )}
         </section>
 
         {/* Invitation Form */}
         <section className="caretaker-section">
-          <h3>Invite Caretaker</h3>
+          <h3>{t('caretaker.inviteTitle')}</h3>
           <form className="invite-form card" onSubmit={generateInvite}>
             <div className="form-group">
-              <label htmlFor="invite-name">Caretaker Name</label>
+              <label htmlFor="invite-name">{t('caretaker.labelName')}</label>
               <input 
                 id="invite-name"
                 type="text" 
-                placeholder="e.g. Ramesh Duggal" 
+                placeholder={t('caretaker.placeholderName')} 
                 value={inviteName}
                 onChange={e => setInviteName(e.target.value)}
                 required
               />
             </div>
             <div className="form-group">
-              <label htmlFor="invite-email">Caretaker Email</label>
+              <label htmlFor="invite-email">{t('caretaker.labelEmail')}</label>
               <input 
                 id="invite-email"
                 type="email" 
-                placeholder="e.g. ramesh@example.com" 
+                placeholder={t('caretaker.placeholderEmail')} 
                 value={inviteEmail}
                 onChange={e => setInviteEmail(e.target.value)}
                 required
               />
             </div>
             <button type="submit" className="btn btn-primary invite-btn">
-              <UserPlus size={16} /> Generate Invite Code
+              <UserPlus size={16} /> {t('caretaker.generateInviteBtn')}
             </button>
           </form>
 
@@ -227,32 +229,32 @@ export const CaretakerAccess = () => {
             <div className="invite-code-card card">
               <div className="code-success">
                 <CheckCircle2 size={18} color="var(--color-success)" />
-                <span>Invite code generated successfully!</span>
+                <span>{t('caretaker.inviteSuccess')}</span>
               </div>
               <div className="code-display">
                 <code>{justGeneratedCode}</code>
               </div>
               <p className="code-instructions">
-                Share this code with your caretaker. Note: This code is stored locally on this device as a mock pending invite.
+                {t('caretaker.codeInstructions')}
               </p>
             </div>
           )}
 
           {pendingInvites.length > 0 && (
             <div className="pending-invites">
-              <h4 style={{ margin: '16px 0 8px' }}>Pending Invitations</h4>
+              <h4 style={{ margin: '16px 0 8px' }}>{t('caretaker.pendingTitle')}</h4>
               {pendingInvites.map(inv => (
                 <div key={inv.id} className="pending-row card">
                   <div className="pending-info">
                     <span className="pending-name">{inv.name}</span>
                     <span className="pending-email">{inv.email}</span>
-                    <span className="pending-code">Code: <code>{inv.code}</code></span>
+                    <span className="pending-code">{t('caretaker.pendingCode')}<code>{inv.code}</code></span>
                   </div>
                   <button 
                     className="btn btn-ghost btn-sm cancel-btn"
                     onClick={() => handleCancelInvite(inv.id)}
                   >
-                    Cancel
+                    {t('caretaker.cancelBtn')}
                   </button>
                 </div>
               ))}

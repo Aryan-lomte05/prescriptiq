@@ -35,7 +35,7 @@ const SLOT_HOURS = {
 export const ScheduleScreen = () => {
   const navigate = useNavigate();
   const { schedule, setSchedule } = useAppState();
-  const { lang, t } = useTranslation();
+  const { lang, t, localeStr } = useTranslation();
 
   const [selectedDay, setSelectedDay] = useState(new Date().toISOString().split('T')[0]);
   const [takenIds, setTakenIds] = useState([]);
@@ -55,7 +55,6 @@ export const ScheduleScreen = () => {
   const calendarDaysAndMarkers = useMemo(() => {
     const items = [];
     const today = new Date();
-    const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
     let prevMonthYear = null;
 
     for (let i = -90; i <= 365; i++) {
@@ -88,16 +87,15 @@ export const ScheduleScreen = () => {
       items.push(dayObj);
     }
     return items;
-  }, [todayStr, lang]);
+  }, [todayStr, localeStr]);
 
   const selectedDayData = useMemo(() => {
-    const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
     const found = calendarDaysAndMarkers.find(d => !d.isMonthMarker && d.isoDate === selectedDay);
     return found || {
       isoDate: selectedDay,
       monthYear: new Date(selectedDay).toLocaleDateString(localeStr, { month: 'long', year: 'numeric' })
     };
-  }, [selectedDay, calendarDaysAndMarkers, lang]);
+  }, [selectedDay, calendarDaysAndMarkers, localeStr]);
 
   const dayStates = useMemo(() => {
     const states = {};
@@ -111,14 +109,14 @@ export const ScheduleScreen = () => {
 
   const statusSubtitle = useMemo(() => {
     const state = dayStates[selectedDay];
-    if (state === 'adherent') return 'All doses completed for this day';
-    if (state === 'overdue') return 'Doses not marked as taken';
+    if (state === 'adherent') return t('calendar.allCompleted');
+    if (state === 'overdue') return t('calendar.dosesPending');
     if (state === 'pending') {
       const dayDoses = schedule.filter(s => s.start_date <= selectedDay && s.end_date >= selectedDay);
-      return dayDoses.length > 0 ? 'Dose details pending' : 'No doses scheduled';
+      return dayDoses.length > 0 ? t('calendar.detailsPending') : t('calendar.noScheduled');
     }
-    return 'No doses scheduled';
-  }, [selectedDay, dayStates, schedule]);
+    return t('calendar.noScheduled');
+  }, [selectedDay, dayStates, schedule, t]);
 
   // Load taken IDs from IndexedDB
   useEffect(() => {
@@ -214,7 +212,7 @@ export const ScheduleScreen = () => {
         <button className="back-btn" onClick={() => navigate('/home')} aria-label="Go back">
           <ChevronLeft size={22} />
         </button>
-        <h2 className="font-display" style={{ fontSize: '1.75rem' }}>Schedule</h2>
+        <h2 className="font-display" style={{ fontSize: '1.75rem' }}>{t('schedule.title')}</h2>
         {streak > 0 ? (
           <div className="streak-chip" aria-label={`${streak}-day streak`}>
             <Flame size={14} style={{ marginRight: 4 }} />
@@ -301,18 +299,18 @@ export const ScheduleScreen = () => {
         {daySchedule.length === 0 ? (
           <div className="schedule-empty">
             <RefreshCw size={40} color="var(--color-text-light)" style={{ margin: '0 auto 16px' }} />
-            <h3 className="font-display" style={{ fontSize: '1.5rem', marginBottom: 8 }}>No doses today</h3>
+            <h3 className="font-display" style={{ fontSize: '1.5rem', marginBottom: 8 }}>{t('schedule.noDosesToday')}</h3>
             <p style={{ marginBottom: 20, color: 'var(--color-text-muted)', fontSize: '0.9375rem' }}>
-              Scan a prescription to automatically build your schedule.
+              {t('schedule.scanHint')}
             </p>
             <button className="btn btn-primary" onClick={() => navigate('/intake')}>
-              Scan Prescription
+              {t('schedule.scanBtn')}
             </button>
           </div>
         ) : (
           TIME_ORDER.filter(slot => grouped[slot]).map(slot => (
             <div key={slot} className="time-group">
-              <p className="time-group-label">{TIME_LABELS[slot] || slot}</p>
+              <p className="time-group-label">{t('schedule.timeLabels.' + slot) || slot}</p>
               {grouped[slot].map((dose, i) => {
                 const taken = isTaken(dose);
                 const locked = isDoseLocked(dose, selectedDay);
@@ -322,7 +320,7 @@ export const ScheduleScreen = () => {
                       className={`dose-circle ${taken ? 'taken' : ''} ${locked && !taken ? 'locked' : ''}`}
                       onClick={e => !taken && !locked && handleToggle(dose, e)}
                       role="button"
-                      aria-label={taken ? `${dose.medicine_name} taken` : `Mark ${dose.medicine_name} as taken`}
+                      aria-label={taken ? t('schedule.aria.taken', { medicine_name: dose.medicine_name }) : t('schedule.aria.markTaken', { medicine_name: dose.medicine_name })}
                       tabIndex={taken || locked ? -1 : 0}
                       onKeyDown={e => !taken && !locked && e.key === 'Enter' && handleToggle(dose, e)}
                     >
@@ -342,7 +340,7 @@ export const ScheduleScreen = () => {
                     <button
                       className="med-settings-btn"
                       onClick={() => { setSelectedMed(dose); setReminderEnabled(true); }}
-                      aria-label={`Settings for ${dose.medicine_name}`}
+                      aria-label={t('schedule.aria.settings', { medicine_name: dose.medicine_name })}
                     >
                       <Settings size={17} />
                     </button>
@@ -358,18 +356,18 @@ export const ScheduleScreen = () => {
       {selectedMed && (
         <>
           <div className="drawer-overlay" onClick={() => setSelectedMed(null)} aria-hidden="true" />
-          <div className="drawer" role="dialog" aria-modal="true" aria-label={`Settings for ${selectedMed.medicine_name}`}>
+          <div className="drawer" role="dialog" aria-modal="true" aria-label={t('schedule.drawer.title', { medicine_name: selectedMed.medicine_name })}>
             <div className="drawer-handle" />
             <div className="drawer-header">
               <h3 className="font-display">{selectedMed.medicine_name}</h3>
-              <p className="text-muted text-sm">{selectedMed.dosage} · {TIME_LABELS[selectedMed.time_of_day]}</p>
+              <p className="text-muted text-sm">{selectedMed.dosage} · {t('schedule.timeLabels.' + (selectedMed.time_of_day || 'morning'))}</p>
             </div>
             <div className="drawer-content">
               {/* Reminder toggle */}
               <div className="setting-row">
                 <div className="setting-info">
                   <Bell size={18} color="var(--color-primary)" />
-                  <span>Dose Reminder</span>
+                  <span>{t('schedule.drawer.reminder')}</span>
                 </div>
                 <label className="toggle-switch" aria-label="Toggle dose reminder">
                   <input
@@ -385,7 +383,7 @@ export const ScheduleScreen = () => {
               {reminderEnabled && (
                 <div className="setting-row">
                   <div className="setting-info">
-                    <span className="setting-indent">Reminder Time</span>
+                    <span className="setting-indent">{t('schedule.drawer.reminderTime')}</span>
                   </div>
                   <input type="time" defaultValue="09:00" className="time-picker" aria-label="Set reminder time" />
                 </div>
@@ -395,10 +393,10 @@ export const ScheduleScreen = () => {
               {reminderEnabled && (
                 <div className="setting-row snooze-row">
                   <div className="setting-info">
-                    <span className="setting-indent">Snooze</span>
+                    <span className="setting-indent">{t('schedule.drawer.snooze')}</span>
                   </div>
                   <div className="snooze-options">
-                    {[['5', '5 min'], ['15', '15 min'], ['60', '1 hr']].map(([val, label]) => (
+                    {[['5', t('schedule.drawer.snoozeOptions.5')], ['15', t('schedule.drawer.snoozeOptions.15')], ['60', t('schedule.drawer.snoozeOptions.60')]].map(([val, label]) => (
                       <button
                         key={val}
                         className={`snooze-btn ${snoozeOption === val ? 'active' : ''}`}
@@ -416,7 +414,7 @@ export const ScheduleScreen = () => {
               <div className="setting-row">
                 <div className="setting-info">
                   <Flame size={18} color="var(--color-amber)" />
-                  <span>Refill Alert (2 days before end)</span>
+                  <span>{t('schedule.drawer.refillAlert')}</span>
                 </div>
                 <label className="toggle-switch" aria-label="Toggle refill alert">
                   <input
@@ -432,7 +430,7 @@ export const ScheduleScreen = () => {
               {refillAlertEnabled && (
                 <div className="refill-helpline">
                   <Phone size={13} />
-                  <span>Jan Aushadhi Helpline: </span>
+                  <span>{t('schedule.drawer.helpline')}</span>
                   <a href="tel:18001808080" className="refill-link">1800-180-8080</a>
                 </div>
               )}
@@ -441,17 +439,17 @@ export const ScheduleScreen = () => {
               {selectedMed.end_date && (
                 <div className="setting-row">
                   <div className="setting-info">
-                    <span className="setting-indent">Course ends</span>
+                    <span className="setting-indent">{t('schedule.drawer.courseEnds')}</span>
                   </div>
                   <span className="course-end-date">
-                    {new Date(selectedMed.end_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                    {new Date(selectedMed.end_date).toLocaleDateString(lang === 'en' ? 'en-IN' : (lang === 'hi' ? 'hi-IN' : 'mr-IN'), { day: 'numeric', month: 'short' })}
                   </span>
                 </div>
               )}
             </div>
             <div className="drawer-footer">
               <button className="btn btn-primary btn-full" onClick={() => setSelectedMed(null)}>
-                Done
+                {t('schedule.drawer.done')}
               </button>
             </div>
           </div>

@@ -160,22 +160,10 @@ export const MainLayout = () => {
       <main className="layout-content" ref={contentRef}>
         <Outlet />
       </main>
-      {/* FAB floats above the nav bar, absolutely centred */}
-      <div className="nav-fab-wrap">
-        <button
-          className="nav-fab"
-          onClick={() => navigate('/intake')}
-          aria-label="Scan prescription"
-        >
-          <span className="nav-fab-inner">
-            <ScanLine size={26} color="#fff" strokeWidth={2.5} />
-          </span>
-        </button>
-      </div>
 
       <nav className="bottom-nav" role="navigation" aria-label="Main navigation">
         <div className="nav-group nav-group--left">
-          {NAV_ITEMS.filter(item => ['home', 'history', 'diagnostics', 'kendras'].includes(item.id)).map(item => {
+          {NAV_ITEMS.filter(item => ['home', 'history', 'diagnostics'].includes(item.id)).map(item => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
             return (
@@ -213,7 +201,7 @@ export const MainLayout = () => {
         })}
 
         <div className="nav-group nav-group--right">
-          {NAV_ITEMS.filter(item => ['schedule', 'export', 'profile'].includes(item.id)).map(item => {
+          {NAV_ITEMS.filter(item => ['kendras', 'schedule', 'export'].includes(item.id)).map(item => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
             return (

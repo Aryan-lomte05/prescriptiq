@@ -4,11 +4,13 @@ import { ChevronLeft, Download, FileText, CheckCircle2, AlertTriangle, Loader2 }
 import { useAppState } from '../hooks/useAppState';
 import { api } from '../lib/api';
 import { Card } from '../components/ui/Card';
+import { useTranslation } from '../lib/i18n';
 import './ExportScreen.css';
 
 export const ExportScreen = () => {
   const navigate = useNavigate();
   const { history, profile } = useAppState();
+  const { lang, t, localeStr } = useTranslation();
   const [downloading, setDownloading] = useState(false);
   const [toast, setToast] = useState({ show: false, message: '' });
 
@@ -22,20 +24,20 @@ export const ExportScreen = () => {
       const url = window.URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
       a.href = url;
-      const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+      const date = new Date().toLocaleDateString(localeStr, { day: 'numeric', month: 'long', year: 'numeric' });
       a.download = `PrescriptIQ_History_${date}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
       
-      setToast({ show: true, message: 'PDF downloaded successfully.' });
+      setToast({ show: true, message: t('export.toastSuccess') });
       setTimeout(() => {
         setToast({ show: false, message: '' });
       }, 3000);
     } catch (err) {
       console.error("PDF export failed:", err);
-      setToast({ show: true, message: 'Failed to download PDF report.' });
+      setToast({ show: true, message: t('export.toastFailure') });
       setTimeout(() => {
         setToast({ show: false, message: '' });
       }, 3000);
@@ -49,10 +51,10 @@ export const ExportScreen = () => {
   return (
     <div className="export-screen">
       <header className="screen-header">
-        <button className="back-btn" onClick={() => navigate('/home')} aria-label="Go back">
+        <button className="back-btn" onClick={() => navigate('/home')} aria-label={t('export.backBtnAria')}>
           <ChevronLeft size={22} />
         </button>
-        <h1 className="screen-title font-display">Export History</h1>
+        <h1 className="screen-title font-display">{t('export.title')}</h1>
         <div style={{ width: 40 }} />
       </header>
 
@@ -63,14 +65,14 @@ export const ExportScreen = () => {
               <div className="export-warning-container">
                 <AlertTriangle size={32} color="var(--color-amber)" className="export-warning-icon" />
                 <p className="export-warning-text font-body">
-                  No prescription history to export yet. Scan your first prescription to get started.
+                  {t('export.noHistoryText')}
                 </p>
               </div>
               <button 
                 className="btn btn-primary btn-full mt-4" 
                 onClick={() => navigate('/intake')}
               >
-                Scan Now
+                {t('export.scanNow')}
               </button>
             </Card>
           </div>
@@ -79,30 +81,30 @@ export const ExportScreen = () => {
             <Card padding="lg" className="export-card">
               <div className="export-info-header">
                 <FileText size={40} className="export-doc-icon text-primary" />
-                <h3 className="font-display export-card-title">Prescription History Report</h3>
+                <h3 className="font-display export-card-title">{t('export.reportTitle')}</h3>
                 <p className="export-card-subtitle text-sm">
-                  Generate a structured PDF report containing your entire prescription history.
+                  {t('export.reportSubtitle')}
                 </p>
               </div>
 
               <div className="export-details-list font-body">
-                <h4 className="font-semibold text-sm">Report Contents:</h4>
+                <h4 className="font-semibold text-sm">{t('export.contentsHeader')}</h4>
                 <ul>
                   <li>
                     <span className="bullet">✓</span>
-                    <span><b>Cover Page:</b> Patient information, report date, and important safety disclaimers.</span>
+                    <span dangerouslySetInnerHTML={{ __html: t('export.contents.coverPage') }} />
                   </li>
                   <li>
                     <span className="bullet">✓</span>
-                    <span><b>Savings Summary:</b> Total spent on brand-name medications vs generic alternatives and lifetime savings.</span>
+                    <span dangerouslySetInnerHTML={{ __html: t('export.contents.savingsSummary') }} />
                   </li>
                   <li>
                     <span className="bullet">✓</span>
-                    <span><b>Most Prescribed Compositions:</b> A breakdown of your top 5 most frequently used salts.</span>
+                    <span dangerouslySetInnerHTML={{ __html: t('export.contents.mostPrescribed') }} />
                   </li>
                   <li>
                     <span className="bullet">✓</span>
-                    <span><b>Timeline breakdown:</b> A monthly breakdown of scanned prescriptions with original and generic prices, source database names, and data version dates for every figure.</span>
+                    <span dangerouslySetInnerHTML={{ __html: t('export.contents.timelineBreakdown') }} />
                   </li>
                 </ul>
               </div>
@@ -116,12 +118,12 @@ export const ExportScreen = () => {
                 {downloading ? (
                   <>
                     <Loader2 className="animate-spin" size={20} />
-                    <span>Generating PDF...</span>
+                    <span>{t('export.generatingPdf')}</span>
                   </>
                 ) : (
                   <>
                     <Download size={20} />
-                    <span>Download PDF</span>
+                    <span>{t('export.downloadPdf')}</span>
                   </>
                 )}
               </button>

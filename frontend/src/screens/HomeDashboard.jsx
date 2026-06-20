@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Bell, Clock, Check, FileText } from 'lucide-react';
 import gsap from 'gsap';
+import { Chart } from 'chart.js/auto';
 import { useAppState } from '../hooks/useAppState';
 import { useTranslation } from '../lib/i18n';
 import { AdherenceCalendarStrip } from '../components/ui/AdherenceCalendarStrip';
@@ -9,12 +10,39 @@ import './HomeDashboard.css';
 
 export const HomeDashboard = () => {
   const navigate = useNavigate();
-  const { t, lang } = useTranslation();
+  const { t, lang, localeStr } = useTranslation();
   const { history, schedule, profile } = useAppState();
   
   const nextDoseRef = useRef(null);
+  const chartRef = useRef(null);
+  const chartInstance = useRef(null);
 
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = useMemo(() => {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }, []);
+
+  const lifetimeSavings = useMemo(() => {
+    return history.reduce((sum, item) => sum + (Number(item.savings) || 0), 0);
+  }, [history]);
+
+  const displaySavings = useMemo(() => {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    const currentMonthSavings = history.reduce((acc, h) => {
+      const d = h.date ? new Date(h.date) : new Date(h.timestamp || Date.now());
+      if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
+        return acc + (Number(h.savings) || 0);
+      }
+      return acc;
+    }, 0);
+    return currentMonthSavings || lifetimeSavings || 0;
+  }, [history, lifetimeSavings]);
+
   const [selectedDate, setSelectedDate] = useState(todayStr);
   const [takenIds, setTakenIds] = useState(() => {
     try { return JSON.parse(localStorage.getItem('taken_today') || '[]'); } catch { return []; }
@@ -222,7 +250,26 @@ export const HomeDashboard = () => {
     return currentHour < scheduledHour;
   };
 
-  const handleToggleDose = (dose) => {
+  const getFoodInstructionText = (dose) => {
+    const slot = dose.time_of_day || 'morning';
+    const inst = (dose.food_instruction || '').toLowerCase();
+    const isBefore = inst.includes('before');
+    
+    let meal = 'Dinner';
+    if (slot === 'morning') {
+      meal = 'Breakfast';
+    } else if (slot === 'afternoon') {
+      meal = 'Lunch';
+    } else if (slot === 'evening' || slot === 'bedtime' || slot === 'night') {
+      meal = 'Dinner';
+    } else {
+      return dose.food_instruction || 'As Needed';
+    }
+    
+    return isBefore ? `Before ${meal}` : `After ${meal}`;
+  };
+
+  const handleToggleDose = (dose, event) => {
     const isLocked = isFutureDose(dose, selectedDate) || selectedDate < todayStr;
     if (isLocked) return;
 
@@ -234,6 +281,17 @@ export const HomeDashboard = () => {
       newTaken.push(id);
       if (navigator.vibrate) {
         navigator.vibrate(50);
+      }
+      if (event && event.currentTarget) {
+        const circle = event.currentTarget;
+        gsap.to(circle, { 
+          backgroundColor: 'var(--color-primary)', 
+          borderColor: 'var(--color-primary)', 
+          scale: 1.2, 
+          duration: 0.18, 
+          ease: 'back.out(2)' 
+        });
+        gsap.to(circle, { scale: 1, duration: 0.15, delay: 0.18 });
       }
     }
     setTakenIds(newTaken);
@@ -253,9 +311,8 @@ export const HomeDashboard = () => {
       return "Today's Medicines";
     }
     const d = new Date(selectedDate + 'T00:00:00');
-    const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
     return `Medicines for ${d.toLocaleDateString(localeStr, { weekday: 'long', day: 'numeric', month: 'short' })}`;
-  }, [selectedDate, todayStr, lang]);
+  }, [selectedDate, todayStr, localeStr]);
 
   const todayDoses = useMemo(() => {
     return schedule.filter(s => s.start_date <= todayStr && s.end_date >= todayStr);
@@ -272,7 +329,7 @@ export const HomeDashboard = () => {
     if (todayDoses.length === 0) {
       return (
         <p className="home-subtitle status-empty">
-          No medicines scheduled today
+          {t('home.noMedicinesToday')}
         </p>
       );
     }
@@ -280,7 +337,7 @@ export const HomeDashboard = () => {
     if (todayTakenCount === todayDoses.length) {
       return (
         <p className="home-subtitle status-all-done">
-          All done for today ✓
+          {t('home.allDoneToday')}
         </p>
       );
     }
@@ -288,7 +345,7 @@ export const HomeDashboard = () => {
     const remaining = todayDoses.length - todayTakenCount;
     return (
       <p className="home-subtitle status-pending">
-        You have {remaining} {remaining === 1 ? 'dose' : 'doses'} due today
+        {t(remaining === 1 ? 'home.doseDueToday' : 'home.dosesDueToday', { count: remaining })}
       </p>
     );
   };
@@ -345,68 +402,74 @@ export const HomeDashboard = () => {
           </div>
         )}
 
+        {/* Section 4: Calendar strip */}
+        <div className="home-section-container">
+          <p className="home-section-label">Browse By Date</p>
+          <AdherenceCalendarStrip
+            schedule={schedule}
+            selectedDay={selectedDate}
+            onDayChange={setSelectedDate}
+            onDoseStatusChange={setTakenIds}
+            compact={true}
+          />
+        </div>
+
         {/* Section 3: Today's doses card */}
         <div className="home-section-container">
-          <p className="home-section-label">TODAY'S MEDICINES</p>
+          <p className="home-section-label">{t('home.todaysMedicines')}</p>
           <div ref={nextDoseRef} className="today-medicines-card">
             {selectedDateDoses.length === 0 ? (
               <div className="doses-empty-state">
-                <p className="doses-empty-title">No medicines scheduled today</p>
+                <p className="doses-empty-title">{t('home.noMedicinesToday')}</p>
                 <span className="doses-empty-link" onClick={() => navigate('/intake')}>
-                  Scan a prescription to get started
+                  {t('home.scanToGetStarted')}
                 </span>
               </div>
             ) : allDosesTaken ? (
               <div className="doses-celebration text-center">
-                All medicines taken for today ✓
+                {t('home.allTakenToday')}
               </div>
             ) : (
               <>
                 <div className="today-medicines-header">
                   <h3 className="today-medicines-title font-semibold">{dosesCardTitle}</h3>
-                  <p className="today-medicines-subtitle text-sm">Tap Taken when you have taken each dose</p>
+                  <p className="today-medicines-subtitle text-sm">{t('home.tapCheckboxInstruction')}</p>
                 </div>
                 <div className="home-doses-list">
                   {selectedDateDoses.map((dose, idx) => {
                     const taken = isDoseTaken(dose);
                     const locked = isFutureDose(dose, selectedDate) || selectedDate < todayStr;
-                    const future = isFutureDose(dose, selectedDate);
                     const displayTime = timeLabels[dose.time_of_day] || '9:00 AM';
+                    const isBefore = (dose.food_instruction || '').toLowerCase().includes('before');
+                    const foodText = getFoodInstructionText(dose);
 
                     return (
                       <div 
                         key={idx} 
                         className={`home-dose-row ${locked ? 'is-locked' : ''} ${taken ? 'is-taken' : ''}`}
                       >
-                        <div className="home-dose-left">
-                          <Clock size={16} className="home-dose-clock-icon" />
-                          <span className="home-dose-time-text">{displayTime}</span>
+                        <div
+                          className={`dose-circle ${taken ? 'taken' : ''} ${locked && !taken ? 'locked' : ''}`}
+                          onClick={e => !taken && !locked && handleToggleDose(dose, e)}
+                          role="button"
+                          aria-label={taken ? t('home.doseTakenAria', { medicine_name: dose.medicine_name }) : t('home.markDoseTakenAria', { medicine_name: dose.medicine_name })}
+                          tabIndex={taken || locked ? -1 : 0}
+                          onKeyDown={e => !taken && !locked && e.key === 'Enter' && handleToggleDose(dose, e)}
+                        >
+                          {taken && <Check size={14} color="#fff" strokeWidth={3} />}
                         </div>
                         <div className="home-dose-info">
-                          <span className="home-dose-name font-semibold">{dose.medicine_name}</span>
-                          <span className="home-dose-sub text-muted">
-                            {dose.dosage} · {dose.food_instruction || t('home.afterMeal')}
+                          <div className="home-dose-header-line" style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                            <span className="home-dose-name font-semibold">{dose.medicine_name}</span>
+                            <span className="home-dose-time-text-small" style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.7)' }}>{displayTime}</span>
+                          </div>
+                          <span className="home-dose-sub text-muted" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '2px' }}>
+                            <span>{dose.dosage}</span>
+                            <span>·</span>
+                            <span className={`food-chip ${isBefore ? 'before-meal' : 'after-meal'}`}>
+                              {foodText}
+                            </span>
                           </span>
-                        </div>
-                        <div className="home-dose-action">
-                          {future ? (
-                            <span className="home-dose-due-text">Due at {displayTime}</span>
-                          ) : (
-                            <button 
-                              className={`home-taken-btn ${taken ? 'is-filled' : 'is-outlined'}`}
-                              onClick={() => !locked && handleToggleDose(dose)}
-                              disabled={locked && !taken}
-                            >
-                              {taken ? (
-                                <>
-                                  <Check size={14} strokeWidth={3} />
-                                  <span>Taken</span>
-                                </>
-                              ) : (
-                                <span>Taken</span>
-                              )}
-                            </button>
-                          )}
                         </div>
                       </div>
                     );
@@ -436,21 +499,9 @@ export const HomeDashboard = () => {
           </div>
         </div>
 
-        {/* Section 4: Calendar strip */}
-        <div className="home-section-container">
-          <p className="home-section-label">BROWSE BY DATE</p>
-          <AdherenceCalendarStrip
-            schedule={schedule}
-            selectedDay={selectedDate}
-            onDayChange={setSelectedDate}
-            onDoseStatusChange={setTakenIds}
-            compact={true}
-          />
-        </div>
-
         {/* Section 5: Recent prescriptions */}
         <div className="home-section-container">
-          <p className="home-section-label">RECENT PRESCRIPTIONS</p>
+          <p className="home-section-label">Recent Prescriptions</p>
           {recentPrescriptions.length > 0 ? (
             <div className="recent-presc-list">
               {recentPrescriptions.map((rec, i) => {

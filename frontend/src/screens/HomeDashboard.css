@@ -43,7 +43,7 @@
 /* Dashboard scroll area */
 .dashboard-scroll {
   flex: 1;
-  padding: 0 20px 120px;
+  padding: 0 20px 80px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -60,9 +60,8 @@
 .home-section-label {
   font-size: 11px;
   color: var(--color-text-muted);
-  text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0 0 2px 0;
   line-height: 1;
 }
@@ -208,23 +207,42 @@
   opacity: 0.55;
 }
 
-.home-dose-left {
+.home-dose-row.is-taken .home-dose-name,
+.home-dose-row.is-taken .home-dose-time-text-small,
+.home-dose-row.is-taken .home-dose-sub {
+  text-decoration: line-through;
+  opacity: 0.55;
+  color: var(--color-text-light) !important;
+}
+
+.home-dose-row .dose-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--color-primary);
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: 90px;
+  justify-content: center;
+  cursor: pointer;
   flex-shrink: 0;
+  transition: all var(--transition-spring);
+  background: transparent;
 }
 
-.home-dose-clock-icon {
-  color: var(--color-text-light);
-  flex-shrink: 0;
+.home-dose-row .dose-circle.taken {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
-.home-dose-time-text {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--color-text-light);
+.home-dose-row .dose-circle:not(.taken):hover {
+  background: rgba(1, 105, 111, 0.15);
+}
+
+.home-dose-row .dose-circle.locked {
+  border-color: var(--color-border) !important;
+  background-color: var(--color-surface-2) !important;
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .home-dose-info {
@@ -247,57 +265,25 @@
 .home-dose-sub {
   font-size: 0.75rem;
   color: var(--color-text-light);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.home-dose-action {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: flex-end;
-  min-width: 80px;
-}
-
-.home-dose-due-text {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-text-light);
-}
-
-/* Taken Pill Button */
-.home-taken-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  font-size: 0.8125rem;
+.food-chip {
+  display: inline-block;
+  font-size: 0.7rem;
   font-weight: 700;
-  height: 28px;
-  padding: 0 14px;
+  padding: 2px 8px;
   border-radius: var(--radius-chip);
-  cursor: pointer;
-  transition: all var(--transition-base);
-  box-sizing: border-box;
+  line-height: 1.2;
 }
 
-.home-taken-btn.is-outlined {
-  border: 1.5px solid var(--color-primary);
+.food-chip.after-meal {
+  background: var(--color-amber-light);
+  color: var(--color-amber);
+}
+
+.food-chip.before-meal {
+  background: var(--color-primary-light);
   color: var(--color-primary);
-  background: transparent;
-}
-.home-taken-btn.is-outlined:hover {
-  background: rgba(10, 155, 155, 0.1);
-}
-
-.home-taken-btn.is-filled {
-  background: var(--color-primary);
-  color: #ffffff;
-  border: 1.5px solid var(--color-primary);
-}
-.home-taken-btn.is-filled:hover {
-  background: var(--color-primary-dark);
-  border-color: var(--color-primary-dark);
 }
 
 /* States */
