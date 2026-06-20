@@ -178,3 +178,67 @@ def export_history(session_id: str):
     records = history_store.get(session_id, [])
     # Return all records with full prescription data details
     return [rec["prescription_data"] for rec in records]
+
+
+# ---------------------------------------------------------------------------
+# FR-11e: History export as PDF
+# ---------------------------------------------------------------------------
+class ExportPdfRequest(BaseModel):
+    history_records: List[dict]
+    patient_name: Optional[str] = None
+
+@router.post("/export_pdf")
+def export_history_pdf(request: ExportPdfRequest):
+    """
+    POST /api/history/export_pdf
+    FR-11e: Export full prescription history as a multi-page PDF.
+    Each prescription record gets one transparency card page.
+    Falls back to structured JSON response if PDF libs unavailable.
+    """
+    from fastapi.responses import Response as FastAPIResponse
+    try:
+        from lib.card_generator import generate_transparency_card_pdf
+        import io
+
+        pages = []
+        for rec in request.history_records:
+            try:
+                pdf_bytes = generate_transparency_card_pdf(rec)
+                pages.append(pdf_bytes)
+            except Exception as e:
+                logger.warning(f"[history/export_pdf] Skipped record: {e}")
+
+        if not pages:
+            raise ValueError("No pages generated")
+
+        # Merge pages using PyMuPDF if available
+        try:
+            import fitz
+            merged = fitz.open()
+            for pb in pages:
+                doc = fitz.open("pdf", pb)
+                merged.insert_pdf(doc)
+            out_buf = io.BytesIO()
+            merged.save(out_buf)
+            pdf_out = out_buf.getvalue()
+        except ImportError:
+            # Fallback: concatenate raw bytes (basic, single-page result)
+            pdf_out = pages[0] if pages else b""
+
+        patient_label = (request.patient_name or "history").replace(" ", "_")
+        headers = {
+            "Content-Disposition": f'attachment; filename="prescriptiq-{patient_label}.pdf"',
+            "Content-Type": "application/pdf"
+        }
+        return FastAPIResponse(content=pdf_out, headers=headers)
+
+    except Exception as e:
+        logger.exception(f"[history/export_pdf] PDF generation failed: {e}")
+        # Graceful fallback: return JSON summary
+        return {
+            "error": False,
+            "fallback": True,
+            "message": "PDF export unavailable — returning structured data",
+            "records": request.history_records,
+            "count": len(request.history_records)
+        }

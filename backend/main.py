@@ -173,6 +173,7 @@ def debug_groq():
 # ---------------------------------------------------------------------------
 from routers.schedule import router as schedule_router
 from routers.history import router as history_router
+from routers.history_analytics import router as history_analytics_router
 from routers.ocr import router as ocr_router
 from routers.voice import router as voice_router
 from routers.resolve import router as resolve_router
@@ -184,6 +185,7 @@ from lib.merkle import get_anchor
 
 app.include_router(schedule_router, prefix="/api")
 app.include_router(history_router, prefix="/api")
+app.include_router(history_analytics_router, prefix="/api")
 app.include_router(ocr_router, prefix="/api")
 app.include_router(voice_router, prefix="/api")
 app.include_router(resolve_router, prefix="/api")
