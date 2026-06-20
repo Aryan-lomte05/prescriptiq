@@ -509,8 +509,12 @@ def normalize_salt(salt: str) -> str:
     Example: "Amoxycillin Trihydrate" → "amoxicillin"
              "Metformin HCl" → "metformin"
              "Acetaminophen" → "paracetamol"
+             "Ambroxol (15Mg/5Ml)" → "ambroxol"  (liquid concentration notation stripped)
     """
     synonyms = _load_salt_synonyms()
+    # Strip parenthetical concentration notation: "Ambroxol (15mg/5ml)" → "Ambroxol"
+    # This is a DB artifact from syrup/suspension formulations in the Indian Medicine Dataset.
+    salt = re.sub(r"\s*\(.*?\)", "", salt).strip()
     key = salt.lower().strip()
     if key in synonyms:
         return synonyms[key]
@@ -1058,6 +1062,9 @@ def lookup_jan_aushadhi(composition: list[dict], form: Optional[str] = None) -> 
         return _ja_not_found()
 
     query_salts = [c["salt"].strip().lower() for c in composition]
+    # Strip parenthetical concentration notation that leaks from DB entries
+    # e.g. "ambroxol (15mg/5ml)" → "ambroxol" so JA lookup can match properly
+    query_salts = [re.sub(r"\s*\(.*?\)", "", s).strip() for s in query_salts]
     primary_salt = query_salts[0] if query_salts else ""
 
     # Apply INN→canonical normalization so 'thyroxine' becomes 'levothyroxine'.
@@ -1065,7 +1072,11 @@ def lookup_jan_aushadhi(composition: list[dict], form: Optional[str] = None) -> 
     # any safe threshold. After: fuzz('levothyroxine', 'hydroxyzine') ≈ 54 — blocked.
     primary_salt = INN_TO_CANONICAL.get(primary_salt, primary_salt)
 
+    # Also strip parenthetical from strength field when it's embedded (liquid notation)
     primary_strength = composition[0].get("strength", "") if composition else ""
+    # "100Mg/5Ml" → use only the numerator for matching: "100Mg"
+    if primary_strength and "/" in primary_strength:
+        primary_strength = primary_strength.split("/")[0].strip()
 
 
     best_match = None
