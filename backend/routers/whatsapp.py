@@ -41,6 +41,7 @@ from twilio.twiml.messaging_response import MessagingResponse
 from lib.ocr_utils import preprocess_image_base64
 from lib.groq_client import call_ocr, call_ocr_from_text, transcribe_audio, extract_prescription_from_transcript
 from lib.easyocr_client import extract_text_easyocr
+from lib.qwen_client import call_ocr_qwen
 from lib.resolver import resolve_brand, extract_composition, lookup_jan_aushadhi, normalize_salt
 from lib.pricing import lookup_nppa_price
 from lib.kendra_lookup import find_nearest_kendras
@@ -466,33 +467,47 @@ async def _handle_image(from_number: str, body: str, media_url: str) -> Response
     except Exception as e:
         logger.warning(f"[WA] EasyOCR failed ({e}) → escalating to Groq vision")
 
-    # ── Tier 2: Groq vision (only if Tier 1 produced nothing) ─────────────────
+    # ── Tier 2: Groq vision ──────────────────────────────────────────────────
+    groq_confidence = None
     if not medicines:
         processed_b64 = preprocess_image_base64(image_b64)
         try:
             ocr_result = await call_ocr(processed_b64, "unknown")
+            if not ocr_result.get("error") and ocr_result.get("medicines"):
+                medicines = ocr_result["medicines"]
+                groq_confidence = ocr_result.get("overall_confidence", "medium")
+                diagnostic_tests = ocr_result.get("diagnostic_tests", [])
+                diagnostic_test_names = [t.get("name") for t in diagnostic_tests if t.get("name")]
+                logger.info(f"[WA] Tier 2 Groq: {len(medicines)} medicines, conf={groq_confidence}")
         except Exception as e:
-            logger.exception(f"[WA] OCR error: {e}")
-            return _twiml(
-                "\u274c Prescription scan failed. Please try again.\n\n"
-                "Tips for a better photo:\n"
-                "\u2022 Good lighting, no shadows\n"
-                "\u2022 Hold camera steady, full prescription visible"
-            )
+            logger.warning(f"[WA] Groq vision error: {e}")
 
-        if ocr_result.get("error") or not ocr_result.get("medicines"):
-            return _twiml(
-                "\U0001f4f7 *Could not detect medicines on this image.*\n\n"
-                "Tips:\n"
-                "\u2022 Use bright, even lighting\n"
-                "\u2022 Avoid glare and shadows\n"
-                "\u2022 Include the full prescription in frame\n"
-                "\u2022 Send as a photo, not a document"
-            )
+    # ── Tier 3: Qwen2.5-VL-72B (only if Groq returned nothing or low confidence) ──
+    import os as _os
+    _qwen_available = bool(_os.getenv("OPENROUTER_API_KEY"))
+    _needs_qwen = not medicines or groq_confidence == "low"
 
-        medicines = ocr_result["medicines"]
-        diagnostic_tests = ocr_result.get("diagnostic_tests", [])
-        diagnostic_test_names = [t.get("name") for t in diagnostic_tests if t.get("name")]
+    if _needs_qwen and _qwen_available:
+        logger.info("[WA] Tier 3 Qwen2.5-VL escalation")
+        try:
+            qwen_result = await call_ocr_qwen(processed_b64 if medicines is not None else preprocess_image_base64(image_b64), "unknown")
+            if not qwen_result.get("error") and qwen_result.get("medicines"):
+                medicines = qwen_result["medicines"]
+                diagnostic_tests = qwen_result.get("diagnostic_tests", [])
+                diagnostic_test_names = [t.get("name") for t in diagnostic_tests if t.get("name")]
+                logger.info(f"[WA] Tier 3 Qwen: {len(medicines)} medicines")
+        except Exception as e:
+            logger.warning(f"[WA] Qwen escalation failed: {e}")
+
+    if not medicines:
+        return _twiml(
+            "\U0001f4f7 *Could not detect medicines on this image.*\n\n"
+            "Tips:\n"
+            "\u2022 Use bright, even lighting\n"
+            "\u2022 Avoid glare and shadows\n"
+            "\u2022 Include the full prescription in frame\n"
+            "\u2022 Send as a photo, not a document"
+        )
 
     return _process_extracted_medicines(from_number, body, medicines, diagnostic_test_names=diagnostic_test_names or None)
 
