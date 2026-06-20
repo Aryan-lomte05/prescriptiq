@@ -6,16 +6,16 @@ Extracted from routers/ocr.py so that both the OCR HTTP endpoint
 and the WhatsApp webhook can apply the same preprocessing pipeline
 without circular imports.
 
-Pipeline (enhanced for handwritten Indian prescription OCR):
+Pipeline (for handwritten Indian prescription OCR):
   1. Upscale to minimum 1400px width  — LLMs need resolution to read cursive
   2. Denoise (Non-local means)        — removes phone camera grain
   3. Shadow removal / paper normalize — fixes uneven lighting from handheld photos
-  4. CLAHE contrast enhancement       — brings up faded ink
+  4. Normalize contrast               — simple linear stretch (no CLAHE)
   5. Sharpening (Unsharp mask)        — crisps up letterforms, especially cursive
   6. Adaptive binarization            — handles uneven backgrounds better than Otsu
   7. Deskew via Hough transform       — corrects scan tilt up to ±15°
   8. Final upscale if still small     — ensures Groq gets ≥1400px wide
-  9. Re-encode as high-quality JPEG
+  9. Re-encode as PNG
 
 All steps are best-effort: if any step fails, the original image
 is returned unchanged. This function NEVER raises.
@@ -36,9 +36,6 @@ logger = logging.getLogger("prescriptiq.ocr_utils")
 
 # Target minimum width for LLM vision input
 MIN_WIDTH_PX = 1400
-# CLAHE parameters — tuned for handwritten text
-CLAHE_CLIP  = 3.0     # higher = more aggressive contrast
-CLAHE_GRID  = (8, 8)
 # Adaptive threshold block size (must be odd)
 ADAPTIVE_BLOCK = 21
 ADAPTIVE_C     = 10   # constant subtracted from mean
@@ -245,11 +242,12 @@ def preprocess_image_base64(image_b64: str) -> str:
         # Step 4: Denoise
         gray = _denoise(gray)
 
-        # Step 5: CLAHE contrast enhancement
-        clahe = cv2.createCLAHE(clipLimit=CLAHE_CLIP, tileGridSize=CLAHE_GRID)
-        gray = clahe.apply(gray)
+        # Step 4: Normalize contrast (simple linear stretch — no CLAHE)
+        # Spreads pixel values across the full 0-255 range without local
+        # tile-based amplification that distorts cursive stroke shapes.
+        gray = cv2.normalize(gray, None, 0, 255, cv2.NORM_MINMAX)
 
-        # Step 6: Sharpening (unsharp mask)
+        # Step 5: Sharpening (unsharp mask)
         gray = _sharpen(gray)
 
         # Step 7: Adaptive binarization
