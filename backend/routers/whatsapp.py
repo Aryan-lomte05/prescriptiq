@@ -35,8 +35,9 @@ import base64
 import logging
 
 import httpx
-from fastapi import APIRouter, Form, Response
+from fastapi import APIRouter, Form, Response, BackgroundTasks
 from twilio.twiml.messaging_response import MessagingResponse
+from twilio.rest import Client
 
 from lib.ocr_utils import preprocess_image_base64
 from lib.groq_client import call_ocr, call_ocr_from_text, transcribe_audio, extract_prescription_from_transcript
@@ -373,6 +374,30 @@ def _twiml(text: str) -> Response:
     mr.message(text)
     return Response(content=str(mr), media_type="application/xml")
 
+def _send_whatsapp_message(to_number: str, text: str) -> None:
+    """Sends a WhatsApp message via Twilio REST API (used by background tasks)."""
+    sid = os.getenv("TWILIO_ACCOUNT_SID", "")
+    token = os.getenv("TWILIO_AUTH_TOKEN", "")
+    from_number = os.getenv("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886")
+    
+    if not sid or not token:
+        logger.error("[WA] Twilio credentials missing, cannot send background message.")
+        return
+        
+    try:
+        client = Client(sid, token)
+        # Split message if it's too long (Twilio limit is 1600 chars, but practically best to stay under ~1500)
+        chunks = [text[i:i+1500] for i in range(0, len(text), 1500)]
+        for chunk in chunks:
+            client.messages.create(
+                from_=from_number,
+                body=chunk,
+                to=to_number
+            )
+            time.sleep(0.5) # Slight delay between chunks
+    except Exception as e:
+        logger.error(f"[WA] Failed to send message via Twilio Client: {e}")
+
 
 # ---------------------------------------------------------------------------
 # Webhook endpoint
@@ -380,6 +405,7 @@ def _twiml(text: str) -> Response:
 
 @router.post("")
 async def whatsapp_webhook(
+    background_tasks: BackgroundTasks,
     From: str = Form(...),
     Body: str = Form(""),
     NumMedia: int = Form(0),
@@ -391,6 +417,7 @@ async def whatsapp_webhook(
 
     Twilio sends this when a WhatsApp message arrives.
     Must respond with TwiML XML (not JSON).
+    Heavy OCR operations are pushed to background tasks to avoid Twilio's 15s timeout.
     """
     fields = {
         "From": From,
@@ -404,9 +431,11 @@ async def whatsapp_webhook(
     # ── Branch 1: Prescription media received ─────────────────────────────
     if NumMedia > 0 and MediaUrl0:
         if MediaContentType0 and MediaContentType0.startswith("audio/"):
-            return await _handle_audio(From, Body, MediaUrl0)
+            background_tasks.add_task(_handle_audio, From, Body, MediaUrl0)
+            return _twiml("🎤 *Processing audio...*\nI am transcribing your voice note and finding prices. This usually takes 5-10 seconds.")
         else:
-            return await _handle_image(From, Body, MediaUrl0)
+            background_tasks.add_task(_handle_image, From, Body, MediaUrl0)
+            return _twiml("📸 *Prescription received!*\nScanning handwriting and fetching NPPA/Jan Aushadhi prices... this usually takes 10-20 seconds. Please wait.")
 
     # ── Branch 2: Text-only, active session → handle review or city ──────────────
     session = _get_session(From)
@@ -429,8 +458,8 @@ async def whatsapp_webhook(
     )
 
 
-async def _handle_image(from_number: str, body: str, media_url: str) -> Response:
-    """Downloads, OCRs, resolves and returns the transparency card."""
+async def _handle_image(from_number: str, body: str, media_url: str):
+    """Downloads, OCRs, resolves and pushes the transparency card via Twilio API."""
 
     # Download image with Twilio auth
     sid = os.getenv("TWILIO_ACCOUNT_SID", "")
@@ -443,9 +472,8 @@ async def _handle_image(from_number: str, body: str, media_url: str) -> Response
         image_b64 = base64.b64encode(r.content).decode()
     except Exception as e:
         logger.exception(f"[WA] Media download error: {e}")
-        return _twiml(
-            "I couldn't fetch the image from WhatsApp. Please resend it as a photo, not as a file or document."
-        )
+        _send_whatsapp_message(from_number, "I couldn't fetch the image from WhatsApp. Please resend it as a photo, not as a file or document.")
+        return
 
     medicines = []
     diagnostic_test_names = []
@@ -500,19 +528,20 @@ async def _handle_image(from_number: str, body: str, media_url: str) -> Response
             logger.warning(f"[WA] Qwen escalation failed: {e}")
 
     if not medicines:
-        return _twiml(
-            "\U0001f4f7 *Could not detect medicines on this image.*\n\n"
+        _send_whatsapp_message(from_number, 
+            "📷 *Could not detect medicines on this image.*\n\n"
             "Tips:\n"
-            "\u2022 Use bright, even lighting\n"
-            "\u2022 Avoid glare and shadows\n"
-            "\u2022 Include the full prescription in frame\n"
-            "\u2022 Send as a photo, not a document"
+            "• Use bright, even lighting\n"
+            "• Avoid glare and shadows\n"
+            "• Include the full prescription in frame\n"
+            "• Send as a photo, not a document"
         )
+        return
 
-    return _process_extracted_medicines(from_number, body, medicines, diagnostic_test_names=diagnostic_test_names or None)
+    _process_extracted_medicines(from_number, body, medicines, diagnostic_test_names=diagnostic_test_names or None)
 
-async def _handle_audio(from_number: str, body: str, media_url: str) -> Response:
-    """Downloads audio, transcribes it, extracts medicines, and returns transparency card."""
+async def _handle_audio(from_number: str, body: str, media_url: str):
+    """Downloads audio, transcribes it, extracts medicines, and pushes transparency card."""
     sid = os.getenv("TWILIO_ACCOUNT_SID", "")
     token = os.getenv("TWILIO_AUTH_TOKEN", "")
 
@@ -523,27 +552,29 @@ async def _handle_audio(from_number: str, body: str, media_url: str) -> Response
         audio_b64 = base64.b64encode(r.content).decode()
     except Exception as e:
         logger.exception(f"[WA] Media download error: {e}")
-        return _twiml(
-            "I couldn't fetch the audio from WhatsApp. Please resend the voice note."
-        )
+        _send_whatsapp_message(from_number, "I couldn't fetch the audio from WhatsApp. Please resend the voice note.")
+        return
 
     transcript_result = await transcribe_audio(audio_b64)
     if transcript_result.get("error"):
-        return _twiml("❌ Voice transcription failed. Please try again.")
+        _send_whatsapp_message(from_number, "❌ Voice transcription failed. Please try again.")
+        return
     
     transcript = transcript_result.get("transcript", "")
     if not transcript.strip():
-        return _twiml("🎤 *Could not detect any speech.* Please try recording again.")
+        _send_whatsapp_message(from_number, "🎤 *Could not detect any speech.* Please try recording again.")
+        return
 
     extract_result = await extract_prescription_from_transcript(transcript)
     if extract_result.get("error") or not extract_result.get("medicines"):
-        return _twiml("🎤 *Could not detect medicines from your voice note.*\nPlease speak clearly and list your medicines.")
+        _send_whatsapp_message(from_number, "🎤 *Could not detect medicines from your voice note.*\nPlease speak clearly and list your medicines.")
+        return
 
-    return _process_extracted_medicines(from_number, body, extract_result["medicines"])
+    _process_extracted_medicines(from_number, body, extract_result["medicines"])
 
 
-def _process_extracted_medicines(from_number: str, body: str, medicines: list[dict], diagnostic_test_names: list[str] | None = None) -> Response:
-    """Shared pipeline: resolve medicines, check review threshold, format card/city."""
+def _process_extracted_medicines(from_number: str, body: str, medicines: list[dict], diagnostic_test_names: list[str] | None = None) -> None:
+    """Shared pipeline: resolve medicines, check review threshold, format card/city and send via Twilio Client."""
     try:
         resolved = _resolve_for_whatsapp(medicines)
     except Exception as e:
@@ -579,7 +610,8 @@ def _process_extracted_medicines(from_number: str, body: str, medicines: list[di
             "city_info": city_info,
             "diagnostic_test_names": diagnostic_test_names or []
         })
-        return _twiml(_format_review_list(resolved))
+        _send_whatsapp_message(from_number, _format_review_list(resolved))
+        return
 
     kendra = None
     city_name = None
@@ -592,7 +624,6 @@ def _process_extracted_medicines(from_number: str, body: str, medicines: list[di
     # Format and reply
     card_text = _format_card(resolved, kendra=kendra, city=city_name, resolved_diagnostics=resolved_diagnostics)
 
-    # Store session for city follow-up if no city was provided yet
     if not city_info:
         _set_session(from_number, {
             "state": "city",
@@ -600,7 +631,7 @@ def _process_extracted_medicines(from_number: str, body: str, medicines: list[di
             "diagnostic_test_names": diagnostic_test_names or []
         })
 
-    return _twiml(card_text)
+    _send_whatsapp_message(from_number, card_text)
 
 
 def _handle_text_reply(from_number: str, body: str, session: dict) -> Response:
