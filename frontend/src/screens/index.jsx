@@ -14,4 +14,7 @@ export { ProfileVault } from './ProfileVault';
 export { CaretakerAccess } from './CaretakerAccess';
 export { KendraMap } from './KendraMap';
 export { ExportScreen } from './ExportScreen';
+export { DiagnosticsScreen } from './DiagnosticsScreen';
+export { NotFoundScreen } from './NotFoundScreen';
+export { IcmrGuidelineCard } from '../components/IcmrGuidelineCard';
 

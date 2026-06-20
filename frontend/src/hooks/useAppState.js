@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { db } from '../lib/db';
 
-export function useAppState() {
+const AppStateContext = createContext(null);
+
+export function AppStateProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [history, setHistory] = useState([]);
   const [schedule, setScheduleState] = useState([]);
@@ -39,8 +41,8 @@ export function useAppState() {
   };
 
   const setHistoryList = async (h) => {
-      setHistory(h);
-  }
+    setHistory(h);
+  };
 
   const setSchedule = async (newSchedule) => {
     await db.saveSchedule(newSchedule);
@@ -52,7 +54,7 @@ export function useAppState() {
     setOnboardingDone(true);
   };
 
-  return {
+  const value = {
     profile,
     updateProfile,
     history,
@@ -65,4 +67,18 @@ export function useAppState() {
     loading,
     refresh: loadData
   };
+
+  return React.createElement(
+    AppStateContext.Provider,
+    { value: value },
+    children
+  );
+}
+
+export function useAppState() {
+  const context = useContext(AppStateContext);
+  if (!context) {
+    throw new Error('useAppState must be used within AppStateProvider');
+  }
+  return context;
 }

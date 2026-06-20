@@ -48,6 +48,7 @@
   flex: 1;
   max-width: 64px;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -63,6 +64,7 @@
   min-height: 44px;
 }
 
+/* Gap placeholder removed — all 5 items render flat in the nav now */
 .nav-item:hover {
   color: var(--color-text-muted);
   background: var(--color-surface-2);
@@ -79,7 +81,7 @@
   line-height: 1;
 }
 
-/* FAB Scan Button */
+/* The FAB button itself */
 .nav-fab {
   position: absolute;
   left: 50%;
@@ -89,6 +91,9 @@
   border: none;
   cursor: pointer;
   padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: transform var(--transition-spring);
   z-index: 25;
 }
@@ -101,18 +106,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
+  width: 62px;
+  height: 62px;
   background: var(--color-primary);
   border-radius: 50%;
-  box-shadow: 0 8px 24px rgba(1, 105, 111, 0.45);
+  box-shadow: 0 8px 24px rgba(1, 105, 111, 0.5), 0 0 0 4px var(--color-surface);
   transition: all var(--transition-spring);
 }
 
 .nav-fab:hover .nav-fab-inner {
   background: var(--color-primary-dark);
-  box-shadow: 0 12px 32px rgba(1, 105, 111, 0.55);
-  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(1, 105, 111, 0.6), 0 0 0 4px var(--color-surface);
+  transform: translateY(-3px);
 }
 
 /* Persistent top header styling */

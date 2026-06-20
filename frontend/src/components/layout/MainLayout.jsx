@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './MainLayout.css';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, ChevronDown, MapPin, Download } from 'lucide-react';
+import { Home, Clock, ScanLine, Calendar, User, Sun, Moon, ChevronDown, MapPin, Download, Activity } from 'lucide-react';
 import * as idb from 'idb-keyval';
 import Lenis from 'lenis';
 import { useTranslation } from '../../lib/i18n';
@@ -10,6 +10,7 @@ import { useAppState } from '../../hooks/useAppState';
 const NAV_ITEMS = [
   { id: 'home', icon: Home, label: 'Home', path: '/home' },
   { id: 'history', icon: Clock, label: 'History', path: '/history' },
+  { id: 'diagnostics', icon: Activity, label: 'Diag', path: '/diagnostics' },
   { id: 'scan', icon: ScanLine, label: 'Scan', path: '/intake', isPrimary: true },
   { id: 'kendras', icon: MapPin, label: 'Kendras', path: '/kendra' },
   { id: 'schedule', icon: Calendar, label: 'Schedule', path: '/schedule' },
@@ -159,9 +160,10 @@ export const MainLayout = () => {
       <main className="layout-content" ref={contentRef}>
         <Outlet />
       </main>
+
       <nav className="bottom-nav" role="navigation" aria-label="Main navigation">
         <div className="nav-group nav-group--left">
-          {NAV_ITEMS.filter(item => ['home', 'history', 'kendras'].includes(item.id)).map(item => {
+          {NAV_ITEMS.filter(item => ['home', 'history', 'diagnostics'].includes(item.id)).map(item => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
             return (
@@ -199,7 +201,7 @@ export const MainLayout = () => {
         })}
 
         <div className="nav-group nav-group--right">
-          {NAV_ITEMS.filter(item => ['schedule', 'export', 'profile'].includes(item.id)).map(item => {
+          {NAV_ITEMS.filter(item => ['kendras', 'schedule', 'export'].includes(item.id)).map(item => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
             return (

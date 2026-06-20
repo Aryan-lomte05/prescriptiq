@@ -176,5 +176,47 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ tests }),
     });
-  }
+  },
+
+  /**
+   * Extract symptoms from text input using backend LLM
+   * @param {string} text
+   */
+  extractSymptomsFromText: async (text) => {
+    return request('/voice/extract-symptoms-text', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    });
+  },
+
+  /**
+   * Check drug-drug interactions for a list of salt names
+   * @param {Array<string>} salts
+   */
+  checkInteractions: async (salts) => {
+    return request('/interactions/check', {
+      method: 'POST',
+      body: JSON.stringify({ salts }),
+    });
+  },
+
+  /**
+   * Search medicines autocomplete
+   * @param {string} query
+   */
+  searchMedicines: async (query) => {
+    return request(`/medicines/autocomplete?q=${encodeURIComponent(query)}`);
+  },
+
+  /**
+   * Fetch ICMR-NIN dietary & lifestyle co-prescription guidelines
+   * Uses identical base URL construction (API_BASE + request()) as all other functions.
+   * @param {Array<string>} medicines - list of resolved active ingredient or medicine names
+   */
+  getIcmrGuidelines: async (medicines) => {
+    return request('/icmr/guidelines', {
+      method: 'POST',
+      body: JSON.stringify({ medicines }),
+    });
+  },
 };

@@ -142,3 +142,20 @@ async def voice_prescribe(payload: VoiceRequest):
         "language_detected": lang,
         **medicines
     }
+
+from pydantic import BaseModel
+
+class SymptomTextRequest(BaseModel):
+    text: str
+
+@router.post("/extract-symptoms-text")
+async def extract_symptoms_text(payload: SymptomTextRequest):
+    """
+    POST /api/voice/extract-symptoms-text
+    Accepts raw user text input and extracts symptoms via Groq llama-4-scout.
+    """
+    if not payload.text.strip():
+        raise HTTPException(status_code=400, detail="Text field cannot be empty")
+    
+    extracted = await extract_symptoms_from_text(payload.text)
+    return {"symptoms": extracted.get("symptoms", [])}

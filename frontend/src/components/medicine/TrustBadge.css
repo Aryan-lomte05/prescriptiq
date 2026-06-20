@@ -1,0 +1,118 @@
+.trust-badge-wrapper {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.trust-badge-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px; /* Non-negotiable 44px touch target */
+  min-width: 44px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trust-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-chip);
+  font-size: 0.725rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: all var(--transition-base);
+  
+  /* Contrast-compliant success colors */
+  background-color: var(--color-primary-light);
+  color: #064e3b; /* Compliant 6.33:1 contrast ratio */
+}
+
+@media (prefers-color-scheme: dark) {
+  .trust-badge-pill {
+    background-color: #022c22;
+    color: #34d399; /* Compliant 7.85:1 contrast ratio */
+  }
+}
+
+.trust-badge-trigger-btn:hover .trust-badge-pill {
+  transform: translateY(-1px);
+  filter: brightness(0.95);
+}
+
+.trust-badge-icon {
+  color: #059669;
+}
+
+@media (prefers-color-scheme: dark) {
+  .trust-badge-icon {
+    color: #10b981;
+  }
+}
+
+.trust-badge-disclosure {
+  overflow: hidden;
+  background: var(--color-surface-2);
+  border-radius: 12px;
+  margin-top: 4px;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+
+.trust-badge-content {
+  padding: 12px 14px;
+}
+
+.trust-badge-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.trust-badge-row-icon {
+  color: var(--color-primary);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.trust-badge-copy {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-text-main);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.trust-badge-details {
+  border-top: 1px solid var(--color-border);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trust-badge-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trust-badge-label {
+  font-size: 0.725rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-text-light);
+}
+
+.trust-badge-value {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}

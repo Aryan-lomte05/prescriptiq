@@ -1,5 +1,6 @@
 {
   "prescription_id": "DEMO-001",
+  "interaction_check": null,
   "demo_label": "Common Fever + Bacterial Infection",
   "date": "2026-06-15",
   "symptoms": ["fever", "throat pain", "body ache", "nausea"],
@@ -18,7 +19,15 @@
       "ja_price_per_strip": 3.20,
       "ja_drug_code": "PMBJP-0001",
       "symptom_frequency_score": 94,
-      "allergy_flag": false
+      "allergy_flag": false,
+      "trust_badge": {
+        "who_gmp_certified": true,
+        "cdsco_be_exempt": true,
+        "badge_tier": "who_gmp_cdsco_approved",
+        "trust_copy": "Sourced from a WHO-GMP certified manufacturer under India's national generic medicine program.",
+        "source": "PMBI Manufacturer Empanelment Guidelines; CDSCO BE Waiver List (BCS Class I/III)",
+        "version": "2025.1"
+      }
     },
     {
       "brand_name": "Augmentin 625",
@@ -36,7 +45,15 @@
       "ja_price_per_strip": 28.50,
       "ja_drug_code": "PMBJP-0008",
       "symptom_frequency_score": 31,
-      "allergy_flag": false
+      "allergy_flag": false,
+      "trust_badge": {
+        "who_gmp_certified": true,
+        "cdsco_be_exempt": true,
+        "badge_tier": "who_gmp_cdsco_approved",
+        "trust_copy": "Sourced from a WHO-GMP certified manufacturer under India's national generic medicine program.",
+        "source": "PMBI Manufacturer Empanelment Guidelines; CDSCO BE Waiver List (BCS Class I/III)",
+        "version": "2025.1"
+      }
     },
     {
       "brand_name": "Domstalin 10",
@@ -51,7 +68,16 @@
       "ja_price_per_strip": 4.00,
       "ja_drug_code": "PMBJP-0012",
       "symptom_frequency_score": 38,
-      "allergy_flag": false
+      "allergy_flag": false,
+      "trust_badge": {
+        "who_gmp_certified": true,
+        "cdsco_be_exempt": false,
+        "cdsco_be_status": "Bioequivalence study data required and filed per CDSCO guidelines prior to market approval",
+        "badge_tier": "who_gmp_certified",
+        "trust_copy": "Sourced from a WHO-GMP certified manufacturer. CDSCO bioequivalence study successfully filed.",
+        "source": "PMBI Sourcing Guidelines; CDSCO Bioequivalence Approved List 2019",
+        "version": "2025.1"
+      }
     }
   ],
   "cost_summary": {

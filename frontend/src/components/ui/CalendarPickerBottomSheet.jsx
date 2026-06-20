@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation, getLocaleStr } from '../../lib/i18n';
 import './CalendarPickerBottomSheet.css';
 
 export const CalendarPickerBottomSheet = ({
@@ -7,10 +8,13 @@ export const CalendarPickerBottomSheet = ({
   onClose,
   selectedDate, // format: "YYYY-MM-DD"
   onDateSelect,
-  lang = 'en'
+  lang: propLang
 }) => {
+  const [shouldRender, setShouldRender] = useState(isOpen);
   const [isClosing, setIsClosing] = useState(false);
   const [viewMode, setViewMode] = useState('calendar'); // 'calendar' | 'months' | 'years'
+  const { lang: activeLang, t } = useTranslation();
+  const currentLang = propLang || activeLang;
   
   // Parse selectedDate prop into Date object for initial view
   const [currentViewDate, setCurrentViewDate] = useState(() => {
@@ -20,14 +24,21 @@ export const CalendarPickerBottomSheet = ({
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const scrollRef = useRef(null);
 
-  // Sync current view with selectedDate when sheet opens
+  // Sync current view with selectedDate when sheet opens, and manage animations
   useEffect(() => {
     if (isOpen) {
+      setShouldRender(true);
       setIsClosing(false);
       setViewMode('calendar');
       if (selectedDate) {
         setCurrentViewDate(new Date(selectedDate + 'T00:00:00'));
       }
+    } else if (shouldRender) {
+      setIsClosing(true);
+      const timer = setTimeout(() => {
+        setShouldRender(false);
+      }, 300); // matches closing animation duration (0.3s)
+      return () => clearTimeout(timer);
     }
   }, [isOpen, selectedDate]);
 
@@ -52,13 +63,8 @@ export const CalendarPickerBottomSheet = ({
   };
 
   const handleClose = () => {
-    setIsClosing(true);
-    setTimeout(() => {
-      onClose();
-    }, 250); // Matches closing transition duration
-  };
-
-  // Navigate months
+    onClose();
+  };  // Navigate months
   const handlePrevMonth = () => {
     setCurrentViewDate(prev => {
       const d = new Date(prev);
@@ -77,7 +83,7 @@ export const CalendarPickerBottomSheet = ({
 
   // Generate localized month names
   const localizedMonths = useMemo(() => {
-    const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
+    const localeStr = getLocaleStr(currentLang);
     const list = [];
     for (let m = 0; m < 12; m++) {
       const d = new Date(2026, m, 1);
@@ -87,20 +93,20 @@ export const CalendarPickerBottomSheet = ({
       });
     }
     return list;
-  }, [lang]);
+  }, [currentLang]);
 
   // Generate localized weekday labels (Su Mo Tu We Th Fr Sa)
   const localizedWeekdays = useMemo(() => {
-    const localeStr = lang === 'en' ? 'en-US' : (lang === 'hi' ? 'hi-IN' : 'mr-IN');
+    const localeStr = getLocaleStr(currentLang);
     const list = [];
     for (let i = 0; i < 7; i++) {
       // 2026-06-21 is a Sunday
       const d = new Date(2026, 5, 21 + i);
       const dayStr = d.toLocaleDateString(localeStr, { weekday: 'short' });
-      list.push(lang === 'en' ? dayStr.slice(0, 2) : dayStr);
+      list.push(currentLang === 'en' ? dayStr.slice(0, 2) : dayStr);
     }
     return list;
-  }, [lang]);
+  }, [currentLang]);
 
   // Current month & year labels
   const viewMonthName = useMemo(() => {
@@ -164,7 +170,7 @@ export const CalendarPickerBottomSheet = ({
     return grid;
   }, [currentViewDate]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   return (
     <>
@@ -177,7 +183,7 @@ export const CalendarPickerBottomSheet = ({
         className={`picker-drawer ${isClosing ? 'is-closing' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label="Select date"
+        aria-label={t('calendar.selectDate')}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -189,7 +195,7 @@ export const CalendarPickerBottomSheet = ({
           <button 
             className="picker-nav-btn" 
             onClick={handlePrevMonth}
-            aria-label="Previous month"
+            aria-label={t('calendar.prevMonth')}
             disabled={viewMode !== 'calendar'}
             style={{ opacity: viewMode === 'calendar' ? 1 : 0 }}
           >
@@ -214,7 +220,7 @@ export const CalendarPickerBottomSheet = ({
           <button 
             className="picker-nav-btn" 
             onClick={handleNextMonth}
-            aria-label="Next month"
+            aria-label={t('calendar.nextMonth')}
             disabled={viewMode !== 'calendar'}
             style={{ opacity: viewMode === 'calendar' ? 1 : 0 }}
           >

@@ -8,6 +8,10 @@ import { useAppState } from '../hooks/useAppState';
 import { SourceTag } from '../components/ui/SourceTag';
 import { AllergyBanner } from '../components/ui/AllergyBanner';
 import { Badge } from '../components/ui/Badge';
+import { TrustBadge } from '../components/medicine/TrustBadge';
+import { MarketOutlierFlag } from '../components/medicine/MarketOutlierFlag';
+import { InteractionSummary } from '../components/medicine/InteractionSummary';
+import { IcmrGuidelineCard } from './index';
 import { useTranslation } from '../lib/i18n';
 import './TransparencyCard.css';
 
@@ -95,8 +99,15 @@ export const TransparencyCard = () => {
 
   const [expandedMeds, setExpandedMeds] = useState({});
   const [displaySavings, setDisplaySavings] = useState(0);
+  // ICMR-NIN co-prescription guidelines state
+  const [icmrGuidelines, setIcmrGuidelines] = useState([]);
+  const [icmrLoading, setIcmrLoading] = useState(false);
 
   const isFromHistory = !!location.state?.prescriptionData;
+  
+  const interactionCheck = isFromHistory
+    ? location.state.prescriptionData.interaction_check
+    : (location.state?.interactionCheck || null);
   
   const symptoms = isFromHistory 
     ? (location.state.prescriptionData.symptoms ? location.state.prescriptionData.symptoms.split(', ') : [])
@@ -165,6 +176,8 @@ export const TransparencyCard = () => {
       rawGroq: consensusData?.raw_groq || null,
       rawQwen: consensusData?.raw_qwen || null,
       disagreementNote: consensusData?.disagreement_note || null,
+      trust_badge: r.trust_badge || null,
+      market_context: r.market_context || null
     };
   };
 
@@ -193,7 +206,8 @@ export const TransparencyCard = () => {
         date: new Date().toISOString(),
         symptoms: symptoms.join(', '),
         medicines: medicines,
-        savings: totalSavings
+        savings: totalSavings,
+        interaction_check: interactionCheck
       };
       
       await db.addHistoryRecord(record);
@@ -218,6 +232,45 @@ export const TransparencyCard = () => {
     };
     
     saveToHistory();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Fetch ICMR-NIN guidelines in parallel when rawResults are available
+  // Only for new scans (not history view). Fails silently — never affects rest of card.
+  useEffect(() => {
+    if (isFromHistory || !rawResults || rawResults.length === 0) return;
+
+    // Extract active ingredient (salt) names from composition — NOT raw brand names.
+    // rawResults[i].composition is an array of {salt, strength} objects from the backend.
+    // Using .salt here because the ICMR keyword index is built on active ingredient names.
+    const activeIngredients = [];
+    rawResults.forEach(r => {
+      if (r.composition && Array.isArray(r.composition)) {
+        r.composition.forEach(c => {
+          if (c.salt) activeIngredients.push(c.salt);
+        });
+      } else if (r.input_name) {
+        // Fallback: use input_name if composition is unavailable
+        activeIngredients.push(r.input_name);
+      }
+    });
+
+    if (activeIngredients.length === 0) return;
+
+    setIcmrLoading(true);
+    api.getIcmrGuidelines(activeIngredients)
+      .then(response => {
+        if (response?.guidelines) {
+          setIcmrGuidelines(response.guidelines);
+        }
+      })
+      .catch(err => {
+        // Fail silently — a broken ICMR call must never affect the rest of the card
+        console.warn('[ICMR] Guideline fetch failed (non-fatal):', err?.message);
+      })
+      .finally(() => {
+        setIcmrLoading(false);
+      });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -378,6 +431,8 @@ export const TransparencyCard = () => {
           </div>
         </div>
 
+        <InteractionSummary interactionCheck={interactionCheck} />
+
         <div className="med-list">
           {medicines.map((med) => {
             const isExpanded = expandedMeds[med.id];
@@ -440,6 +495,7 @@ export const TransparencyCard = () => {
                           <span className="price-label">{t('card.brandedStrip')}</span>
                           <span className="price-val">₹{med.brandedPrice.toFixed(2)}</span>
                           <SourceTag source={med.priceSource.name} date={med.priceSource.date} />
+                          <MarketOutlierFlag marketContext={med.market_context} />
                         </div>
                       ) : (
                         /* DESIGNED MINIMUM STATE: No NPPA ceiling found */
@@ -459,6 +515,7 @@ export const TransparencyCard = () => {
                           <span className="price-label">{t('card.listedGeneric')}</span>
                           <span className="price-val text-primary">₹{med.genericPrice.toFixed(2)}</span>
                           <SourceTag source={t('card.sourcePmbjp')} date={t('card.priceSourceDate')} />
+                          <TrustBadge trustBadge={med.trust_badge} />
                         </div>
                       ) : (
                         /* DESIGNED MINIMUM STATE: No generic equivalent found */
@@ -499,6 +556,40 @@ export const TransparencyCard = () => {
             );
           })}
         </div>
+
+        {/* ICMR-NIN Dietary & Lifestyle Guidance section */}
+        {icmrLoading && (
+          <div className="icmr-section" style={{ padding: '0 0 8px' }}>
+            <div className="icmr-section__heading">Dietary &amp; Lifestyle Guidance</div>
+            {/* Skeleton placeholders while loading */}
+            {[0, 1].map(i => (
+              <div
+                key={i}
+                style={{
+                  height: 54,
+                  background: 'var(--color-surface-2)',
+                  borderRadius: 'var(--radius-card)',
+                  marginBottom: 8,
+                  animation: 'pulse 1.4s ease-in-out infinite'
+                }}
+              />
+            ))}
+          </div>
+        )}
+
+        {!icmrLoading && icmrGuidelines.length > 0 && (
+          <div className="icmr-section">
+            <div className="icmr-section__heading">Dietary &amp; Lifestyle Guidance</div>
+            <div className="icmr-section__subheading">
+              Based on ICMR-NIN 2024 recommendations for medicines in your prescription
+            </div>
+            <div className="icmr-section__cards">
+              {icmrGuidelines.map((guideline, idx) => (
+                <IcmrGuidelineCard key={`${guideline.drug_class}-${idx}`} guideline={guideline} />
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="disclaimer-footer">
           {t('card.disclaimer')}

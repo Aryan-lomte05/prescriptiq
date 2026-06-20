@@ -41,7 +41,6 @@ if missing_vars:
 # Flask setup
 app = Flask(__name__)
 CORS(app)
-audio_cache = {}  # In-memory session_id -> bytes audio store
 DB_PATH = CURRENT_DIR / "voice_intake.db"
 
 # Setup logging
@@ -514,7 +513,17 @@ def handle_pincode():
     # Synthesize audio with ElevenLabs
     try:
         audio_bytes = generate_tts(clean_text)
-        audio_cache[session_id] = audio_bytes
+        try:
+            conn = get_db()
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT OR REPLACE INTO voice_audio_cache (call_sid, audio_data, created_at)
+                VALUES (?, ?, datetime('now'))
+            """, (session_id, sqlite3.Binary(audio_bytes)))
+            conn.commit()
+            conn.close()
+        except Exception as db_err:
+            logger.error(f"Failed to cache voice audio: {db_err}")
         resp.play(f"/serve-audio?session={session_id}")
     except Exception as e:
         logger.exception(f"Session {session_id}: ElevenLabs TTS synthesis failed: {e}")
@@ -529,7 +538,24 @@ def handle_pincode():
 def serve_audio():
     """Serves the cached TTS audio bytes in-memory, then removes it from cache."""
     session_id = request.args.get("session", "default")
-    audio = audio_cache.pop(session_id, None)
+    audio = None
+    try:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute("SELECT audio_data FROM voice_audio_cache WHERE call_sid = ?", (session_id,))
+        row = cursor.fetchone()
+        if row:
+            audio = row["audio_data"]
+            # Delete from cache
+            cursor.execute("DELETE FROM voice_audio_cache WHERE call_sid = ?", (session_id,))
+            # Clean up rows older than 1 hour
+            cursor.execute("DELETE FROM voice_audio_cache WHERE created_at < datetime('now', '-1 hour')")
+            conn.commit()
+        conn.close()
+    except Exception as e:
+        logger.error(f"Failed to query/serve audio cache: {e}")
+        audio = None
+
     if not audio:
         return "Audio not found or expired", 404
     return Response(io.BytesIO(audio).read(), mimetype="audio/mpeg")

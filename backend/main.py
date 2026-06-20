@@ -179,6 +179,7 @@ from routers.voice import router as voice_router
 from routers.resolve import router as resolve_router
 from routers.whatsapp import router as whatsapp_router
 from routers.diagnostics import router as diagnostics_router
+from routers.icmr import router as icmr_router
 from lib.card_generator import generate_transparency_card_pdf
 from lib.kendra_lookup import find_nearest_kendras
 from lib.merkle import get_anchor
@@ -191,6 +192,7 @@ app.include_router(voice_router, prefix="/api")
 app.include_router(resolve_router, prefix="/api")
 app.include_router(whatsapp_router, prefix="/api")
 app.include_router(diagnostics_router, prefix="/api")
+app.include_router(icmr_router, prefix="/api")
 
 
 # ---------------------------------------------------------------------------
@@ -278,6 +280,132 @@ async def generate_card_image(request: Request):
         "Content-Type": "image/png"
     }
     return Response(content=png_bytes, headers=headers)
+
+
+# ---------------------------------------------------------------------------
+# Bioequivalence Badge endpoint
+# ---------------------------------------------------------------------------
+@app.get("/api/badges/{salt_normalized}")
+def get_badge(salt_normalized: str):
+    """
+    GET /api/badges/{salt_normalized}
+    Returns a single WHO-GMP / CDSCO trust badge.
+    """
+    from lib.badge_lookup import get_badge_for_salt
+    badge = get_badge_for_salt(salt_normalized)
+    if not badge:
+        return JSONResponse(
+            status_code=404,
+            content={
+                "error": True,
+                "code": "DRUG_NOT_FOUND",
+                "message": "No certification record found for this composition.",
+                "recoverable": True,
+                "fallback_action": "none"
+            }
+        )
+    return badge
+
+
+# ---------------------------------------------------------------------------
+# Market Outlier Context endpoint
+# ---------------------------------------------------------------------------
+@app.get("/api/market-context/{salt_normalized}")
+def get_market_context_endpoint(salt_normalized: str, price: float = None):
+    """
+    GET /api/market-context/{salt_normalized}?price={prescribed_price}
+    Returns the market price outlier context for a given composition.
+    """
+    if price is None or price <= 0:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": True,
+                "code": "VALIDATION_ERROR",
+                "message": "A valid 'price' query parameter is required.",
+                "recoverable": True,
+                "fallback_action": "none"
+            }
+        )
+    from lib.market_outlier import get_market_context
+    result = get_market_context(salt_normalized, price)
+    return {"market_context": result}
+
+
+from schemas import InteractionsCheckRequest, InteractionCheckResult
+
+# ---------------------------------------------------------------------------
+# Drug-Drug Interaction standalone endpoint
+# ---------------------------------------------------------------------------
+@app.post("/api/interactions/check", response_model=InteractionCheckResult)
+async def check_drug_interactions(request: InteractionsCheckRequest):
+    """
+    POST /api/interactions/check
+    Checks for drug-drug interactions for a list of normalized salt names.
+    """
+    from schemas import InteractionCheckResult, DrugInteraction
+    from lib.rxnorm_client import check_interactions
+    
+    # Custom validation for non-string elements inside salts
+    if not isinstance(request.salts, list):
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": True,
+                "code": "VALIDATION_ERROR",
+                "message": "The 'salts' field must be a list.",
+                "recoverable": True,
+                "fallback_action": "none"
+            }
+        )
+        
+    for item in request.salts:
+        if not isinstance(item, str):
+            return JSONResponse(
+                status_code=422,
+                content={
+                    "error": True,
+                    "code": "VALIDATION_ERROR",
+                    "message": "All items in 'salts' must be strings.",
+                    "recoverable": True,
+                    "fallback_action": "none"
+                }
+            )
+
+    # If the list is empty, return a trivial 200 result
+    if not request.salts:
+        return InteractionCheckResult(
+            checked_pairs=0,
+            interactions_found=[],
+            unresolved_salts=[],
+            data_tier="live_rxnorm",
+            methodology_note="Checked against the RxNorm public drug interaction database (U.S. National Library of Medicine)."
+        )
+
+    try:
+        raw_result = await check_interactions(request.salts)
+        return InteractionCheckResult(
+            checked_pairs=raw_result["checked_pairs"],
+            interactions_found=[
+                DrugInteraction(
+                    salt_a=i["salt_a"],
+                    salt_b=i["salt_b"],
+                    severity=i["severity"],
+                    description=i["description"],
+                    source=i["source"],
+                    data_tier=i["data_tier"]
+                )
+                for i in raw_result.get("interactions_found", [])
+            ],
+            unresolved_salts=raw_result.get("unresolved_salts", []),
+            data_tier=raw_result["data_tier"],
+            methodology_note=raw_result["methodology_note"]
+        )
+    except Exception as e:
+        logger.exception("Failed to check interactions standalone")
+        raise HTTPException(status_code=500, detail=f"Failed to check interactions: {str(e)}")
+
+
 
 
 # ---------------------------------------------------------------------------
@@ -381,6 +509,42 @@ def get_dataset_entry_proof(dataset_name: str, key: str, value: str):
         )
         
     return proof_data
+
+
+# ---------------------------------------------------------------------------
+# Medicine Autocomplete Endpoint
+# ---------------------------------------------------------------------------
+@app.get("/api/medicines/autocomplete")
+def autocomplete_medicines(q: str = ""):
+    """
+    GET /api/medicines/autocomplete?q={query}
+    Queries the medicines database table for autocomplete suggestions.
+    """
+    import sqlite3
+    from pathlib import Path
+
+    DB_PATH = Path("data/prescriptiq.db")
+    if not DB_PATH.exists():
+        DB_PATH = Path("backend") / DB_PATH
+
+    results = []
+    if q.strip():
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            cursor = conn.cursor()
+            # Perform case-insensitive search using brand_name_normalized
+            cursor.execute("""
+                SELECT DISTINCT brand_name FROM medicines 
+                WHERE brand_name_normalized LIKE ? 
+                LIMIT 10
+            """, (f"%{q.lower().strip()}%",))
+            rows = cursor.fetchall()
+            results = [r[0] for r in rows]
+            conn.close()
+        except Exception as e:
+            logger.error(f"Error in autocomplete: {e}")
+
+    return {"results": results}
 
 
 # ---------------------------------------------------------------------------
