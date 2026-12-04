@@ -110,6 +110,7 @@ for r in (ocr_router, voice_router, resolve_router, whatsapp_router):
 
 
 @app.get("/health")
+@app.get("/api/health")
 def health():
     meta = {}
     if _ready.is_set():
@@ -121,6 +122,7 @@ def health():
         "brands": meta.get("brands_count"),
         "jan_aushadhi_products": meta.get("ja_count"),
         "data_built_at": meta.get("built_at"),
+        "jan_aushadhi_fetched_at": (meta.get("ja_ingested_at") or "")[:10] or None,
         "ocr_configured": bool(os.getenv("GROQ_API_KEY")),
         "whatsapp_configured": bool(os.getenv("TWILIO_ACCOUNT_SID")),
     }

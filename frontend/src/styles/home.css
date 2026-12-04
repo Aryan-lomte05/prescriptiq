@@ -1,0 +1,410 @@
+/* Home: hero with the 3D strip, recent checks, the three steps, limits. */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(var(--s6), 5vw, var(--s8));
+  align-items: center;
+  padding-block: clamp(var(--s5), 6vw, var(--s8)) var(--s7);
+}
+.hero h1 {
+  font-size: var(--t-display);
+  font-weight: 700;
+  font-stretch: 116%;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  max-width: 14ch;
+}
+:lang(hi) .hero h1 {
+  font-stretch: 100%;
+  line-height: 1.25;
+  max-width: 16ch;
+}
+.lede {
+  margin-top: var(--s5);
+  font-size: var(--t-lg);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 44ch;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin-top: var(--s6);
+}
+.trust {
+  margin-top: var(--s4);
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+}
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: var(--s4);
+  }
+  .hero .stage {
+    order: -1;
+  }
+}
+@media (max-width: 520px) {
+  .hero-actions .btn {
+    width: 100%;
+  }
+}
+
+/* ── The strip ─────────────────────────────────────────── */
+.stage {
+  --tx: 0deg;
+  --ty: 0deg;
+  --gx: 50%;
+  margin: 0;
+  perspective: 1400px;
+  display: grid;
+  gap: var(--s3);
+  justify-items: center;
+}
+.tilt {
+  width: min(470px, 100%);
+  transform: rotateX(var(--tx)) rotateY(var(--ty));
+  transform-style: preserve-3d;
+  transition: transform 0.5s var(--ease-out);
+  animation: arrive 1.1s var(--ease-out) both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotateX(28deg) rotateZ(-4deg);
+  }
+}
+.strip {
+  position: relative;
+  aspect-ratio: 2.1;
+  transform-style: preserve-3d;
+  transform: rotateX(8deg) rotateY(-14deg) rotateZ(-2deg);
+  transition: transform 1.25s var(--ease-spring);
+}
+.strip[data-back='true'] {
+  transform: rotateX(4deg) rotateY(180deg) rotateZ(2deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 30px 50px -28px rgb(16 35 63 / 0.55),
+    0 12px 20px -16px rgb(16 35 63 / 0.4);
+}
+
+/* Front: silver foil with ten moulded pockets. */
+.front {
+  background: linear-gradient(115deg, #d9dfe6 0%, #f6f8fa 26%, #c9d1db 52%, #eef2f6 78%, #d3dae2 100%);
+  display: grid;
+  place-items: center;
+  padding: 7% 5%;
+}
+.front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent calc(var(--gx) - 22%), rgb(255 255 255 / 0.55) var(--gx), transparent calc(var(--gx) + 22%));
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.pockets {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 7% 4%;
+}
+.pocket {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: radial-gradient(120% 90% at 35% 25%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 45%, rgb(160 175 192 / 0.35) 100%);
+  box-shadow: inset 0 -3px 6px rgb(16 35 63 / 0.14), inset 0 2px 2px rgb(255 255 255 / 0.9),
+    0 3px 6px -2px rgb(16 35 63 / 0.25);
+}
+.pill {
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #ffffff, #eef0f2 55%, #d8dde3);
+  box-shadow: 0 2px 3px rgb(16 35 63 / 0.18);
+}
+.pill::after {
+  content: '';
+  display: block;
+  width: 70%;
+  height: 1.5px;
+  margin: 47% auto 0;
+  background: rgb(16 35 63 / 0.12);
+}
+
+/* Back: the printed foil. This is where the real information is. */
+.back {
+  transform: rotateY(180deg);
+  background: linear-gradient(115deg, #e2e7ed, #f4f6f9 40%, #dde3ea 75%, #edf1f5);
+  color: #10233f;
+}
+.back::before {
+  /* perforations between tablets */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), rgb(16 35 63 / 0.18) calc(20% - 1px) 20%);
+  mask: repeating-linear-gradient(180deg, #000 0 5px, transparent 5px 9px);
+  -webkit-mask: repeating-linear-gradient(180deg, #000 0 5px, transparent 5px 9px);
+}
+.print {
+  position: absolute;
+  inset: -20%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-content: space-around;
+  rotate: -14deg;
+  font-weight: 760;
+  font-stretch: 80%;
+  font-size: clamp(0.8rem, 2.4vw, 1.05rem);
+  color: rgb(16 35 63 / 0.07);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.label {
+  position: absolute;
+  inset: 9% 7%;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 4% 5%;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.82);
+  box-shadow: 0 0 0 1px rgb(16 35 63 / 0.08);
+}
+.label-name {
+  font-weight: 720;
+  font-stretch: 108%;
+  font-size: clamp(1rem, 3.4vw, 1.3rem);
+  line-height: 1.1;
+}
+.label-comp {
+  font-size: clamp(0.72rem, 2.2vw, 0.86rem);
+  color: #4c5d78;
+  line-height: 1.3;
+}
+.label-comp span {
+  font-weight: 640;
+  color: #10233f;
+}
+.label-prices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 6px 0 0;
+}
+.label-prices div {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #eef1f4;
+}
+.label-prices .ja {
+  background: #e2f4e8;
+  color: #157a3c;
+}
+.label-prices dt {
+  font-size: clamp(0.66rem, 2vw, 0.78rem);
+  font-weight: 600;
+}
+.label-prices dd {
+  margin: 0;
+  font-weight: 720;
+  font-size: clamp(0.95rem, 3.2vw, 1.2rem);
+  line-height: 1.15;
+}
+.label-prices small {
+  font-weight: 500;
+  font-size: 0.7em;
+}
+.label-less {
+  font-size: clamp(0.7rem, 2vw, 0.8rem);
+  font-weight: 620;
+  color: #157a3c;
+}
+.skeleton i {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e3e8ee, #f2f5f8, #e3e8ee) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.skeleton i:first-child {
+  height: 18px;
+  width: 55%;
+}
+.skeleton i:last-child {
+  width: 75%;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.stage figcaption {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  min-height: 38px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .front {
+    background: linear-gradient(115deg, #8f9aa8 0%, #c4ccd6 26%, #8a95a3 52%, #b7c0cb 78%, #96a1ae 100%);
+  }
+  .face {
+    box-shadow: 0 30px 60px -28px rgb(0 0 0 / 0.8), 0 12px 22px -16px rgb(0 0 0 / 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt {
+    animation: none;
+  }
+  .strip,
+  .strip[data-back='true'] {
+    transition: none;
+  }
+  .strip {
+    transform: none;
+  }
+  .strip[data-back='true'] {
+    transform: rotateY(180deg);
+  }
+}
+
+/* ── Recent ────────────────────────────────────────────── */
+.recent {
+  display: grid;
+  gap: var(--s3);
+  padding-bottom: var(--s7);
+}
+.recent h2 {
+  font-size: var(--t-lg);
+}
+
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.check-row {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'date names go' 'saving saving go';
+  column-gap: var(--s4);
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--sheet);
+  box-shadow: var(--lift);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.25s var(--ease-out);
+}
+.check-row:hover {
+  transform: translateX(3px);
+}
+.check-date {
+  grid-area: date;
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.check-names {
+  grid-area: names;
+  font-weight: 560;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.check-saving {
+  grid-area: saving;
+  font-size: var(--t-sm);
+  color: var(--save);
+  font-weight: 560;
+}
+.check-go {
+  grid-area: go;
+  width: 20px;
+  color: var(--ink-3);
+}
+
+/* ── Steps (a real sequence, so it's numbered) ─────────── */
+.steps {
+  display: grid;
+  gap: var(--s5);
+  padding-block: var(--s6);
+}
+.steps ol {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s5);
+}
+.steps li {
+  counter-increment: step;
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+  padding-top: var(--s4);
+  border-top: 2px solid var(--ink);
+}
+.steps li::before {
+  content: counter(step);
+  font-weight: 700;
+  font-stretch: 120%;
+  font-size: var(--t-2xl);
+  line-height: 1;
+  color: var(--action);
+}
+.steps p {
+  color: var(--ink-2);
+}
+@media (max-width: 760px) {
+  .steps ol {
+    grid-template-columns: 1fr;
+  }
+}
+
+.limits {
+  display: grid;
+  gap: var(--s6);
+  padding-top: var(--s5);
+}
+.limits > div {
+  display: grid;
+  gap: var(--s3);
+  max-width: 62ch;
+}
+.limits p {
+  color: var(--ink-2);
+  font-size: var(--t-lg);
+}

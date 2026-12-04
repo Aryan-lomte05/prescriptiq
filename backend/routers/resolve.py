@@ -185,13 +185,13 @@ def resolve_medicines(request: ResolveRequest):
         results=results,
         interactions=InteractionCheck(**check_interactions(salts)),
         sources=[
-            DataSource(name="A-Z Medicine Dataset of India",
-                       detail=f"{int(meta.get('brands_count', 0)):,} brands with MRP and pack size",
-                       url="https://www.kaggle.com/datasets/shudhanshusingh/az-medicine-dataset-of-india"),
-            DataSource(name="PMBJP Jan Aushadhi product list",
-                       detail=f"{int(meta.get('ja_count', 0)):,} products, fetched "
-                              f"{(meta.get('ja_ingested_at') or '')[:10]}",
-                       url=meta.get("ja_source_url") or "https://janaushadhi.gov.in"),
+            DataSource(id="brands", name="A-Z Medicine Dataset of India",
+                       url="https://www.kaggle.com/datasets/shudhanshusingh/az-medicine-dataset-of-india",
+                       count=int(meta.get("brands_count", 0))),
+            DataSource(id="jan_aushadhi", name="PMBJP Jan Aushadhi product list",
+                       url=meta.get("ja_source_url") or "https://janaushadhi.gov.in",
+                       count=int(meta.get("ja_count", 0)),
+                       fetched=(meta.get("ja_ingested_at") or "")[:10] or None),
         ],
     )
 

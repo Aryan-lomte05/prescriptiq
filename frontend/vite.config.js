@@ -7,60 +7,45 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: 'script-defer',
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'PrescriptIQ',
+        name: 'PrescriptIQ — your medicines, explained',
         short_name: 'PrescriptIQ',
-        description: 'Your prescription, explained. Public information layer for post-consultation transparency.',
+        description:
+          'Find the salt in your medicine, the Jan Aushadhi version with the same composition, and what each costs a tablet.',
+        lang: 'en-IN',
         start_url: '/',
-        theme_color: '#01696f',
-        background_color: '#f7f6f2',
+        scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
+        theme_color: '#0B6E73',
+        background_color: '#EEF1F4',
         categories: ['health', 'medical'],
         icons: [
-          {
-            src: '/icons/icon-192.svg',
-            sizes: '192x192',
-            type: 'image/svg+xml'
-          },
-          {
-            src: '/icons/icon-512.svg',
-            sizes: '512x512',
-            type: 'image/svg+xml',
-            purpose: 'any maskable'
-          }
-        ]
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
       workbox: {
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+        // Fonts are cached when first used (a Hindi reader gets Devanagari; others never download it).
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
         runtimeCaching: [
           {
-            urlPattern: /\/api\/(ocr|voice)/,
-            handler: 'NetworkOnly',
+            urlPattern: ({ request }) => request.destination === 'font',
+            handler: 'CacheFirst',
+            options: { cacheName: 'fonts', expiration: { maxEntries: 12 } },
           },
-          {
-            urlPattern: /\/api\/(resolve|card)/,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-resolve-cache',
-            }
-          },
-          {
-            urlPattern: /\/api\//,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-cache',
-            }
-          }
-        ]
-      }
-    })
+          // Prices and photos always go to the network; nothing about a prescription is cached.
+          { urlPattern: /\/api\//, handler: 'NetworkOnly' },
+        ],
+      },
+    }),
   ],
+  build: { target: 'es2022' },
   server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8000',
-        changeOrigin: true
-      }
-    }
-  }
+    proxy: { '/api': { target: 'http://localhost:8000', changeOrigin: true } },
+  },
 })

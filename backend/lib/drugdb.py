@@ -413,7 +413,8 @@ def autocomplete(q: str, limit: int = 10) -> list[dict]:
         (q, q + "￿", len(q) + 1, limit),
     ).fetchall()
     return [{"id": r["id"], "name": r["name"],
-             "composition": " + ".join(p.replace("@", " ") for p in r["comp_key"].split("|"))} for r in rows]
+             "composition": " + ".join(p.replace("@", " ").title().replace("Mg", "mg").replace("Ml", "ml").replace("Mcg", "mcg")
+                                     for p in r["comp_key"].split("|"))} for r in rows]
 
 
 __all__ = ["resolve", "brand_by_id", "find_generic", "compare_prices", "autocomplete",

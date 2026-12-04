@@ -191,9 +191,11 @@ class InteractionCheck(BaseModel):
 
 
 class DataSource(BaseModel):
+    id: Literal["brands", "jan_aushadhi"]
     name: str
-    detail: str
-    url: Optional[str] = None
+    url: str
+    count: int
+    fetched: Optional[str] = Field(None, description="Date the list was fetched (YYYY-MM-DD)")
 
 
 class ResolveResponse(BaseModel):

@@ -67,7 +67,8 @@ def test_resolve_full_shape(client):
     assert unknown["price_comparison"] is None and unknown["cost_projection"] is None
 
     body = r.json()
-    assert {s["name"] for s in body["sources"]} >= {"PMBJP Jan Aushadhi product list"}
+    assert {s["id"] for s in body["sources"]} == {"brands", "jan_aushadhi"}
+    assert all(s["count"] > 0 for s in body["sources"])
     assert body["interactions"]["checked_pairs"] >= 1
 
 

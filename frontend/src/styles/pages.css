@@ -1,0 +1,131 @@
+/* History, Sensitivities, How it works. */
+
+.page {
+  display: grid;
+  gap: var(--s5);
+  justify-items: start;
+}
+.page > * {
+  width: 100%;
+}
+.page > .btn {
+  width: auto;
+}
+.page .page-head {
+  margin: 0;
+}
+.danger {
+  color: var(--overlap);
+}
+.danger:hover {
+  --bg: var(--overlap-bg);
+}
+.empty {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+  padding: var(--s6);
+  border-radius: var(--r-sheet);
+  border: 1.5px dashed var(--rule);
+}
+
+/* Sensitivities */
+.add-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s2);
+}
+.add-row .field {
+  flex: 1;
+}
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px dashed var(--ink-3);
+  background: transparent;
+  font-weight: 540;
+  color: var(--ink-2);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+button.chip:hover {
+  border-style: solid;
+  color: var(--ink);
+  background: var(--sheet);
+}
+.chip svg {
+  width: 16px;
+  height: 16px;
+}
+.chip.on {
+  border: 0;
+  padding-right: 4px;
+  background: var(--overlap-bg);
+  color: var(--overlap);
+  font-weight: 600;
+  animation: pop 0.25s var(--ease-spring);
+}
+.chip.on button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+.chip.on button:hover {
+  background: color-mix(in srgb, var(--overlap) 14%, transparent);
+}
+.common {
+  display: grid;
+  gap: var(--s3);
+}
+.common h2 {
+  font-size: var(--t-md);
+  color: var(--ink-2);
+}
+
+/* How it works */
+.prose section {
+  display: grid;
+  gap: var(--s3);
+  scroll-margin-top: 88px;
+}
+.prose h2 {
+  font-size: var(--t-lg);
+}
+.prose ul {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: var(--s2);
+  max-width: 66ch;
+  color: var(--ink-2);
+}
+.prose li::marker {
+  color: var(--action);
+}
+.helpline {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 560;
+}
+.helpline svg {
+  width: 18px;
+  height: 18px;
+  color: var(--action);
+}

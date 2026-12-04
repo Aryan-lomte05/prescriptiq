@@ -1,222 +1,54 @@
-/**
- * API Client for communicating with the PrescriptIQ backend.
- * In development: uses Vite proxy (relative /api/* → localhost:8000)
- * In production: uses VITE_API_BASE_URL env var (Railway deployment)
- */
+// All network calls. Same-origin `/api` in production (Vercel rewrites it to the
+// Python function); Vite proxies it to localhost:8000 in development.
+const BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
 
-const API_BASE = import.meta.env.DEV
-  ? '/api'
-  : 'https://rait-acm-kleosicemen-production.up.railway.app/api';
-
-class ApiError extends Error {
-  constructor(status, data) {
-    super(data.message || 'API Error');
-    this.status = status;
-    this.data = data;
-    this.code = data.code || 'UNKNOWN_ERROR';
-    this.recoverable = data.recoverable !== false;
-    this.fallback_action = data.fallback_action || 'retry';
+export class ApiError extends Error {
+  constructor(code, status = 0, message = '') {
+    super(message || code)
+    this.code = code
+    this.status = status
   }
 }
 
-async function request(endpoint, options = {}) {
-  const url = `${API_BASE}${endpoint}`;
-  
-  const defaultHeaders = {};
-  if (!(options.body instanceof FormData)) {
-    defaultHeaders['Content-Type'] = 'application/json';
+async function request(path, { body, timeout = 30000, method } = {}, retried = false) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeout)
+  let res
+  try {
+    res = await fetch(BASE + path, {
+      method: method || (body ? 'POST' : 'GET'),
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal,
+    })
+  } catch (e) {
+    throw new ApiError(e.name === 'AbortError' ? 'TIMEOUT' : navigator.onLine ? 'NETWORK' : 'OFFLINE')
+  } finally {
+    clearTimeout(timer)
   }
-
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      ...defaultHeaders,
-      ...options.headers,
-    },
-  });
-
-  // Handle blob responses (e.g. PDF/Image generation)
-  if (response.headers.get('content-type')?.includes('application/pdf') || 
-      response.headers.get('content-type')?.includes('image/png')) {
-    if (!response.ok) {
-      throw new ApiError(response.status, { message: 'File download failed' });
-    }
-    return response.blob();
+  const data = await res.json().catch(() => null)
+  if (res.ok) return data
+  const code = data?.code || (res.status === 429 ? 'RATE_LIMITED' : res.status >= 500 ? 'SERVER' : 'HTTP_ERROR')
+  // A cold serverless start answers WARMING_UP once; the data is ready a moment later.
+  if (code === 'WARMING_UP' && !retried) {
+    await new Promise((r) => setTimeout(r, 2500))
+    return request(path, { body, timeout, method }, true)
   }
-
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new ApiError(response.status, data);
-  }
-
-  return data;
+  throw new ApiError(code, res.status, data?.message)
 }
 
 export const api = {
-  /**
-   * Process symptom voice input
-   * @param {string} audioBase64 
-   * @param {string} language ('auto', 'en', 'hi', 'mr')
-   */
-  processSymptomVoice: async (audioBase64, language = 'auto') => {
-    return request('/voice', {
-      method: 'POST',
-      body: JSON.stringify({ audio_base64: audioBase64, language }),
-    });
-  },
-
-  /**
-   * Process prescription image via OCR (single model — Groq Llama-4-Scout)
-   * @param {string} imageBase64 
-   * @param {string} prescriptionType 
-   */
-  processPrescriptionOcr: async (imageBase64, prescriptionType = 'auto') => {
-    return request('/ocr', {
-      method: 'POST',
-      body: JSON.stringify({ image_base64: imageBase64, prescription_type: prescriptionType }),
-    });
-  },
-
-  /**
-   * Process prescription image via dual-model OCR (Groq + Qwen in parallel → consensus)
-   * Returns ConsensedMedicine[] with resolution_state per medicine:
-   *   consensus_verified, consensus_bridged, model_a_only, model_b_only, disagreement, unresolved
-   * @param {string} imageBase64
-   * @param {string} prescriptionType
-   */
-  processPrescriptionDualOcr: async (imageBase64, prescriptionType = 'auto') => {
-    return request('/ocr/dual', {
-      method: 'POST',
-      body: JSON.stringify({ image_base64: imageBase64, prescription_type: prescriptionType }),
-    });
-  },
-
-  /**
-   * Process prescription voice input
-   * @param {string} audioBase64 
-   * @param {string} language 
-   */
-  processPrescriptionVoice: async (audioBase64, language = 'auto') => {
-    return request('/voice/prescribe', {
-      method: 'POST',
-      body: JSON.stringify({ audio_base64: audioBase64, language }),
-    });
-  },
-
-  /**
-   * Resolve medicines pipeline
-   * @param {Array} medicines 
-   * @param {Array} symptoms 
-   * @param {string} pincode 
-   * @param {Array} allergyProfile 
-   * @param {number|null} lat - GPS latitude for kendra lookup
-   * @param {number|null} lon - GPS longitude for kendra lookup
-   */
-  resolveMedicines: async (medicines, symptoms = [], pincode = "", allergyProfile = [], lat = null, lon = null) => {
-    return request('/resolve', {
-      method: 'POST',
-      body: JSON.stringify({
-        medicines,
-        symptoms,
-        patient_pincode: pincode,
-        allergy_profile: allergyProfile,
-        ...(lat !== null && lon !== null ? { lat, lon } : {})
-      }),
-    });
-  },
-
-  /**
-   * Download Transparency Card as PDF
-   */
-  downloadCardPdf: async (prescriptionData, nearestKendras = [], prescriptionId = 'export') => {
-    return request('/card/generate', {
-      method: 'POST',
-      body: JSON.stringify({
-        prescription_id: prescriptionId,
-        prescription_data: prescriptionData,
-        nearest_kendras: nearestKendras
-      }),
-    });
-  },
-
-  /**
-   * Download Transparency Card as PNG Image
-   */
-  downloadCardImage: async (prescriptionData, nearestKendras = [], prescriptionId = 'export') => {
-    return request('/card/image', {
-      method: 'POST',
-      body: JSON.stringify({
-        prescription_id: prescriptionId,
-        prescription_data: prescriptionData,
-        nearest_kendras: nearestKendras
-      }),
-    });
-  },
-
-  /**
-   * Export history as PDF
-   */
-  exportHistoryPdf: async (historyRecords, patientName) => {
-    return request('/history/export_pdf', {
-      method: 'POST',
-      body: JSON.stringify({
-        history_records: historyRecords,
-        patient_name: patientName
-      }),
-    });
-  },
-
-  /**
-   * Look up CGHS ceiling rates for diagnostic tests
-   * @param {Array<string>} tests - test names from OCR or manual entry
-   */
-  lookupDiagnostics: async (tests) => {
-    return request('/diagnostics', {
-      method: 'POST',
-      body: JSON.stringify({ tests }),
-    });
-  },
-
-  /**
-   * Extract symptoms from text input using backend LLM
-   * @param {string} text
-   */
-  extractSymptomsFromText: async (text) => {
-    return request('/voice/extract-symptoms-text', {
-      method: 'POST',
-      body: JSON.stringify({ text }),
-    });
-  },
-
-  /**
-   * Check drug-drug interactions for a list of salt names
-   * @param {Array<string>} salts
-   */
-  checkInteractions: async (salts) => {
-    return request('/interactions/check', {
-      method: 'POST',
-      body: JSON.stringify({ salts }),
-    });
-  },
-
-  /**
-   * Search medicines autocomplete
-   * @param {string} query
-   */
-  searchMedicines: async (query) => {
-    return request(`/medicines/autocomplete?q=${encodeURIComponent(query)}`);
-  },
-
-  /**
-   * Fetch ICMR-NIN dietary & lifestyle co-prescription guidelines
-   * Uses identical base URL construction (API_BASE + request()) as all other functions.
-   * @param {Array<string>} medicines - list of resolved active ingredient or medicine names
-   */
-  getIcmrGuidelines: async (medicines) => {
-    return request('/icmr/guidelines', {
-      method: 'POST',
-      body: JSON.stringify({ medicines }),
-    });
-  },
-};
+  health: () => request('/api/health', { timeout: 15000 }),
+  ocr: (imageBase64) => request('/api/ocr', { body: { image_base64: imageBase64 }, timeout: 60000 }),
+  voice: (audioBase64, filename, language = 'auto') =>
+    request('/api/voice/prescribe', {
+      body: { audio_base64: audioBase64, filename, language },
+      timeout: 60000,
+    }),
+  resolve: (medicines, allergyProfile = []) =>
+    request('/api/resolve', { body: { medicines, allergy_profile: allergyProfile } }),
+  search: (q, signal) =>
+    fetch(`${BASE}/api/resolve/search?q=${encodeURIComponent(q)}`, { signal })
+      .then((r) => (r.ok ? r.json() : { results: [] }))
+      .then((d) => d.results || []),
+}
