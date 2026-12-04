@@ -45,7 +45,7 @@ SENSITIVITY_CLASSES = {
 
     # Cephalosporins
     "cephalosporins": ["cephalexin", "cefuroxime", "ceftriaxone", "cefixime",
-                       "cefpodoxime", "cefadroxil", "cetirizine"],
+                       "cefpodoxime", "cefadroxil"],
 
     # Sulfa drugs
     "sulfa drugs": ["sulfamethoxazole", "trimethoprim", "co-trimoxazole",
