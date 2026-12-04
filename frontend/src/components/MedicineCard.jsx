@@ -7,6 +7,10 @@ import { inr, inrWhole, unitWord } from '../lib/format.js'
 import { useLang } from '../lib/i18n.jsx'
 import { hasExactMatch } from '../lib/summary.js'
 
+/** One note per declared sensitivity, listing every salt that overlaps with it. */
+const groupAlerts = (alerts) =>
+  alerts.reduce((acc, a) => ((acc[a.declared_sensitivity] ||= []).push(a.composition), acc), {})
+
 const KENDRA_SEARCH = 'https://www.google.com/maps/search/Jan+Aushadhi+Kendra+near+me'
 
 function Composition({ items }) {
@@ -273,10 +277,10 @@ export default function MedicineCard({ r, input, act, busy }) {
       <Composition items={r.composition} />
       <Confirm r={r} input={input} act={act} />
 
-      {r.allergy_alerts.map((a) => (
-        <p key={a.composition + a.declared_sensitivity} className="note overlap">
+      {Object.entries(groupAlerts(r.allergy_alerts)).map(([declared, salts]) => (
+        <p key={declared} className="note overlap">
           <ShieldAlert aria-hidden="true" />
-          <span>{t('allergy.text', { salt: a.composition, declared: a.declared_sensitivity })}</span>
+          <span>{t('allergy.text', { salt: salts.join(', '), declared })}</span>
         </p>
       ))}
 
