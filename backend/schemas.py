@@ -33,7 +33,8 @@ class DataSource(BaseModel):
 # ---------------------------------------------------------------------------
 
 class OCRRequest(BaseModel):
-    image_base64: str = Field(..., description="Base64-encoded prescription image (JPEG/PNG)")
+    image_base64: str = Field(..., max_length=17_000_000,
+                              description="Base64-encoded prescription image (JPEG/PNG)")
     prescription_type: str = Field(
         default="unknown",
         description="printed | handwritten | mixed | unknown"
@@ -90,58 +91,15 @@ class OCRResponse(BaseModel):
     model_used: str = Field(..., description="Groq model that processed this image")
 
 
-class ConsensedMedicine(BaseModel):
-    """
-    A single medicine entry produced by the dual-model consensus engine.
-    resolution_state drives the UI display:
-      consensus_verified  -> green (both models agree, DB entry confirmed)
-      consensus_bridged   -> green with asterisk (Andial case — bridged via candidate overlap)
-      model_a_only        -> amber (Groq only)
-      model_b_only        -> amber (Qwen only)
-      disagreement        -> amber with conflict badge
-      unresolved          -> red / manual entry required
-    """
-    model_config = ConfigDict(protected_namespaces=())
-    name: str                                   = Field(..., description="Resolved brand name")
-    raw_groq: Optional[str]                     = Field(None, description="Raw OCR read from Groq")
-    raw_qwen: Optional[str]                     = Field(None, description="Raw OCR read from Qwen")
-    resolution_state: str                       = Field(
-        ...,
-        description="consensus_verified|consensus_bridged|model_a_only|model_b_only|disagreement|unresolved"
-    )
-    consensus_score: float                      = Field(default=0.0, ge=0.0, le=110.0)
-    composition: Optional[str]                  = Field(None, description="Salt composition string")
-    price_inr: Optional[float]                  = Field(None, description="Retail price in INR")
-    jan_aushadhi_name: Optional[str]            = Field(None, description="JA generic salt name")
-    jan_aushadhi_price: Optional[float]         = Field(None, description="JA generic price in INR")
-    form: Optional[str]                         = Field(None, description="tablet|syrup|injection|...")
-    strength: Optional[str]                     = None
-    frequency: Optional[str]                    = None
-    disagreement_note: Optional[str]            = Field(
-        None,
-        description="Set when resolution_state=disagreement: 'Groq: X | Qwen: Y'"
-    )
-
-
-class DualOCRResponse(BaseModel):
-    """Response from POST /api/ocr/dual"""
-    model_config = ConfigDict(protected_namespaces=())
-    medicines: List[ConsensedMedicine]
-    prescription_type_detected: str
-    groq_model: str
-    qwen_model: str
-    groq_count: int = Field(..., description="Medicines extracted by Groq")
-    qwen_count: int = Field(..., description="Medicines extracted by Qwen")
-
-
-
 # ---------------------------------------------------------------------------
 # Voice  (/api/voice)
 # ---------------------------------------------------------------------------
 
 class VoiceRequest(BaseModel):
-    audio_base64: str = Field(..., description="Base64-encoded audio (WAV/MP3/M4A/OGG)")
-    language: str = Field(default="auto", description="hi | en | mr | auto")
+    audio_base64: str = Field(..., max_length=14_000_000,
+                              description="Base64-encoded audio (WEBM/WAV/MP3/M4A/OGG), max ~10 MB")
+    language: str = Field(default="auto", description="ISO code (hi, en, mr, ta, ...) or auto")
+    filename: str = Field(default="audio.webm", description="Original file name; extension tells Whisper the format")
 
 
 class VoiceResponse(BaseModel):
@@ -169,6 +127,10 @@ class ResolveRequestMedicine(BaseModel):
     frequency: Optional[str] = None
     duration: Optional[str] = Field(None, description="e.g. '5 days', '1 month'")
     name_for_matching: Optional[str] = Field(None, description="English name used for matching")
+    brand_id: Optional[int] = Field(
+        None, description="Set when the patient picked an exact product from `resolution.alternatives`")
+    composition_confirmed: bool = Field(
+        False, description="Patient confirmed the strip lists only the shown ingredients")
 
 
 class ResolveRequest(BaseModel):
@@ -206,6 +168,14 @@ class NPPAResult(BaseModel):
 
 class JanAushadhiResult(BaseModel):
     found: bool
+    match_status: str = Field("none", description="exact | needs_strip_check | same_ingredients_different_strength | none")
+    form: Optional[str] = None
+    pack: Optional[str] = None
+    price_pending: bool = False
+    price_per_unit: Optional[float] = None
+    price_unit: Optional[str] = None
+    quality_note: Optional[str] = None
+    other_strengths: List[str] = Field(default_factory=list)
     generic_name: Optional[str] = None
     drug_code: Optional[str] = None
     mrp_per_strip: Optional[float] = None
@@ -333,6 +303,14 @@ class ResolvedMedicine(BaseModel):
     )
     allergy_alerts: List[AllergyAlert] = Field(default_factory=list)
     schedule: Optional[ScheduleResult] = None
+    resolution: Optional[dict] = Field(
+        None,
+        description="kind, confidence, needs_confirmation, reason, alternatives[], composition_status")
+    price_comparison: Optional[dict] = Field(
+        None, description="Per-unit brand vs Jan Aushadhi comparison (unit: unit|ml|g)")
+    same_composition: Optional[dict] = Field(
+        None, description="Other brands with the identical listed composition, cheapest first")
+    form: Optional[str] = None
     match_audit: Optional[dict] = Field(
         None,
         description=(
