@@ -19,13 +19,16 @@ import io
 import json
 import logging
 import os
+import re
 
 from groq import AsyncGroq
 
 logger = logging.getLogger("prescriptiq.groq")
 
-VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct")
-TEXT_MODEL = os.getenv("GROQ_TEXT_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct")
+# Groq's free tier caps this model at ~1000 output tokens a minute, so every
+# call asks for well under that.
+VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
+TEXT_MODEL = os.getenv("GROQ_TEXT_MODEL", "qwen/qwen3.8-27b")
 WHISPER_MODEL = os.getenv("GROQ_WHISPER_MODEL", "whisper-large-v3-turbo")
 
 _client: AsyncGroq | None = None
@@ -46,23 +49,42 @@ def _error(code: str, message: str) -> dict:
             "fallback_action": "manual_entry"}
 
 
+_THINK = re.compile(r"<think>.*?</think>", re.S)
+_no_reasoning = True  # turned off once if the model rejects the parameter
+
+
+def _parse(content: str | None) -> dict:
+    text = _THINK.sub("", content or "").strip()
+    if text.startswith("```"):
+        text = text.strip("`").removeprefix("json").strip()
+    return json.loads(text or "{}")
+
+
 async def _chat_json(messages: list, model: str, max_tokens: int) -> dict:
     """JSON-mode chat with back-off on rate limits (free tier) and one parse retry."""
+    global _no_reasoning
     delay = 2.0
     last_exc: Exception | None = None
     for attempt in range(3):
         try:
+            extra = {"extra_body": {"reasoning_effort": "none"}} if _no_reasoning else {}
             resp = await _get_client().chat.completions.create(
                 model=model, messages=messages, temperature=0.0, max_tokens=max_tokens,
-                response_format={"type": "json_object"},
+                response_format={"type": "json_object"}, **extra,
             )
-            return json.loads(resp.choices[0].message.content or "{}")
+            return _parse(resp.choices[0].message.content)
         except json.JSONDecodeError as e:
             last_exc = e
         except Exception as e:  # groq.RateLimitError, APIStatusError, timeouts
             last_exc = e
             status = getattr(e, "status_code", None)
-            if status not in (429, 500, 502, 503, 504) and "rate" not in str(e).lower():
+            msg = str(e).lower()
+            if status == 400 and _no_reasoning and "reasoning" in msg:
+                _no_reasoning = False   # this model has no switch for it; retry plainly
+                continue
+            if "too large" in msg:      # asks for more than the tier allows: retrying can't help
+                break
+            if status not in (429, 500, 502, 503, 504) and "rate" not in msg:
                 break
             logger.warning(f"[Groq] transient error (attempt {attempt + 1}): {status}")
         await asyncio.sleep(delay)
@@ -134,7 +156,7 @@ async def call_ocr(image_base64: str, mime: str = "image/jpeg") -> dict:
         ]},
     ]
     try:
-        data = await _chat_json(messages, VISION_MODEL, 2048)
+        data = await _chat_json(messages, VISION_MODEL, 900)
     except Exception as e:
         logger.warning(f"[OCR] failed: {e}")
         return _error("OCR_FAILED", "We couldn't read the photo right now. You can type the medicines instead.")
@@ -180,7 +202,7 @@ Rules: include only medicines the patient actually said; never add others; no ad
 async def extract_prescription_from_transcript(transcript: str) -> dict:
     try:
         data = await _chat_json([{"role": "system", "content": VOICE_RX_PROMPT},
-                                 {"role": "user", "content": transcript}], TEXT_MODEL, 1024)
+                                 {"role": "user", "content": transcript}], TEXT_MODEL, 600)
     except Exception as e:
         logger.warning(f"[Voice/Rx] failed: {e}")
         return _error("VOICE_PRESCRIBE_FAILED", "We couldn't understand the medicines. Please type them.")
