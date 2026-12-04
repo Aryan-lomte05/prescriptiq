@@ -1,13 +1,17 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App.jsx'
-import { I18nProvider } from './lib/i18n.jsx'
-import './index.css'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { RouterProvider } from 'react-router-dom'
+import '@fontsource-variable/anek-latin/wdth.css'
+import '@fontsource-variable/anek-devanagari/wdth.css'
+import './styles/base.css'
+import './styles/ui.css'
+import { LangProvider } from './lib/i18n.jsx'
+import { router } from './router.jsx'
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <I18nProvider>
-      <App />
-    </I18nProvider>
-  </React.StrictMode>,
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <LangProvider>
+      <RouterProvider router={router} />
+    </LangProvider>
+  </StrictMode>,
 )

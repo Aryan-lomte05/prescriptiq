@@ -1,172 +1,50 @@
 # CLAUDE.md — PrescriptIQ
-> AI Collaboration Context for Kleos 2026 | Team: QuadCopters (Aryan, Divyanshi, Hussain, Atharva)
 
----
+Context for AI assistants working in this repo. The README covers setup and deployment.
 
-## Product Identity
+## Product
 
-**PrescriptIQ** is a post-consultation prescription transparency PWA built on the Antigravity framework. It translates publicly available drug pricing, generic availability, and prescribing frequency data into a patient-readable, actionable format — in the window between leaving the doctor and reaching the pharmacy.
+A free web app (PWA) for patients in India, used between the doctor's room and the pharmacy counter. From a photo, voice note or typed names it shows:
+- the salt (composition) of each medicine;
+- the Jan Aushadhi product with exactly the same composition;
+- per-tablet prices, and the cost of the course when the dose is written;
+- other brands with the same composition;
+- overlaps with sensitivities the patient has declared.
 
-It is **not** a diagnostic tool. It is **not** a doctor replacement. It is a public information layer that gives patients the vocabulary and context to make informed decisions about their prescription costs and medication adherence.
+It is a public-information layer, not a clinical tool.
 
----
+## Hard rules
 
-## What This Product Does (Strictly)
+- Never diagnose, never recommend taking, stopping or switching a medicine, and never frame the doctor as wrong. The app states facts and points to the pharmacist or doctor.
+- Never present a guess as fact. When a name is ambiguous, misspelt, or the source may be missing a salt, the API sets `needs_confirmation` with a `confirm_reason`, and the app asks a one-tap question.
+- Jan Aushadhi "equivalent" means every salt and strength match, in the same form group and release class (`drugdb.find_generic`). A different strength is never called a match.
+- Compare prices per unit (tablet / ml / g), never per strip. Never show a missing price as ₹0.
+- Project cost only when frequency is written (`doses_per_day`); never assume a dose.
+- Sensitivity wording: "contains X, which overlaps with the sensitivity you declared". Never "unsafe" or "contraindicated".
+- Privacy: no prescription images or audio are stored; checks and sensitivities stay on the device; no analytics.
+- Zero cost: free tiers only (Vercel Hobby, Groq free API). No paid services.
 
-1. **OCR / Voice intake** of prescription (post-consultation, patient-initiated)
-2. **Brand → Composition resolution** against Indian Medicine Dataset + CDSCO formulations
-3. **Generic equivalent lookup** via Jan Aushadhi PMBJP catalog
-4. **Price transparency** via NPPA IPDMS ceiling price registry
-5. **Prescribing frequency context** — how commonly this drug/test appears for stated symptoms in public literature (BODHI ontology, NHP data)
-6. **Allergy/sensitivity overlap check** against patient-declared profile (never auto-inferred)
-7. **Cost projection** for prescribed vs. generic route across course duration, 30/90/180 days
-8. **Medicine schedule + reminders** derived from parsed frequency/duration
-9. **Prescription history & expenditure analytics** over time
-10. **Shareable prescription transparency card** (PDF/image)
+## Architecture
 
----
+- `backend/` FastAPI, sync `def` endpoints for CPU work, async for Groq calls.
+  - `lib/drugdb.py`: resolver over a read-only SQLite DB (`data/drugs.db`, built by `scripts/build_drug_db.py` from `data/medicines.json` and `data/jan_aushadhi.json`).
+  - `lib/druglex.py`: pure normalisation (brand split, salt synonyms, strength keys, pack parsing).
+  - `lib/groq_client.py`: one vision call per photo, Whisper for audio, JSON mode for every structured call. Default model `qwen/qwen3.8-27b`. The free tier allows about 1000 output tokens a minute, so keep `max_tokens` under 900.
+  - The API returns **codes, not sentences** (`confirm_reason`, `match_status`, `composition_status`, source `id`s).
+- `frontend/` React 19 + Vite.
+  - All wording lives in `src/i18n/en.js` and `hi.js`; Hindi is lazy-loaded.
+  - Screens other than Home are lazy routes (`src/screens/load.js`).
+  - Storage is local (`src/lib/store.js`).
+- `api/index.py` + `vercel.json`: one Vercel project serving the static app and the API on the same origin.
 
-## What This Product NEVER Does
+## Design language
 
-- Does NOT diagnose any condition
-- Does NOT recommend taking or switching any medicine
-- Does NOT tell the patient the doctor is wrong
-- Does NOT generate clinical recommendations of any kind
-- Does NOT use patient health data for any purpose other than local profile matching
-- Does NOT call any third-party API with patient health data
-- Does NOT store prescription images on any server
+The back of a medicine strip: brushed-foil background (`--foil`), navy ink, teal (`--action`) only for actions, perforation dots as the only divider. Status colours carry meaning and are used for nothing else: `--save` green, `--check` amber, `--overlap` red. The font is Anek Latin/Devanagari (variable width). Motion is limited to the hero strip flip, the savings count-up, and responses to taps. Respect `prefers-reduced-motion`.
 
-Every output is traceable to a public government data source. Every number carries a source citation.
+## Commands
 
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Framework | Antigravity (PWA) |
-| AI/ML | Groq API (Llama-4-Scout Vision + Whisper Large v3 Turbo) |
-| Backend | FastAPI (Python) |
-| Database | PostgreSQL (profiles, history) + SQLite (local medicine DB) |
-| Drug Data | Indian Medicine Dataset (brand→composition) |
-| Pricing Data | NPPA IPDMS Schedule-I (mock, versioned) |
-| Generic Data | PMBJP Jan Aushadhi catalog (mock, versioned) |
-| Symptom Data | BODHI ontology (eka.care, open-sourced 2026) + NHP India |
-| Fuzzy Match | RapidFuzz (Python) |
-| Notifications | Web Push API (PWA) |
-| Reminders | Service Worker background sync |
-
----
-
-## Groq Models in Use
-
-| Task | Model | Notes |
-|------|-------|-------|
-| Prescription OCR (printed) | `llama-4-scout-17b-16e-instruct` (vision) | Structured JSON output only |
-| Prescription OCR (handwritten) | `llama-4-maverick` (vision) | Higher capacity for ambiguous input |
-| Symptom extraction from voice | `llama-4-scout-17b-16e-instruct` | JSON entity extraction |
-| Voice transcription | `whisper-large-v3-turbo` | 216x realtime, multilingual |
-| Combination pattern check | `llama-4-scout-17b-16e-instruct` | RAG over BODHI + NHP context |
-
----
-
-## Core Legal & Ethical Constraints (Non-Negotiable)
-
-These are hardcoded into the product narrative, the UI copy, and the API response format.
-
-1. Every statistic surfaces with its source, data version date, and a grounding note explaining why it may not apply to this patient's specific clinical situation
-2. Low-frequency or "unusual" signals are ALWAYS paired with a calm, non-confrontational resolution action (pharmacist, Jan Aushadhi helpline, next scheduled visit)
-3. The allergy alert copy reads: "Contains composition overlapping with your declared profile" — never "unsafe for you" or "contraindicated"
-4. No prescription image is retained server-side. OCR happens via API call; the image is not stored
-5. Patient profile data is declared by the patient and stored locally by default
-6. The product must never be described as a "doctor-checking" tool in any UI label, onboarding copy, or marketing material
-
----
-
-## Prompt Engineering Standards
-
-All Groq LLM calls use `response_format: { type: "json_object" }` and a strict system prompt defining the exact schema. Free-text fields are never permitted in extraction outputs. Confidence levels (`high`/`medium`/`low`) are mandatory fields. Illegible tokens return `{ "illegible": true, "raw_text": "..." }` rather than hallucinated names.
-
----
-
-## Data Versioning Convention
-
-All mock datasets carry:
-```json
-{
-  "source": "NPPA IPDMS Schedule-I",
-  "version": "March 2025",
-  "url": "https://nppaipdms.gov.in",
-  "last_updated": "2025-03-25",
-  "formulations_covered": 935
-}
+```bash
+cd backend && python -m pytest -q     # API + resolver tests (Groq mocked)
+cd frontend && npm run lint && npm run build
+vercel deploy --prod                  # from the repo root, needs backend/data/drugs.db
 ```
-This metadata is surfaced to the user on every price figure displayed.
-
----
-
-## Narrative Tone (UI Copy Standard)
-
-> "Your informed companion — not a second opinion, not a challenge. Just the public information that should have been readable all along."
-
-- Plain language, maximum 10th-grade reading level
-- No medical jargon unless immediately explained
-- No alarmist language — statistics are presented with context
-- Every low/odd signal has an explicit resolution action
-- The doctor is never framed as wrong or adversarial
-
----
-
-## Folder Structure (Antigravity PWA)
-
-```
-prescriptiq/
-├── app/
-│   ├── (auth)/
-│   │   └── onboarding/
-│   ├── dashboard/
-│   ├── scan/
-│   ├── profile/
-│   ├── history/
-│   ├── schedule/
-│   └── transparency-card/
-├── components/
-│   ├── ui/              # Design system atoms
-│   ├── prescription/    # OCR, correction, card
-│   ├── medicine/        # Rows, matching, alerts
-│   ├── charts/          # Expenditure, history
-│   └── reminders/       # Schedule, push
-├── lib/
-│   ├── groq/            # All Groq API calls
-│   ├── matching/        # Brand→composition→generic
-│   ├── pricing/         # NPPA lookups, cost calc
-│   ├── symptoms/        # BODHI/NHP ontology queries
-│   └── profile/         # Allergy checks
-├── data/
-│   ├── medicines.json   # Indian Medicine Dataset (normalized)
-│   ├── jan-aushadhi.json
-│   ├── nppa-prices.json
-│   ├── bodhi-symptom-drug.json
-│   └── kendra-locations.json
-├── public/
-│   ├── manifest.json
-│   ├── sw.js
-│   └── icons/
-└── docs/                # This folder
-```
-
----
-
-## Demo Flow (Hackathon Submission)
-
-1. Open PWA installed on mobile
-2. Voice intake: patient speaks symptoms in Hindi/English
-3. Scan prescription (printed sample for demo)
-4. Confirm OCR results — one item manually corrected to show correction flow
-5. Transparency card loads — show composition, NPPA price, Jan Aushadhi match, symptom frequency
-6. Navigate to Expenditure Dashboard — 6-month cost divergence chart
-7. Activate medicine schedule — reminders set
-8. Open Health Profile — show allergy alert triggered for one medicine
-9. Show shareable PDF card
-
-Total demo time: 4–5 minutes.

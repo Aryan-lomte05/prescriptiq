@@ -1,473 +1,204 @@
-# schemas.py
 """
-Single source of truth for all PrescriptIQ API request/response models.
-Shared between all routers. Frontend team (Divyanshi + Atharva) binds
-their TypeScript interfaces to these shapes.
+Request/response models. Every field is produced from real data or is an
+explicit "not available" — no placeholder or mock fields.
 
-Every field that surfaces to the user carries a source citation —
-this is a non-negotiable product requirement (CLAUDE.md §Core Legal Constraints).
+Patient-facing wording lives in the frontend's translation files; the API
+returns codes (match_status, composition_status, ...) instead of sentences.
 """
 from __future__ import annotations
-from typing import Optional, List, Literal
-from pydantic import BaseModel, Field, ConfigDict
+
+from typing import List, Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+Confidence = Literal["high", "medium", "low"]
 
 
 # ---------------------------------------------------------------------------
-# Shared primitives
+# OCR  (POST /api/ocr)
 # ---------------------------------------------------------------------------
-
-class CompositionEntry(BaseModel):
-    salt: str = Field(..., description="Normalized salt/INN name")
-    strength: str = Field(..., description="e.g. '500mg', '125mg'")
-
-
-class DataSource(BaseModel):
-    source: str
-    version: str
-    url: Optional[str] = None
-    last_updated: Optional[str] = None
-
-
-# ---------------------------------------------------------------------------
-# OCR  (/api/ocr)
-# ---------------------------------------------------------------------------
-
 class OCRRequest(BaseModel):
-    image_base64: str = Field(..., max_length=17_000_000,
-                              description="Base64-encoded prescription image (JPEG/PNG)")
-    prescription_type: str = Field(
-        default="unknown",
-        description="printed | handwritten | mixed | unknown"
-    )
+    image_base64: str = Field(..., max_length=17_000_000, description="Base64 JPEG/PNG/WebP photo")
 
 
 class ExtractedMedicine(BaseModel):
     name: str
-    display_name: Optional[str] = None
     strength: Optional[str] = None
-    strength_value: Optional[str] = None
-    strength_unit: Optional[str] = None
-    form: Optional[str] = Field("unknown", description="tablet|capsule|syrup|injection|drops|cream")
-    frequency: Optional[str] = Field(None, description="e.g. 1-0-1, OD, BD, TDS")
-    duration: Optional[str] = Field(None, description="e.g. '5 days'")
-    confidence: str = Field(..., description="high|medium|low")
-    confidence_reason: Optional[str] = Field(
-        None,
-        description="Why this confidence level — specific observation about legibility. e.g. 'brand name partially obscured, strength clearly printed'"
-    )
+    form: Optional[str] = None
+    frequency: Optional[str] = Field(None, description="As written: 1-0-1, BD, TDS, OD, SOS ...")
+    duration: Optional[str] = Field(None, description="As written: '5 days', '1 month' ...")
+    confidence: Confidence
     illegible: bool = False
-    raw_text: Optional[str] = Field(None, description="Original text if illegible")
+    raw_text: Optional[str] = None
 
 
 class DiagnosticTest(BaseModel):
     name: str
-    confidence: str = Field(..., description="high|medium|low")
-
-
-class DiagnosticTestResult(BaseModel):
-    """CGHS rate lookup result for a single diagnostic test."""
-    input_name: str
-    found: bool
-    code: Optional[str] = Field(None, description="CGHS test code e.g. DX014")
-    canonical_name: Optional[str] = Field(None, description="Official CGHS test name")
-    cghs_ceiling_rate: Optional[float] = Field(
-        None,
-        description="Government CGHS ceiling rate in INR. Labs cannot bill CGHS beneficiaries above this."
-    )
-    unit: Optional[str] = Field(None, description="'per test' | 'per panel' | 'per scan'")
-    category: Optional[str] = Field(None, description="Haematology | Biochemistry | Radiology etc.")
-    match_score: float = Field(default=0.0, ge=0.0, le=1.0)
-    source: str = Field(default="CGHS Rate List 2023-24")
-    source_url: Optional[str] = None
-    not_found_reason: Optional[str] = None
+    confidence: Confidence
 
 
 class OCRResponse(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
     medicines: List[ExtractedMedicine]
+    diagnostic_tests: List[DiagnosticTest] = Field(default_factory=list)
     prescription_type_detected: str
-    overall_confidence: str
-    diagnostic_tests: List[DiagnosticTest] = []
-    model_used: str = Field(..., description="Groq model that processed this image")
+    overall_confidence: Confidence
+    model_used: str
 
 
 # ---------------------------------------------------------------------------
-# Voice  (/api/voice)
+# Voice  (POST /api/voice/prescribe)
 # ---------------------------------------------------------------------------
-
 class VoiceRequest(BaseModel):
-    audio_base64: str = Field(..., max_length=14_000_000,
-                              description="Base64-encoded audio (WEBM/WAV/MP3/M4A/OGG), max ~10 MB")
-    language: str = Field(default="auto", description="ISO code (hi, en, mr, ta, ...) or auto")
-    filename: str = Field(default="audio.webm", description="Original file name; extension tells Whisper the format")
-
-
-class VoiceResponse(BaseModel):
-    transcript: str = Field(..., description="Verbatim transcript in source language")
-    transcript_en: Optional[str] = Field(None, description="English translation if source is non-English")
-    symptoms: List[str] = Field(default_factory=list)
-    duration_mentioned: Optional[str] = None
-    severity_mentioned: Optional[str] = Field(None, description="mild|moderate|severe")
-    body_parts_mentioned: List[str] = Field(default_factory=list)
-    confidence: str = Field(..., description="high|medium|low")
-    language_detected: str
+    audio_base64: str = Field(..., max_length=14_000_000, description="Base64 audio, max ~10 MB")
+    language: str = Field("auto", max_length=8, description="ISO code (hi, en, mr, ta, ...) or auto")
+    filename: str = Field("audio.webm", max_length=60, description="Extension tells Whisper the format")
 
 
 # ---------------------------------------------------------------------------
-# Resolve  (/api/resolve)
+# Resolve  (POST /api/resolve)
 # ---------------------------------------------------------------------------
-
 class ResolveRequestMedicine(BaseModel):
-    name: str
-    display_name: Optional[str] = None
-    strength: Optional[str] = None
-    strength_value: Optional[str] = None
-    strength_unit: Optional[str] = None
-    form: Optional[str] = "unknown"
-    frequency: Optional[str] = None
-    duration: Optional[str] = Field(None, description="e.g. '5 days', '1 month'")
-    name_for_matching: Optional[str] = Field(None, description="English name used for matching")
+    name: str = Field(..., min_length=1, max_length=120)
+    strength: Optional[str] = Field(None, max_length=40)
+    form: Optional[str] = Field(None, max_length=40)
+    frequency: Optional[str] = Field(None, max_length=40)
+    duration: Optional[str] = Field(None, max_length=40)
     brand_id: Optional[int] = Field(
-        None, description="Set when the patient picked an exact product from `resolution.alternatives`")
+        None, description="The exact product the patient picked from resolution.alternatives")
     composition_confirmed: bool = Field(
         False, description="Patient confirmed the strip lists only the shown ingredients")
 
 
 class ResolveRequest(BaseModel):
     medicines: List[ResolveRequestMedicine]
-    symptoms: List[str] = Field(default_factory=list)
-    patient_pincode: Optional[str] = Field(None, description="Used for nearest kendra lookup. Never stored.")
     allergy_profile: List[str] = Field(
-        default_factory=list,
-        description="Patient-declared sensitivities. Passed per-request, never persisted server-side."
-    )
-    lat: Optional[float] = Field(None, description="GPS latitude for precise kendra lookup")
-    lon: Optional[float] = Field(None, description="GPS longitude for precise kendra lookup")
+        default_factory=list, max_length=30,
+        description="Patient-declared sensitivities. Used for this request only, never stored.")
 
 
-class BrandMatch(BaseModel):
-    match_found: bool
-    matched_name: str
-    match_score: float = Field(..., ge=0.0, le=1.0)
+class CompositionEntry(BaseModel):
+    salt: str
+    strength: str = ""
+
+
+class Alternative(BaseModel):
+    id: int
+    name: str
+    manufacturer: Optional[str] = None
+    composition: str
+    mrp: Optional[float] = None
+    pack: Optional[str] = None
+
+
+class Resolution(BaseModel):
+    kind: Literal["brand", "generic", "unmatched"]
     confidence: Literal["high", "medium", "low", "none"]
-    source: str = Field(default="Indian Medicine Dataset v2.1")
-    data_version: str = Field(
-        default="Indian Medicine Dataset v2.1",
-        description="Dataset version string surfaced on card per FR-03f / NFR-05"
-    )
-
-
-class NPPAResult(BaseModel):
-    ceiling_price_per_strip: Optional[float] = None
-    ceiling_price_per_unit: Optional[float] = None
-    notification: Optional[str] = Field(None, description="e.g. S.O. 1249(E)")
-    effective_date: Optional[str] = None
-    source: str = Field(default="NPPA IPDMS Schedule-I March 2025")
-    found: bool = False
+    needs_confirmation: bool
+    # why confirmation is needed: picked | typo | several_versions | closest | strength_missing | none
+    confirm_reason: str
+    # complete | check (source lists 2 ingredients; a 3rd may exist) | truncated (more than listed)
+    composition_status: Literal["complete", "check", "truncated"]
+    matched_name: Optional[str] = None
+    manufacturer: Optional[str] = None
+    brand_id: Optional[int] = None
+    alternatives: List[Alternative] = Field(default_factory=list)
 
 
 class JanAushadhiResult(BaseModel):
-    found: bool
-    match_status: str = Field("none", description="exact | needs_strip_check | same_ingredients_different_strength | none")
-    form: Optional[str] = None
+    # exact | needs_strip_check | different_strength | none | not_checked
+    match_status: str = "none"
+    name: Optional[str] = None
+    code: Optional[str] = None
+    mrp: Optional[float] = Field(None, description="MRP for the whole pack")
     pack: Optional[str] = None
     price_pending: bool = False
     price_per_unit: Optional[float] = None
     price_unit: Optional[str] = None
-    quality_note: Optional[str] = None
     other_strengths: List[str] = Field(default_factory=list)
-    generic_name: Optional[str] = None
-    drug_code: Optional[str] = None
-    mrp_per_strip: Optional[float] = None
-    units_per_strip: Optional[int] = None
-    availability_status: Optional[str] = None
-    source: str = Field(default="PMBJP Catalog 2025")
-    not_found_reason: Optional[str] = Field(
-        None,
-        description="Displayed verbatim when found=False. Always 'No public generic listed in PMBJP catalog for this formulation.'"
-    )
 
 
-class TrustBadge(BaseModel):
-    who_gmp_certified: bool = Field(..., description="Always true for PMBJP generic medicines")
-    cdsco_be_exempt: bool = Field(..., description="True if BE waiver is granted under BCS Class I/III")
-    cdsco_be_status: str = Field(..., description="CDSCO BE exemption or bioequivalence status")
-    manufacturer_certification_basis: Optional[str] = Field(None, description="Regulatory basis of certification")
-    badge_tier: str = Field(..., description="who_gmp_cdsco_approved or who_gmp_certified")
-    trust_copy: str = Field(..., description="Patient-facing trust message")
-    source: str = Field(..., description="Regulatory citation source")
-    version: str = Field(..., description="Data version date/code")
+class PriceComparison(BaseModel):
+    unit: str
+    brand_per_unit: float
+    generic_per_unit: float
+    saving_per_unit: float
+    saving_percent: int
 
 
-class MarketContext(BaseModel):
-    weighted_average_price: float = Field(..., description="Weighted average price of matching brand medicines")
-    median_price: float = Field(..., description="Median price of matching brand medicines")
-    sample_size: int = Field(..., description="Number of matching brands compared")
-    prescribed_price: float = Field(..., description="Prescribed brand's price per strip")
-    price_ratio: float = Field(..., description="Ratio of prescribed price to typical price")
-    is_outlier: bool = Field(..., description="True if price_ratio >= 3.0")
-    outlier_severity: str = Field(..., description="'none' | 'moderate' | 'high'")
-    context_copy: str = Field(..., description="Patient-facing explanation copy")
-    methodology_note: str = Field(..., description="Listed retail price basis disclosure")
-    sample_brands: List[str] = Field(..., description="Sample of brands included in the comparison")
-
-
-class KendraResult(BaseModel):
-    kendra_id: str
+class CheaperBrand(BaseModel):
     name: str
-    address: Optional[str] = None
-    pincode: Optional[str] = None
-    district: Optional[str] = None
-    state: Optional[str] = None
-    distance_km: float
+    manufacturer: Optional[str] = None
+    price_per_unit: float
+    mrp: Optional[float] = None
+    pack: Optional[str] = None
 
 
-class CostProjectionPeriod(BaseModel):
+class SameComposition(BaseModel):
+    count: int
+    unit: str
+    min_per_unit: float
+    median_per_unit: float
+    max_per_unit: float
+    cheapest: List[CheaperBrand]
+
+
+class CostPeriod(BaseModel):
     branded: float
     generic: float
     saving: float
 
 
 class CostProjection(BaseModel):
-    projection_available: bool = True
-    reason: Optional[str] = None
-    message: Optional[str] = None
-    course: Optional[CostProjectionPeriod] = None
-    monthly: Optional[CostProjectionPeriod] = None
-    three_months: Optional[CostProjectionPeriod] = None
-    six_months: Optional[CostProjectionPeriod] = None
-    real_world_equivalent: Optional[str] = Field(
-        None,
-        description="Humanized saving comparison, e.g. '≈ one LPG cylinder refill'"
-    )
-    duration_days: Optional[int] = None
-
-
-class SymptomFrequency(BaseModel):
-    frequency_percent: int = Field(..., ge=0, le=100)
-    symptom_cluster: str
-    context_note: str = Field(
-        ...,
-        description="Hardcoded grounding note — never LLM-generated. Required by CLAUDE.md §Legal Constraints."
-    )
-    resolution_action: str = Field(
-        ...,
-        description="Calm non-confrontational resolution. Hardcoded. Never alarming."
-    )
-    source: str = Field(default="BODHI Ontology v2.1 / NHP India")
+    doses_per_day: int
+    monthly: CostPeriod
+    course: Optional[CostPeriod] = None
+    course_days: Optional[int] = None
 
 
 class AllergyAlert(BaseModel):
     composition: str
     declared_sensitivity: str
-    alert_text: str = Field(
-        ...,
-        description="Follows exact copy: 'Contains [composition] which overlaps with your declared profile for [sensitivity]'"
-    )
-    resolution: str = Field(
-        default="Mention this to your pharmacist or at your next consultation.",
-        description="Never uses: 'unsafe', 'contraindicated', 'do not take'"
-    )
-
-
-class ScheduleResult(BaseModel):
-    times_per_day: int
-    morning: bool
-    afternoon: bool
-    evening: bool
-    bedtime: bool = False
-    as_needed: bool = False
-    duration_days: int
-    food_instruction: Optional[str] = None
 
 
 class ResolvedMedicine(BaseModel):
     input_name: str
-    brand_match_found: bool = False
-    brand_match: Optional[BrandMatch] = None
-    branded_price_per_strip: Optional[float] = Field(
-        None,
-        description="Branded drug's actual retail price per strip (from Indian Medicine Dataset). "
-                    "Used by frontend to compute price delta vs NPPA ceiling (FR-05c)."
-    )
+    resolution: Resolution
     composition: List[CompositionEntry] = Field(default_factory=list)
-    nppa: NPPAResult
-    jan_aushadhi: JanAushadhiResult
-    trust_badge: Optional[TrustBadge] = None
-    market_context: Optional[MarketContext] = None
-    nearest_kendra: Optional[KendraResult] = None
-    cost_projection: Optional[CostProjection] = None
-    symptom_frequency: Optional[SymptomFrequency] = Field(
-        None,
-        description="Omitted entirely when no BODHI match. Never shown as 0%."
-    )
-    allergy_alerts: List[AllergyAlert] = Field(default_factory=list)
-    schedule: Optional[ScheduleResult] = None
-    resolution: Optional[dict] = Field(
-        None,
-        description="kind, confidence, needs_confirmation, reason, alternatives[], composition_status")
-    price_comparison: Optional[dict] = Field(
-        None, description="Per-unit brand vs Jan Aushadhi comparison (unit: unit|ml|g)")
-    same_composition: Optional[dict] = Field(
-        None, description="Other brands with the identical listed composition, cheapest first")
     form: Optional[str] = None
-    match_audit: Optional[dict] = Field(
-        None,
-        description=(
-            "Full match audit trail — method, score, strength_verified, suffix_safe, flag. "
-            "Surfaced to judge/reviewer to prove no silent false positives. "
-            "match_method: exact_brand | fuzzy_brand_with_strength | salt_direct | unmatched"
-        )
-    )
+    brand_mrp: Optional[float] = Field(None, description="Brand MRP for the whole pack")
+    brand_pack: Optional[str] = None
+    brand_price_per_unit: Optional[float] = None
+    price_unit: Optional[str] = None
+    jan_aushadhi: JanAushadhiResult
+    price_comparison: Optional[PriceComparison] = None
+    same_composition: Optional[SameComposition] = None
+    cost_projection: Optional[CostProjection] = None
+    allergy_alerts: List[AllergyAlert] = Field(default_factory=list)
 
 
 class DrugInteraction(BaseModel):
-    salt_a: str = Field(..., description="First interacting salt name")
-    salt_b: str = Field(..., description="Second interacting salt name")
-    severity: str = Field(..., description="minor | moderate | major")
-    description: str = Field(..., description="Patient-friendly non-alarmist warning text")
-    source: str = Field(..., description="Interaction data source citation")
-    data_tier: str = Field(..., description="live_rxnorm | offline_fallback")
+    salt_a: str
+    salt_b: str
+    severity: str
+    description: str
+    source: str
 
 
-class InteractionCheckResult(BaseModel):
-    checked_pairs: int = Field(..., description="Number of drug pairs analyzed")
-    interactions_found: List[DrugInteraction] = Field(default_factory=list, description="Found interactions list")
-    unresolved_salts: List[str] = Field(default_factory=list, description="List of salts that could not be checked")
-    data_tier: str = Field(..., description="live_rxnorm | offline_fallback | mixed")
-    methodology_note: str = Field(..., description="Patient-facing methodology disclosure note")
+class InteractionCheck(BaseModel):
+    checked_pairs: int
+    found: List[DrugInteraction] = Field(default_factory=list)
+
+
+class DataSource(BaseModel):
+    id: Literal["brands", "jan_aushadhi"]
+    name: str
+    url: str
+    count: int
+    fetched: Optional[str] = Field(None, description="Date the list was fetched (YYYY-MM-DD)")
 
 
 class ResolveResponse(BaseModel):
     results: List[ResolvedMedicine]
-    interaction_check: Optional[InteractionCheckResult] = None
-    data_disclaimer: str = Field(
-        default=(
-            "This information is derived from publicly available government data sources. "
-            "It does not constitute medical advice or a recommendation to substitute any prescribed medicine."
-        )
-    )
-    data_sources: List[DataSource] = Field(default_factory=list)
-
-
-# ---------------------------------------------------------------------------
-# Card  (/api/card)
-# ---------------------------------------------------------------------------
-
-class CardRequest(BaseModel):
-    prescription_id: Optional[str] = None
-    resolved_medicines: List[ResolvedMedicine]
-    symptoms: List[str] = Field(default_factory=list)
-    patient_name: Optional[str] = None
-    date: Optional[str] = None
-    patient_pincode: Optional[str] = None
-
-
-class CardResponse(BaseModel):
-    prescription_id: str
-    pdf_base64: Optional[str] = None
-    message: str = "Card generated successfully"
-
-
-# ---------------------------------------------------------------------------
-# Merkle  (/api/merkle)
-# ---------------------------------------------------------------------------
-
-class MerkleAnchor(BaseModel):
-    dataset_name: str
-    root_hash: str
-    entry_count: int
-    computed_at: str
-    source_version: str
-    sample_proof: List[str] = Field(
-        default_factory=list,
-        description="Merkle proof path for the first entry — shows judges how verification works"
-    )
-
-
-# ---------------------------------------------------------------------------
-# Diagnostics  (/api/diagnostics)
-# ---------------------------------------------------------------------------
-
-class DiagnosticsRequest(BaseModel):
-    tests: List[str] = Field(
-        ...,
-        description="List of diagnostic test names to look up (from OCR or manual entry)"
-    )
-
-
-class DiagnosticsResponse(BaseModel):
-    results: List[DiagnosticTestResult]
-    total_cghs_cost: Optional[float] = Field(
-        None,
-        description="Sum of all found CGHS ceiling rates — total govt-benchmarked cost for the panel"
-    )
-    data_disclaimer: str = Field(
-        default=(
-            "CGHS rates are government ceiling rates for CGHS-empanelled diagnostic labs. "
-            "Private labs may charge more. These rates apply to CGHS beneficiaries. "
-            "Source: Ministry of Health and Family Welfare, Govt. of India."
-        )
-    )
-    data_source: str = Field(default="CGHS Rate List 2023-24")
-    data_source_url: str = Field(default="https://cghs.gov.in")
-
-
-# ---------------------------------------------------------------------------
-# Interactions Standalone Request
-# ---------------------------------------------------------------------------
-
-class InteractionsCheckRequest(BaseModel):
-    salts: List[str] = Field(..., description="List of normalized salt names to check for interactions")
-
-
-# ---------------------------------------------------------------------------
-# ICMR-NIN Dietary & Lifestyle Co-Prescriptions  (/api/icmr/guidelines)
-# ---------------------------------------------------------------------------
-
-class IcmrDiet(BaseModel):
-    recommended: List[str] = Field(..., description="List of foods/dietary habits recommended for this drug class")
-    avoid: List[str] = Field(..., description="List of foods/dietary habits to avoid with this drug class")
-    meal_timing: str = Field(..., description="Medicine and meal timing guidance specific to this drug class")
-
-
-class IcmrLifestyle(BaseModel):
-    exercise: str = Field(..., description="Exercise recommendations from ICMR-NIN 2024")
-    sleep: str = Field(..., description="Sleep guidance from ICMR-NIN 2024")
-    stress: str = Field(..., description="Stress management guidance from ICMR-NIN 2024")
-
-
-class IcmrGuideline(BaseModel):
-    drug_class: str = Field(..., description="Therapeutic drug class name e.g. 'Anti-Diabetic'")
-    title: str = Field(..., description="Patient-friendly guideline card title")
-    summary: str = Field(..., description="2–3 sentence summary of why diet/lifestyle matters for this class")
-    diet: IcmrDiet
-    lifestyle: IcmrLifestyle
-    icmr_reference: str = Field(..., description="Specific ICMR-NIN 2024 chapter reference")
-    source: str = Field(default="National Institute of Nutrition (ICMR), Hyderabad")
-    source_url: str = Field(default="https://www.nin.res.in/downloads/DietaryGuidelinesforIndians2024.pdf")
-    matched_medicine: str = Field(..., description="The input medicine name that triggered this guideline")
-
-
-class IcmrRequest(BaseModel):
-    medicines: List[str] = Field(
-        ...,
-        description="List of resolved active ingredient or medicine names to match against ICMR-NIN guidelines"
-    )
-
-
-class IcmrResponse(BaseModel):
-    guidelines: List[IcmrGuideline] = Field(
-        default_factory=list,
-        description="Matched ICMR-NIN dietary/lifestyle guideline cards (one per therapeutic class, deduplicated)"
-    )
-    disclaimer: str = Field(
-        default=(
-            "These dietary and lifestyle suggestions are general guidance based on ICMR-NIN 2024 recommendations "
-            "for the indicated therapeutic class. They do not constitute medical advice and must not replace "
-            "instructions from your treating physician or pharmacist."
-        )
-    )
-    source: str = Field(default="ICMR-NIN Dietary Guidelines for Indians 2024")
-    source_url: str = Field(default="https://www.nin.res.in/downloads/DietaryGuidelinesforIndians2024.pdf")
-
+    interactions: InteractionCheck
+    sources: List[DataSource]

@@ -1,21 +1,14 @@
 # lib/profile_checker.py
 """
-Allergy / Sensitivity Overlap Detection.
+Overlap between a medicine's ingredients and the patient's declared sensitivities.
 
-Checks each medicine's composition against the patient's declared sensitivity profile.
-
-CRITICAL COMPLIANCE (Requirements.md FR-07, CLAUDE.md §Legal Constraints):
-  - Alert copy: "Contains [composition] which overlaps with your declared profile for [sensitivity]"
-  - NEVER uses: "unsafe", "contraindicated", "do not take", "dangerous", "harmful"
-  - Resolution ALWAYS: "Mention this to your pharmacist or at your next consultation."
-  - Patient data is PASSED PER-REQUEST — never stored server-side (FR-07d)
-  - Allergy data is patient-declared ONLY — never auto-inferred from prescription history
+  * The profile is declared by the patient, sent with one request, and never stored.
+  * Returns data only. The app words it as "contains an ingredient overlapping with
+    what you declared" and points to the pharmacist; it never says "unsafe".
+  * A declared class ("penicillin", "NSAIDs") expands to its common members.
 """
-import logging
-from typing import Optional
 from rapidfuzz import fuzz
 
-logger = logging.getLogger("prescriptiq.profile_checker")
 
 # ---------------------------------------------------------------------------
 # Sensitivity synonym groups
@@ -134,61 +127,17 @@ def _get_overlapping_salts(declared_sensitivity: str, composition_salts: list[st
     return overlapping
 
 
-def check_allergy_overlap(
-    composition: list[dict],  # [{"salt": str, "strength": str}]
-    allergy_profile: list[str],  # patient-declared sensitivities
-) -> list[dict]:
-    """
-    Checks a medicine's composition against the patient's declared allergy profile.
-
-    Per Requirements.md FR-07 + CLAUDE.md §Legal Constraints:
-      - Alert copy follows exact template (hardcoded, never generated)
-      - Resolution is always the same calm, non-clinical sentence
-      - Never uses contraindication or safety language
-
-    Args:
-        composition: List of {salt, strength} dicts from the resolved medicine
-        allergy_profile: Patient-declared sensitivities (passed per-request, never stored)
-
-    Returns:
-        List of alert dicts. Empty list if no overlap.
-    """
+def check_allergy_overlap(composition: list[dict], allergy_profile: list[str]) -> list[dict]:
+    """[{salt}] x declared sensitivities -> [{composition, declared_sensitivity}], de-duplicated."""
     if not allergy_profile or not composition:
         return []
-
-    composition_salts = [c.get("salt", "") for c in composition if c.get("salt")]
-    alerts = []
-
+    salts = [c.get("salt", "") for c in composition if c.get("salt")]
+    alerts: list[dict] = []
     for declared in allergy_profile:
         if not declared or not declared.strip():
             continue
-
-        overlapping_salts = _get_overlapping_salts(declared, composition_salts)
-
-        for overlap_salt in overlapping_salts:
-            # Exact copy per FR-07b — hardcoded, never LLM-generated
-            alert_text = (
-                f"Contains {overlap_salt} which overlaps with your declared profile "
-                f"for {declared}."
-            )
-
-            alert = {
-                "composition": overlap_salt,
-                "declared_sensitivity": declared,
-                "alert_text": alert_text,
-                # Resolution per FR-07e — same sentence always, never clinical
-                "resolution": "Mention this to your pharmacist or at your next consultation."
-            }
-
-            # Avoid duplicate alerts for the same salt+sensitivity pair
-            already_added = any(
-                a["composition"] == overlap_salt and a["declared_sensitivity"] == declared
-                for a in alerts
-            )
-            if not already_added:
+        for salt in _get_overlapping_salts(declared, salts):
+            alert = {"composition": salt, "declared_sensitivity": declared.strip()}
+            if alert not in alerts:
                 alerts.append(alert)
-                logger.info(
-                    f"[Profile] Allergy alert: '{overlap_salt}' overlaps with declared '{declared}'"
-                )
-
     return alerts

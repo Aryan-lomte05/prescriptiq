@@ -100,24 +100,17 @@ async def unhandled(_: Request, exc: Exception):
     return _err(500, "INTERNAL_ERROR", "Something went wrong on our side. Please try again.")
 
 
-from routers.diagnostics import router as diagnostics_router  # noqa: E402
-from routers.icmr import router as icmr_router  # noqa: E402
 from routers.ocr import router as ocr_router  # noqa: E402
 from routers.resolve import router as resolve_router  # noqa: E402
 from routers.voice import router as voice_router  # noqa: E402
 from routers.whatsapp import router as whatsapp_router  # noqa: E402
 
-for r in (ocr_router, voice_router, resolve_router, diagnostics_router, icmr_router, whatsapp_router):
+for r in (ocr_router, voice_router, resolve_router, whatsapp_router):
     app.include_router(r, prefix="/api")
 
 
-@app.get("/api/medicines/autocomplete")
-def autocomplete(q: str = ""):
-    from lib import drugdb
-    return {"results": [r["name"] for r in drugdb.autocomplete(q)], "items": drugdb.autocomplete(q)}
-
-
 @app.get("/health")
+@app.get("/api/health")
 def health():
     meta = {}
     if _ready.is_set():
@@ -129,6 +122,7 @@ def health():
         "brands": meta.get("brands_count"),
         "jan_aushadhi_products": meta.get("ja_count"),
         "data_built_at": meta.get("built_at"),
+        "jan_aushadhi_fetched_at": (meta.get("ja_ingested_at") or "")[:10] or None,
         "ocr_configured": bool(os.getenv("GROQ_API_KEY")),
         "whatsapp_configured": bool(os.getenv("TWILIO_ACCOUNT_SID")),
     }

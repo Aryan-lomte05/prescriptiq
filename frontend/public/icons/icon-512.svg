@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="96" fill="#01696f"/>
-  <ellipse cx="256" cy="192" rx="100" ry="54" fill="none" stroke="white" stroke-width="18"/>
-  <line x1="256" y1="138" x2="256" y2="246" stroke="white" stroke-width="18"/>
-  <text x="256" y="354" font-family="Georgia,serif" font-size="154" fill="white" text-anchor="middle" font-style="italic" font-weight="bold">Rx</text>
-  <line x1="154" y1="400" x2="358" y2="400" stroke="rgba(255,255,255,0.35)" stroke-width="10" stroke-linecap="round"/>
-</svg>

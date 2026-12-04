@@ -4,12 +4,14 @@ POST /api/resolve — medicine names -> composition -> Jan Aushadhi equivalent -
 
 Rules this endpoint enforces:
   * Never present a guess as fact. Uncertain readings come back with
-    `resolution.needs_confirmation = true` and a list of `alternatives`.
+    `resolution.needs_confirmation = true`, a `confirm_reason` code and,
+    where useful, `alternatives` to pick from.
   * A Jan Aushadhi product is only an equivalent when all ingredients and all
     strengths match in the same form and release type.
   * Prices are compared per tablet / per ml; savings are only computed when
     both prices are real (Jan Aushadhi "price pending" is never shown as ₹0).
-  * Allergy alerts use fixed, non-clinical wording.
+  * Cost is only projected when the dose is written on the prescription —
+    never assumed.
   * Runs entirely on local data. Nothing about the patient is sent anywhere.
 
 Defined as a plain `def` so FastAPI runs it in a worker thread and the event
@@ -17,173 +19,150 @@ loop stays free for other requests.
 """
 from __future__ import annotations
 
-import logging
 import re
 
 from fastapi import APIRouter, HTTPException
 
 from lib import drugdb
 from lib.profile_checker import check_allergy_overlap
-from lib.reference import JA_QUALITY_NOTE, check_interactions
+from lib.reference import check_interactions
 from schemas import (
-    AllergyAlert, BrandMatch, CompositionEntry, CostProjection, CostProjectionPeriod,
-    DataSource, InteractionCheckResult, JanAushadhiResult, NPPAResult, ResolvedMedicine,
-    ResolveRequest, ResolveResponse, ScheduleResult,
+    AllergyAlert, CompositionEntry, CostPeriod, CostProjection, DataSource, InteractionCheck,
+    JanAushadhiResult, ResolvedMedicine, ResolveRequest, ResolveRequestMedicine, ResolveResponse,
+    Resolution,
 )
 
-logger = logging.getLogger("prescriptiq.resolve")
 router = APIRouter(prefix="/resolve", tags=["resolve"])
 
-FREQ_MAP = {
-    "OD": (1, (1, 0, 0, 0)), "QD": (1, (1, 0, 0, 0)), "BD": (2, (1, 0, 1, 0)),
-    "BID": (2, (1, 0, 1, 0)), "TDS": (3, (1, 1, 1, 0)), "TID": (3, (1, 1, 1, 0)),
-    "QID": (4, (1, 1, 1, 1)), "HS": (1, (0, 0, 0, 1)), "NOCTE": (1, (0, 0, 0, 1)),
-    "SOS": (0, (0, 0, 0, 0)), "PRN": (0, (0, 0, 0, 0)),
-}
+MAX_MEDICINES = 25
+DOSES = {"OD": 1, "QD": 1, "HS": 1, "NOCTE": 1, "BD": 2, "BID": 2, "TDS": 3, "TID": 3, "QID": 4}
+AS_NEEDED = {"SOS", "PRN"}
+PATTERN = re.compile(r"\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?){2,3}")
+DURATION = re.compile(r"(\d+)\s*(d|day|days|w|wk|wks|week|weeks|m|mo|month|months)\b")
 
 
-def parse_schedule(frequency: str | None, duration: str | None) -> dict:
-    days = None
-    if duration:
-        m = re.search(r"(\d+)\s*(d|day|days|w|wk|week|weeks|m|month|months)\b", duration.lower())
-        if m:
-            n, u = int(m.group(1)), m.group(2)[0]
-            days = n * {"d": 1, "w": 7, "m": 30}[u]
-    times, slots, as_needed = 1, (1, 0, 0, 0), False
-    f = (frequency or "").strip().upper().replace(".", "")
-    if f in FREQ_MAP:
-        times, slots = FREQ_MAP[f]
-        as_needed = times == 0
-    elif re.fullmatch(r"\d+(\.\d+)?\s*-\s*\d+(\.\d+)?\s*-\s*\d+(\.\d+)?", f):
-        parts = [float(x) for x in re.split(r"\s*-\s*", f)]
-        slots = (int(parts[0] > 0), int(parts[1] > 0), int(parts[2] > 0), 0)
-        times = max(1, round(sum(parts)))
-    return {
-        "times_per_day": times, "morning": bool(slots[0]), "afternoon": bool(slots[1]),
-        "evening": bool(slots[2]), "bedtime": bool(slots[3]), "as_needed": as_needed,
-        "duration_days": days, "food_instruction": None,
-    }
-
-
-def _projection(cmp_: dict | None, sched: dict) -> CostProjection | None:
-    if not cmp_ or cmp_["unit"] != "unit" or sched["as_needed"]:
+def doses_per_day(frequency: str | None) -> float | None:
+    """Units per day as written ('1-0-1' -> 2, 'BD' -> 2, '½-0-½' style '0.5-0-0.5' -> 1).
+    None when not written or 'as needed' — the cost is then not projected."""
+    f = (frequency or "").strip().upper()
+    if PATTERN.fullmatch(f):
+        total = sum(float(x) for x in re.split(r"\s*-\s*", f))
+        return total or None
+    f = f.replace(".", "")
+    if f in AS_NEEDED:
         return None
-    per_day = sched["times_per_day"]
+    return DOSES.get(f)
+
+
+def course_days(duration: str | None) -> int | None:
+    m = DURATION.search((duration or "").lower())
+    if not m:
+        return None
+    return int(m.group(1)) * {"d": 1, "w": 7, "m": 30}[m.group(2)[0]]
+
+
+def _projection(cmp_: dict | None, per_day: float | None, days: int | None) -> CostProjection | None:
+    if not cmp_ or cmp_["unit"] != "unit" or not per_day:
+        return None
     b, g = cmp_["brand_per_unit"] * per_day, cmp_["generic_per_unit"] * per_day
 
-    def period(d: int) -> CostProjectionPeriod:
-        return CostProjectionPeriod(branded=round(b * d, 2), generic=round(g * d, 2),
-                                    saving=round((b - g) * d, 2))
-    course_days = sched["duration_days"]
-    return CostProjection(
-        projection_available=True,
-        course=period(course_days) if course_days else None,
-        monthly=period(30), three_months=period(90), six_months=period(180),
-        duration_days=course_days,
-    )
+    def period(d: int) -> CostPeriod:
+        return CostPeriod(branded=round(b * d, 2), generic=round(g * d, 2), saving=round((b - g) * d, 2))
+
+    return CostProjection(doses_per_day=max(1, round(per_day)), monthly=period(30),
+                          course=period(days) if days else None, course_days=days)
 
 
-def _resolve_one(med, request: ResolveRequest) -> tuple[ResolvedMedicine, list[str]]:
-    name = med.name_for_matching or med.name
+def _match(med: ResolveRequestMedicine) -> tuple[dict, str | None]:
+    """drugdb resolution, honouring an explicit pick. Returns (resolution, override_reason)."""
     if med.brand_id:
         brand = drugdb.brand_by_id(med.brand_id)
-        res = {"kind": "brand", "match": brand, "components": brand["components"] if brand else [],
-               "alternatives": [], "needs_confirmation": False, "confidence": "high",
-               "form": brand and brand["form"], "release": brand and brand["release"],
-               "composition_key": brand and brand["composition_key"],
-               "reason": "Picked by you."} if brand else drugdb.resolve(name, med.strength, med.form)
-    else:
-        res = drugdb.resolve(name, med.strength, med.form)
+        if brand:
+            return {"kind": "brand", "match": brand, "components": brand["components"],
+                    "alternatives": [], "needs_confirmation": False, "confidence": "high",
+                    "confirm_reason": "picked", "form": brand["form"], "release": brand["release"],
+                    "composition_key": brand["composition_key"]}, "picked"
+    return drugdb.resolve(med.name, med.strength, med.form), None
 
+
+def _composition_text(components: list[dict]) -> str:
+    return " + ".join(f"{c['salt'].title()} {c.get('strength') or ''}".strip() for c in components)
+
+
+def _resolve_one(med: ResolveRequestMedicine, allergy_profile: list[str]) -> tuple[ResolvedMedicine, list[str]]:
+    res, picked = _match(med)
     brand = res["match"]
     comps = res["components"]
-    comp_status = (brand or {}).get("composition_status", "complete")
-    if comp_status == "check" and med.composition_confirmed:
-        comp_status = "complete"
+
+    status = (brand or {}).get("composition_status", "complete")
+    if status == "check" and med.composition_confirmed:
+        status = "complete"
 
     # ---- Jan Aushadhi --------------------------------------------------------
-    ja = JanAushadhiResult(found=False, not_found_reason="No Jan Aushadhi product with this exact composition.")
+    ja = JanAushadhiResult(match_status="none")
     cmp_ = None
-    if res["kind"] != "unmatched" and comp_status != "truncated" and res.get("composition_key"):
+    if res["kind"] == "unmatched" or not res.get("composition_key"):
+        ja = JanAushadhiResult(match_status="not_checked")
+    elif status == "truncated":
+        ja = JanAushadhiResult(match_status="not_checked")
+    else:
         g = drugdb.find_generic(res["composition_key"], res.get("form"), res.get("release"))
         if g["status"] == "exact":
             p = g["product"]
             ja = JanAushadhiResult(
-                found=True,
-                match_status="exact" if comp_status == "complete" else "needs_strip_check",
-                generic_name=p["name"], drug_code=p["code"], mrp_per_strip=p["mrp"],
-                units_per_strip=int(p["pack_qty"]) if p["pack_qty"] and p["price_unit"] == "unit" else None,
-                pack=p["pack"], form=p["form"], price_pending=p["price_pending"],
-                price_per_unit=p["price_per_unit"], price_unit=p["price_unit"],
-                availability_status="price_pending" if p["price_pending"] else "listed",
-                quality_note=JA_QUALITY_NOTE,
-                source=drugdb.metadata().get("ja_source", "PMBJP catalog"),
-                not_found_reason=None,
+                match_status="exact" if status == "complete" else "needs_strip_check",
+                name=p["name"], code=p["code"], mrp=p["mrp"], pack=p["pack"],
+                price_pending=p["price_pending"], price_per_unit=p["price_per_unit"],
+                price_unit=p["price_unit"],
             )
-            if comp_status == "complete":
+            if status == "complete":
                 cmp_ = drugdb.compare_prices(brand, p)
         elif g["status"] == "same_ingredients_different_strength":
-            ja = JanAushadhiResult(
-                found=False, match_status=g["status"],
-                other_strengths=[o["name"] for o in g["others"]],
-                not_found_reason="Jan Aushadhi lists these ingredients only in a different "
-                                 "strength — not a direct swap. Ask your doctor or pharmacist.",
-            )
-    elif comp_status == "truncated":
-        ja.not_found_reason = ("This medicine has more ingredients than our data lists, "
-                               "so we cannot name an exact Jan Aushadhi match.")
+            ja = JanAushadhiResult(match_status="different_strength",
+                                   other_strengths=[o["name"] for o in g["others"]])
 
-    sched = parse_schedule(med.frequency, med.duration)
     same = None
-    if brand and comp_status != "truncated":
+    if brand and status != "truncated" and res.get("composition_key"):
         same = drugdb.same_composition(res["composition_key"], res.get("form"), res.get("release"),
                                        exclude_id=brand["id"])
 
-    # ---- Allergy (patient-declared, never stored) ----------------------------
+    # ---- Allergy (patient-declared, used for this request only) ---------------
     alerts = []
-    if request.allergy_profile and comps:
-        raw = check_allergy_overlap([{"salt": c["salt"], "strength": c.get("strength") or ""} for c in comps],
-                                    request.allergy_profile)
-        alerts = [AllergyAlert(**a) for a in raw]
+    if allergy_profile and comps:
+        raw = check_allergy_overlap([{"salt": c["salt"]} for c in comps], allergy_profile)
+        alerts = [AllergyAlert(composition=a["composition"].title(),
+                               declared_sensitivity=a["declared_sensitivity"]) for a in raw]
 
-    composition = [CompositionEntry(salt=c["salt"].title(), strength=c.get("strength") or "") for c in comps]
-    resolution = {
-        "kind": res["kind"], "confidence": res["confidence"],
-        "needs_confirmation": res["needs_confirmation"] or comp_status == "check",
-        "reason": res["reason"], "composition_status": comp_status,
-        "alternatives": [{"id": a["id"], "name": a["name"], "manufacturer": a["manufacturer"],
-                          "composition": " + ".join(f"{c['salt'].title()} {c['strength'] or ''}".strip()
-                                                    for c in a["components"]),
-                          "mrp": a["mrp"], "pack": a["pack"]} for a in res["alternatives"]],
-        "brand_id": brand["id"] if brand else None,
-    }
-    if comp_status == "check":
-        resolution["strip_question"] = ("Does your strip list only these ingredients: "
-                                        + ", ".join(c.salt for c in composition) + "?")
+    needs = res["needs_confirmation"] or status == "check"
+    reason = picked or res.get("confirm_reason", "none")
+    if not res["needs_confirmation"] and status == "check":
+        reason = "none"   # the strip-check is signalled by composition_status
+
+    resolution = Resolution(
+        kind=res["kind"], confidence=res["confidence"], needs_confirmation=needs,
+        confirm_reason=reason, composition_status=status,
+        matched_name=(brand or {}).get("name"), manufacturer=(brand or {}).get("manufacturer"),
+        brand_id=(brand or {}).get("id"),
+        alternatives=[{"id": a["id"], "name": a["name"], "manufacturer": a["manufacturer"],
+                       "composition": _composition_text(a["components"]),
+                       "mrp": a["mrp"], "pack": a["pack"]} for a in res["alternatives"]],
+    )
 
     out = ResolvedMedicine(
         input_name=med.name,
-        brand_match_found=res["kind"] != "unmatched",
-        brand_match=BrandMatch(
-            match_found=res["kind"] != "unmatched",
-            matched_name=(brand or {}).get("name") or (" + ".join(c.salt for c in composition)),
-            match_score=1.0 if res["confidence"] == "high" else 0.7 if res["confidence"] == "medium" else 0.4
-            if res["confidence"] == "low" else 0.0,
-            confidence=res["confidence"],
-            source=drugdb.metadata().get("brands_source", "Indian Medicine Dataset"),
-            data_version=drugdb.metadata().get("built_at", ""),
-        ),
-        branded_price_per_strip=(brand or {}).get("mrp"),
-        composition=composition,
-        nppa=NPPAResult(found=False, source="NPPA ceiling prices are not loaded in this version."),
-        jan_aushadhi=ja,
-        cost_projection=_projection(cmp_, sched),
-        allergy_alerts=alerts,
-        schedule=ScheduleResult(**{**sched, "duration_days": sched["duration_days"] or 0}),
         resolution=resolution,
+        composition=[CompositionEntry(salt=c["salt"].title(), strength=c.get("strength") or "")
+                     for c in comps],
+        form=res.get("form"),
+        brand_mrp=(brand or {}).get("mrp"),
+        brand_pack=(brand or {}).get("pack"),
+        brand_price_per_unit=(brand or {}).get("price_per_unit"),
+        price_unit=(brand or {}).get("price_unit"),
+        jan_aushadhi=ja,
         price_comparison=cmp_,
         same_composition=same,
-        form=res.get("form"),
+        cost_projection=_projection(cmp_, doses_per_day(med.frequency), course_days(med.duration)),
+        allergy_alerts=alerts,
     )
     return out, [c["salt"] for c in comps]
 
@@ -192,26 +171,27 @@ def _resolve_one(med, request: ResolveRequest) -> tuple[ResolvedMedicine, list[s
 def resolve_medicines(request: ResolveRequest):
     if not request.medicines:
         raise HTTPException(status_code=400, detail="At least one medicine is required")
-    if len(request.medicines) > 25:
-        raise HTTPException(status_code=400, detail="Too many medicines in one request (max 25)")
+    if len(request.medicines) > MAX_MEDICINES:
+        raise HTTPException(status_code=400, detail=f"Too many medicines in one request (max {MAX_MEDICINES})")
 
     results, salts = [], []
     for med in request.medicines:
-        r, s = _resolve_one(med, request)
+        r, s = _resolve_one(med, request.allergy_profile)
         results.append(r)
         salts.extend(s)
 
     meta = drugdb.metadata()
     return ResolveResponse(
         results=results,
-        interaction_check=InteractionCheckResult(**check_interactions(salts)),
-        data_sources=[
-            DataSource(source=meta.get("brands_source", "Indian Medicine Dataset"),
-                       version=f"{meta.get('brands_count', '?')} brands",
-                       url="https://github.com/junioralive/Indian-Medicine-Dataset"),
-            DataSource(source=meta.get("ja_source", "PMBJP Jan Aushadhi catalog"),
-                       version=meta.get("ja_ingested_at", "")[:10],
-                       url=meta.get("ja_source_url"), last_updated=meta.get("ja_ingested_at", "")[:10]),
+        interactions=InteractionCheck(**check_interactions(salts)),
+        sources=[
+            DataSource(id="brands", name="A-Z Medicine Dataset of India",
+                       url="https://www.kaggle.com/datasets/shudhanshusingh/az-medicine-dataset-of-india",
+                       count=int(meta.get("brands_count", 0))),
+            DataSource(id="jan_aushadhi", name="PMBJP Jan Aushadhi product list",
+                       url=meta.get("ja_source_url") or "https://janaushadhi.gov.in",
+                       count=int(meta.get("ja_count", 0)),
+                       fetched=(meta.get("ja_ingested_at") or "")[:10] or None),
         ],
     )
 

@@ -1,0 +1,14 @@
+# Upload only what the site and the API function need.
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/.pytest_cache
+backend/venv
+backend/.env
+backend/tests
+backend/data/medicines.json
+backend/data/jan_aushadhi.json
+*.jpeg
+*.jpg
+convert_to_jpeg.py
+test_*.py
