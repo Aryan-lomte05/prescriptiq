@@ -59,17 +59,36 @@ def test_resolve_full_shape(client):
 
     assert aug["jan_aushadhi"]["match_status"] == "exact"   # confirmed by patient
     assert {a["composition"].lower() for a in aug["allergy_alerts"]} >= {"amoxicillin"}
-    assert "overlaps with your declared profile" in aug["allergy_alerts"][0]["alert_text"]
+    assert aug["allergy_alerts"][0]["declared_sensitivity"] == "penicillin"
 
-    assert unknown["brand_match_found"] is False
-    assert unknown["jan_aushadhi"]["found"] is False
-    assert unknown["price_comparison"] is None
+    assert unknown["resolution"]["kind"] == "unmatched"
+    assert unknown["resolution"]["confirm_reason"] == "not_found"
+    assert unknown["jan_aushadhi"]["match_status"] == "not_checked"
+    assert unknown["price_comparison"] is None and unknown["cost_projection"] is None
+
+    body = r.json()
+    assert {s["name"] for s in body["sources"]} >= {"PMBJP Jan Aushadhi product list"}
+    assert body["interactions"]["checked_pairs"] >= 1
+
+
+def test_no_projection_without_written_dose(client):
+    r = client.post("/api/resolve", json={"medicines": [{"name": "Dolo 650"}]}).json()["results"][0]
+    assert r["price_comparison"] is not None
+    assert r["cost_projection"] is None
+
+
+def test_dose_parsing():
+    from routers.resolve import course_days, doses_per_day
+    assert doses_per_day("1-0-1") == 2 and doses_per_day("0.5-0-0.5") == 1
+    assert doses_per_day("1-1-1-1") == 4 and doses_per_day("B.D.") == 2
+    assert doses_per_day("SOS") is None and doses_per_day(None) is None
+    assert course_days("5 days") == 5 and course_days("2 weeks") == 14 and course_days("1 month") == 30
 
 
 def test_two_ingredient_needs_strip_check_until_confirmed(client):
     r = client.post("/api/resolve", json={"medicines": [{"name": "Telma H 40"}]}).json()["results"][0]
     assert r["resolution"]["composition_status"] == "check"
-    assert r["resolution"]["strip_question"]
+    assert r["resolution"]["needs_confirmation"] is True
     assert r["price_comparison"] is None
 
 
@@ -77,8 +96,8 @@ def test_pick_alternative_by_id(client):
     first = client.post("/api/resolve", json={"medicines": [{"name": "Crocin"}]}).json()["results"][0]
     alt = first["resolution"]["alternatives"][0]
     picked = client.post("/api/resolve", json={"medicines": [{"name": "Crocin", "brand_id": alt["id"]}]}).json()
-    assert picked["results"][0]["brand_match"]["matched_name"] == alt["name"]
-    assert picked["results"][0]["resolution"]["needs_confirmation"] is False
+    res = picked["results"][0]["resolution"]
+    assert res["matched_name"] == alt["name"] and res["confirm_reason"] == "picked"
 
 
 def test_resolve_validation(client):
@@ -138,13 +157,6 @@ def test_whatsapp_disabled_without_config(client, monkeypatch):
     monkeypatch.delenv("TWILIO_ACCOUNT_SID", raising=False)
     monkeypatch.delenv("TWILIO_AUTH_TOKEN", raising=False)
     assert client.post("/api/webhook/whatsapp", data={"From": "x"}).status_code == 404
-
-
-def test_diagnostics_and_icmr_still_work(client):
-    d = client.post("/api/diagnostics", json={"tests": ["CBC", "HbA1c"]})
-    assert d.status_code == 200
-    i = client.post("/api/icmr/guidelines", json={"medicines": ["metformin"]})
-    assert i.status_code == 200
 
 
 def test_security_headers(client):

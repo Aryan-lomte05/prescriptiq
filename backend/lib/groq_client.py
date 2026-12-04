@@ -1,7 +1,7 @@
 # lib/groq_client.py
 """
 All Groq calls (free tier): prescription OCR, voice transcription, and
-transcript -> structured medicines / symptoms.
+spoken transcript -> structured medicines.
 
 Principles
   * One vision call per scan. No second model, no paid fallback.
@@ -177,13 +177,6 @@ Return JSON: {"medicines": [{"name": "medicine name in English letters as spoken
 "diagnostic_tests": []}
 Rules: include only medicines the patient actually said; never add others; no advice."""
 
-SYMPTOM_PROMPT = """Extract only the symptoms the person describes in their own words (any language).
-Return JSON: {"symptoms": ["short English phrases"], "duration_mentioned": "string or null",
-"severity_mentioned": "mild|moderate|severe or null", "body_parts_mentioned": ["string"],
-"transcript_en": "English translation of the whole text"}
-Rules: no diagnoses, no medicine names, no advice."""
-
-
 async def extract_prescription_from_transcript(transcript: str) -> dict:
     try:
         data = await _chat_json([{"role": "system", "content": VOICE_RX_PROMPT},
@@ -193,22 +186,3 @@ async def extract_prescription_from_transcript(transcript: str) -> dict:
         return _error("VOICE_PRESCRIBE_FAILED", "We couldn't understand the medicines. Please type them.")
     meds = [c for c in (_clean_medicine(m) for m in data.get("medicines") or []) if c]
     return {"medicines": meds, "diagnostic_tests": [], "prescription_type": "voice", "model": TEXT_MODEL}
-
-
-async def extract_symptoms(text: str) -> dict:
-    empty = {"symptoms": [], "duration_mentioned": None, "severity_mentioned": None,
-             "body_parts_mentioned": [], "transcript_en": None}
-    try:
-        data = await _chat_json([{"role": "system", "content": SYMPTOM_PROMPT},
-                                 {"role": "user", "content": text}], TEXT_MODEL, 600)
-    except Exception as e:
-        logger.warning(f"[Symptoms] failed: {e}")
-        return empty
-    return {
-        "symptoms": [str(s) for s in data.get("symptoms") or [] if s][:15],
-        "duration_mentioned": data.get("duration_mentioned"),
-        "severity_mentioned": data.get("severity_mentioned") if data.get("severity_mentioned")
-        in ("mild", "moderate", "severe") else None,
-        "body_parts_mentioned": [str(b) for b in data.get("body_parts_mentioned") or []][:10],
-        "transcript_en": data.get("transcript_en"),
-    }

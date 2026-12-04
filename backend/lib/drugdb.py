@@ -218,8 +218,7 @@ def resolve(text: str, strength: str | None = None, form: str | None = None) -> 
     """
     text = (text or "").strip()
     unmatched = {"kind": "unmatched", "match": None, "components": [], "alternatives": [],
-                 "needs_confirmation": True, "confidence": "none",
-                 "reason": "Not found in the medicine list. Please check the spelling on the strip."}
+                 "needs_confirmation": True, "confidence": "none", "confirm_reason": "not_found"}
     if len(text) < 2:
         return unmatched
 
@@ -227,17 +226,19 @@ def resolve(text: str, strength: str | None = None, form: str | None = None) -> 
 
     full = text if not strength else f"{text} {strength}"
 
-    def as_generic(parsed, conf: str, reason: str) -> dict:
+    def as_generic(parsed, conf: str) -> dict:
         comps = [{"salt": s, "strength": st} for s, st in parsed]
+        missing = any(c["strength"] is None for c in comps)
         return {"kind": "generic", "match": None, "components": comps, "alternatives": [],
-                "needs_confirmation": conf != "high" or any(c["strength"] is None for c in comps),
+                "needs_confirmation": conf != "high" or missing,
+                "confirm_reason": "typo" if conf != "high" else "strength_missing" if missing else "none",
                 "confidence": conf, "form": in_form, "release": release_class(full),
-                "composition_key": composition_key(parsed), "reason": reason}
+                "composition_key": composition_key(parsed)}
 
     # 1) Generic / salt-name input, exact spelling
     generic = _parse_generic(full)
     if generic:
-        return as_generic(generic, "high", "Written as the medicine's ingredient name.")
+        return as_generic(generic, "high")
 
     # 2) Brand input
     family, in_vars, in_nums = split_brand(text)
@@ -261,7 +262,7 @@ def resolve(text: str, strength: str | None = None, form: str | None = None) -> 
         # 3) Last resort: ingredient name with a small typo ('paracetmol 500')
         generic = _parse_generic(full, fuzzy=True)
         if generic:
-            return as_generic(generic, "medium", "Ingredient name looked misspelt — please confirm.")
+            return as_generic(generic, "medium")
         return unmatched
     best_score, best_edits, best = scored[0]
 
@@ -283,16 +284,13 @@ def resolve(text: str, strength: str | None = None, form: str | None = None) -> 
         conf = "medium"
     else:
         conf = "low"
-    reason = (
-        "Exact brand and variant found." if conf == "high" else
-        "Spelling looked slightly different — please confirm." if best_edits else
-        "Several versions of this brand exist — please pick the one on your strip." if alts else
-        "Closest version found — please confirm strength and type."
-    )
+    reason = ("none" if conf == "high" else "typo" if best_edits else
+              "several_versions" if alts else "closest")
     return {"kind": "brand", "match": _brand_view(best, best_score), "components": _components(best),
             "alternatives": alts, "needs_confirmation": needs, "confidence": conf,
+            "confirm_reason": reason,
             "form": best["form"] or in_form, "release": best["release"],
-            "composition_key": best["comp_key"], "reason": reason}
+            "composition_key": best["comp_key"]}
 
 
 def brand_by_id(brand_id: int) -> dict | None:
@@ -406,8 +404,12 @@ def autocomplete(q: str, limit: int = 10) -> list[dict]:
     if len(q) < 2:
         return []
     rows = _conn().execute(
-        "SELECT id, name, comp_key FROM brands WHERE name_lc >= ? AND name_lc < ? "
-        "ORDER BY (substr(name_lc, ?, 1) IN (' ', '-')) DESC, length(name) LIMIT ?",
+        # word-boundary matches first, then brands with many variants (a proxy for how
+        # widely a brand is sold), then shorter names
+        "SELECT b.id, b.name, b.comp_key FROM brands b LEFT JOIN families f ON f.family = b.family "
+        "WHERE b.name_lc >= ? AND b.name_lc < ? "
+        "ORDER BY (substr(b.name_lc, ?, 1) IN (' ', '-')) DESC, coalesce(f.n, 0) DESC, length(b.name) "
+        "LIMIT ?",
         (q, q + "￿", len(q) + 1, limit),
     ).fetchall()
     return [{"id": r["id"], "name": r["name"],

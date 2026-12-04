@@ -23,7 +23,7 @@ JA_QUALITY_NOTE = (
     "before it reaches the Kendra."
 )
 
-KENDRA_LOCATOR_URL = "https://janaushadhi.gov.in/KendraDetails.aspx"
+JA_WEBSITE = "https://janaushadhi.gov.in"
 JA_HELPLINE = "1800-180-8080"
 
 
@@ -46,18 +46,6 @@ def check_interactions(salts: list[str]) -> dict:
     for a, b in combinations(uniq, 2):
         hit = _interactions().get(frozenset((a, b)))
         if hit:
-            found.append({
-                "salt_a": a, "salt_b": b, "severity": hit["severity"],
-                "description": hit["description"], "source": hit["source"],
-                "data_tier": "curated_reference",
-            })
-    return {
-        "checked_pairs": len(uniq) * (len(uniq) - 1) // 2,
-        "interactions_found": found,
-        "unresolved_salts": [],
-        "data_tier": "curated_reference",
-        "methodology_note": (
-            "Checked against a small curated list of well-known medicine combinations. "
-            "This list is not complete — your pharmacist can check every combination."
-        ),
-    }
+            found.append({"salt_a": a.title(), "salt_b": b.title(), "severity": hit["severity"],
+                          "description": hit["description"], "source": hit["source"]})
+    return {"checked_pairs": len(uniq) * (len(uniq) - 1) // 2, "found": found}
